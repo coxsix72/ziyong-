@@ -1,0 +1,11 @@
+{
+  "appId": "com.geocad.assistant",
+  "appName": "几何公式与CAD助手",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
