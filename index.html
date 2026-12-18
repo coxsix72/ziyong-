@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>几何公式与 CAD 助手</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0a0f17;--panel:#111a26;--card:#16202e;--line:#22303f;--txt:#e8eef6;--mut:#7e93ab;--acc:#3fa9ff;--acc2:#25d0a5;--warn:#f5a623;--danger:#ff5d5d}
+body{background:var(--bg);color:var(--txt);font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:60px;-webkit-font-smoothing:antialiased}
+header{position:relative;padding:18px 16px 14px;text-align:center;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#111a26,#0d1520)}
+header h1{font-size:19px;font-weight:700;margin-bottom:4px;padding:0 68px}
+header p{font-size:12px;color:var(--mut);margin-bottom:12px}
+.history-btn{position:absolute;top:10px;right:10px;z-index:20;display:flex;align-items:center;gap:4px;padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:#142131;color:#b8cbdc;font-size:12px;cursor:pointer;font-family:inherit}
+.history-btn .badge{min-width:18px;height:18px;padding:0 5px;border-radius:10px;background:#1e6fd9;color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.mode-tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.mode-tab{padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:13px;cursor:pointer;font-family:inherit}
+.mode-tab.on{background:#17324d;color:var(--acc);border-color:var(--acc)}
+.bar{max-width:560px;margin:0 auto;display:flex;gap:8px}
+.bar input{flex:1;padding:10px 13px;border-radius:9px;border:1px solid var(--line);background:#0c141e;color:var(--txt);font-size:15px;outline:none;font-family:inherit}
+.bar button{padding:0 20px;border-radius:9px;border:0;background:linear-gradient(135deg,#1e6fd9,#1155aa);color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+.quick{max-width:820px;margin:12px auto 0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.quick button{padding:5px 11px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:12px;cursor:pointer;font-family:inherit}
+.hits{max-width:760px;margin:14px auto 0;padding:0 16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.hits button{padding:8px 15px;border-radius:8px;border:1px solid var(--acc);background:#16324c;color:var(--acc);font-size:13px;cursor:pointer;font-family:inherit}
+main{max-width:900px;margin:0 auto;padding:16px}
+.result{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.r-head{display:flex;gap:16px;align-items:center;padding:16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#131d2b,#111a26)}
+.r-svg{width:160px;height:140px;flex:0 0 auto;border-radius:10px;background:#0d1622;border:1px solid var(--line);display:grid;place-items:center;padding:6px;position:relative;overflow:hidden}
+.r-svg svg{width:100%;height:100%;display:block}
+.r-svg.wide{width:100%;height:auto;aspect-ratio:4/3;padding:10px}
+.viewer-stage{width:100%;height:260px;background:#08101a;border:1px solid var(--line);border-radius:10px;position:relative;overflow:hidden;margin-bottom:10px}
+.viewer-stage canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.view-tabs{display:flex;gap:6px;margin-bottom:10px}
+.view-tabs button{flex:1;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:13px;cursor:pointer;font-family:inherit}
+.view-tabs button.on{background:#17324d;color:var(--acc);border-color:var(--acc)}
+.view3d-ctrl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.view3d-ctrl button{flex:1;min-width:76px;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:#b8cbdc;font-size:12px;cursor:pointer;font-family:inherit}
+.view3d-ctrl button.on{background:#16324c;color:var(--acc);border-color:var(--acc)}
+.r-info h2{font-size:19px;font-weight:700}
+.r-info .en{font-size:12px;color:var(--mut);margin-bottom:8px}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tags span{font-size:11px;padding:2px 8px;border-radius:4px;background:#0d1622;border:1px solid var(--line);color:#9fb4c9}
+.params{padding:14px 16px;border-bottom:1px solid var(--line)}
+.params h3,.steps-wrap h3{font-size:12px;color:var(--mut);letter-spacing:1.5px;margin-bottom:10px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.pgrid label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--mut)}
+.pgrid input{padding:8px 10px;border-radius:7px;border:1px solid var(--line);background:#0a121c;color:var(--txt);font-size:14px;outline:none;font-family:monospace}
+.steps-wrap{padding:14px 16px}
+.step,.calc-step{background:#0e1826;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.st-h,.cs-title{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;margin-bottom:8px;color:#cfe0f0}
+.num{width:20px;height:20px;border-radius:50%;background:#17324d;color:var(--acc);font-size:11px;display:grid;place-items:center;flex:0 0 auto}
+.ln{display:flex;gap:8px;font-size:12.5px;padding:3px 0;align-items:flex-start}
+.lb{flex:0 0 34px;color:var(--mut);font-size:11px}
+.ln code,.cs-line{color:#b8cbdc;font-family:monospace;word-break:break-all;line-height:1.7;font-size:12.5px}
+.ln.res code,.cs-result{color:var(--acc2);font-weight:600}
+.cs-result{margin-top:8px;font-family:monospace;font-size:14px;padding-top:6px;border-top:1px dashed #17392f}
+.concl{padding:0 16px 16px}
+.concl-box{background:#0b1a16;border:1px solid #17392f;border-radius:10px;padding:12px 14px}
+.concl-row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:13px;border-bottom:1px dashed #17392f}
+.concl-row span{color:#8fb5a6}
+.concl-row b{color:var(--acc2);font-family:monospace}
+.empty{text-align:center;color:var(--mut);padding:40px 0;font-size:13px}
+.measure-types{max-width:760px;margin:0 auto 12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.measure-types button{padding:6px 13px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:12px;cursor:pointer;font-family:inherit}
+.measure-types button.on{background:#16324c;color:var(--acc);border-color:var(--acc)}
+.measure-inputs{max-width:720px;margin:0 auto 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.measure-inputs label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--mut)}
+.measure-inputs input,.measure-inputs textarea{padding:8px 10px;border-radius:7px;border:1px solid var(--line);background:#0a121c;color:var(--txt);font-size:14px;outline:none;font-family:monospace}
+.measure-inputs textarea{width:100%;min-height:90px}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px auto 0}
+.measure-go{padding:10px 20px;border-radius:9px;border:0;background:linear-gradient(135deg,#1e6fd9,#1155aa);color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+.measure-go.alt{background:linear-gradient(135deg,#15a37f,#0d7a5f)}
+.measure-go.gray{background:linear-gradient(135deg,#33465c,#243345)}
+.sketch-wrap,.param-adjust{max-width:760px;margin:0 auto 12px;background:#0d1622;border:1px solid var(--line);border-radius:12px;padding:10px}
+.sketch-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;font-size:12px;color:var(--mut)}
+.sketch-toolbar button{padding:5px 11px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:12px;cursor:pointer;font-family:inherit}
+.sketch-toolbar button.on{background:#17324d;color:var(--acc);border-color:var(--acc)}
+#sketchCanvas{width:100%;height:300px;display:block;border-radius:8px;background:#08101a;border:1px solid var(--line);touch-action:none}
+.adjust-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.adjust-row select,.adjust-row input{padding:6px 9px;border-radius:6px;border:1px solid var(--line);background:#0a121c;color:var(--txt);font-size:13px;outline:none}
+.adjust-row button{padding:6px 13px;border-radius:6px;border:0;background:#1e6fd9;color:#fff;font-size:12px;cursor:pointer}
+.calc-box{max-width:520px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.calc-display{background:#0a121c;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.calc-expr{width:100%;background:transparent;border:0;color:var(--txt);font-size:20px;text-align:right;outline:none;font-family:monospace}
+.calc-res{text-align:right;font-size:15px;color:var(--acc2);min-height:24px;margin-top:6px;font-family:monospace}
+.fx-row{display:grid;grid-template-columns:74px 1fr 60px 58px;gap:6px;margin-bottom:10px;align-items:center;font-size:12px;color:var(--mut)}
+.fx-row input{padding:7px 8px;border-radius:6px;border:1px solid var(--line);background:#0a121c;color:var(--txt);font-size:13px;outline:none}
+.fx-row button{padding:7px;border-radius:6px;border:0;background:#15a37f;color:#fff;font-size:12px}
+.calc-keys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.calc-keys button{padding:11px 4px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:14px;font-family:monospace}
+.calc-keys button.op{color:var(--acc)}
+.calc-keys button.eq{background:#1e6fd9;color:#fff}
+.calc-keys button.act{background:#2b1d20;color:var(--danger)}
+.modal-mask{position:fixed;inset:0;z-index:1000;background:rgba(3,7,12,.72);display:none;align-items:flex-end;justify-content:center}
+.modal-mask.open{display:flex}
+.log-modal,.export-modal{width:100%;max-width:620px;max-height:88vh;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.log-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.log-close{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:16px}
+.log-tools{padding:10px 14px;border-bottom:1px solid var(--line)}
+.log-search-row{display:flex;gap:8px;margin-bottom:8px}
+.log-search-row input{flex:1;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:#0a121c;color:var(--txt);font-size:13px;outline:none}
+.log-search-row button{padding:0 12px;border-radius:8px;border:1px solid var(--line);background:#2b1d20;color:var(--danger);font-size:12px}
+.log-filter-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.log-filter-row button{padding:4px 10px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:11px}
+.log-filter-row button.on{background:#17324d;color:var(--acc);border-color:var(--acc)}
+.log-count{font-size:11px;color:var(--mut);margin-left:auto}
+.log-list{flex:1;overflow-y:auto;padding:10px 12px 20px}
+.log-item{background:#0e1826;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.log-top{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+.log-type{font-size:10px;padding:2px 7px;border-radius:4px;background:#17324d;color:var(--acc);font-weight:600}
+.log-type.measure{background:#0d2620;color:var(--acc2)}
+.log-type.cad{background:#2d2610;color:var(--warn)}
+.log-type.calc{background:#1f1a36;color:#b18cff}
+.log-time{font-size:11px;color:var(--mut);font-family:monospace}
+.log-title{font-size:13.5px;font-weight:600}
+.log-summary{font-size:12px;color:#9fb4c9}
+.log-detail{display:none;margin-top:8px;padding-top:8px;border-top:1px dashed #1d2c3c;font-size:12px;color:#b8cbdc;white-space:pre-wrap;font-family:monospace}
+.log-item.expanded .log-detail{display:block}
+.log-actions{display:flex;gap:8px;margin-top:8px}
+.log-actions button{padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:11px}
+.log-actions button.del{color:var(--danger)}
+.log-empty{text-align:center;color:var(--mut);padding:36px 10px;font-size:13px}
+.export-body{padding:14px 16px 20px;overflow-y:auto}
+.export-preview{max-height:200px;overflow:auto;background:#0a121c;border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0;font-size:11.5px;color:#b8cbdc;font-family:monospace;white-space:pre-wrap}
+.export-actions{display:flex;flex-direction:column;gap:8px}
+.export-actions button{width:100%;padding:11px;border-radius:9px;border:0;color:#fff;font-size:14px;font-weight:600;background:linear-gradient(135deg,#1e6fd9,#1155aa)}
+.export-actions button.sec{background:linear-gradient(135deg,#15a37f,#0d7a5f)}
+.export-actions button.gray{background:linear-gradient(135deg,#33465c,#243345)}
+@media(max-width:560px){header h1{font-size:17px;padding:0 58px}.r-head{flex-direction:column;text-align:center}.r-svg{width:180px;height:150px}#sketchCanvas{height:260px}}
+</style>
+</head>
+<body>
+<header>
+  <button class="history-btn" id="btnHistory"><span>🕘</span><span>记录</span><span class="badge" id="historyBadge">0</span></button>
+  <h1>几何公式与 CAD 助手</h1>
+  <p>2D/3D 立体可视化 · 公式查询 · 实测绘图与面积 · 手绘转 CAD · 函数计算器</p>
+  <div class="mode-tabs">
+    <button class="mode-tab on" data-mode="lookup">📖 公式查询 (2D/3D)</button>
+    <button class="mode-tab" data-mode="measure">📐 实测绘图 / CAD</button>
+    <button class="mode-tab" data-mode="calc">🧮 函数计算器</button>
+  </div>
+  <div id="lookupPanel">
+    <div class="bar"><input id="q" placeholder="如：三角形、等腰三角形、圆、圆柱…"><button id="go">生成</button></div>
+    <div class="quick" id="quick"></div>
+  </div>
+  <div id="measurePanel" style="display:none">
+    <div class="measure-types" id="measureTypes"></div>
+    <div class="measure-inputs" id="measureInputs"></div>
+    <div id="sketchBox" style="display:none">
+      <div class="sketch-wrap">
+        <div class="sketch-toolbar">
+          <button id="modeVertex" class="on">👆 点选/拖拽顶点</button>
+          <button id="modeFree">✍️ 手绘涂鸦自动拟合</button>
+          <button id="btnUndo">↶ 撤销点</button>
+          <button id="btnClear">🗑 清空</button>
+          <span id="sketchHint" style="margin-left:auto;color:#6d8399"></span>
+        </div>
+        <canvas id="sketchCanvas"></canvas>
+      </div>
+      <div class="param-adjust">
+        <h4>精确参数调整</h4>
+        <div class="adjust-row">
+          <select id="selEdge"></select>
+          <input id="inpEdgeVal" type="number" placeholder="数值" step="any" style="width:90px">
+          <select id="selParamType"><option value="length">修改边长 (mm)</option><option value="angle">修改与下一边转角 (°)</option></select>
+          <button id="btnApplyAdjust">应用</button>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="measure-go" id="measureGo">📐 绘图并计算面积</button>
+      <button class="measure-go alt" id="btnExportDXF">📄 生成 CAD 图纸 (.dxf)</button>
+      <button class="measure-go gray" id="btnExportSVG">🖼 下载 SVG</button>
+    </div>
+  </div>
+  <div id="calcPanel" style="display:none">
+    <div class="calc-box">
+      <div class="calc-display">
+        <input id="calcExpr" class="calc-expr" placeholder="输入表达式，如 sin(30)+sqrt(16)">
+        <div id="calcRes" class="calc-res">= 0</div>
+      </div>
+      <div class="fx-row">
+        <span>f(x) =</span><input id="fxExpr" placeholder="x^2 + 2*x + 1"><input id="fxX" type="number" value="3" step="any"><button id="btnFxRun">求值</button>
+      </div>
+      <div class="calc-keys">
+        <button data-k="DEG" id="btnDeg" class="op">DEG</button><button data-k="(" class="op">(</button><button data-k=")" class="op">)</button><button data-k="C" class="act">C</button><button data-k="BS" class="act">⌫</button>
+        <button data-k="sin(" class="op">sin</button><button data-k="cos(" class="op">cos</button><button data-k="tan(" class="op">tan</button><button data-k="π" class="op">π</button><button data-k="/" class="op">÷</button>
+        <button data-k="asin(" class="op">asin</button><button data-k="acos(" class="op">acos</button><button data-k="atan(" class="op">atan</button><button data-k="e" class="op">e</button><button data-k="*" class="op">×</button>
+        <button data-k="sqrt(" class="op">√</button><button data-k="^2" class="op">x²</button><button data-k="^" class="op">xʸ</button><button data-k="ln(" class="op">ln</button><button data-k="-" class="op">−</button>
+        <button data-k="log(" class="op">log</button><button data-k="1/(" class="op">1/x</button><button data-k="!" class="op">n!</button><button data-k="%" class="op">%</button><button data-k="+" class="op">+</button>
+        <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="4">4</button><button data-k="5">5</button>
+        <button data-k="6">6</button><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="0">0</button>
+        <button data-k=".">.</button><button data-k="=" class="eq" style="grid-column:span 4">= 计算</button>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="hits" id="hits"></div>
+<main id="main"></main>
+
+<div class="modal-mask" id="logModalMask">
+  <div class="log-modal">
+    <div class="log-head"><h3>🕘 使用记录</h3><button class="log-close" id="btnLogClose">✕</button></div>
+    <div class="log-tools">
+      <div class="log-search-row"><input id="logSearch" placeholder="搜索图形、日期、参数、结果…"><button id="btnClearLogs">清空</button></div>
+      <div class="log-filter-row" id="logFilterRow">
+        <button data-type="all" class="on">全部</button><button data-type="lookup">公式查询</button><button data-type="measure">面积计算</button><button data-type="cad">CAD/SVG</button><button data-type="calc">函数计算</button>
+        <span class="log-count" id="logCount"></span>
+      </div>
+    </div>
+    <div class="log-list" id="logList"></div>
+  </div>
+</div>
+
+<div class="modal-mask" id="exportModalMask">
+  <div class="export-modal">
+    <div class="log-head"><h3 id="exportTitle">📄 导出图纸</h3><button class="log-close" id="btnExportClose">✕</button></div>
+    <div class="export-body">
+      <div id="exportInfo" style="font-size:12.5px;color:#9fb4c9"></div>
+      <div class="export-preview" id="exportPreview"></div>
+      <div class="export-actions">
+        <button id="btnShareFile" class="sec">📤 分享 / 保存到手机（推荐）</button>
+        <button id="btnDirectDownload">⬇️ 浏览器直接下载</button>
+        <button id="btnCopyContent" class="gray">📋 复制图纸源码</button>
+      </div>
+    </div>
+  </div>
+</div><script>
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const F=x=>{if(!isFinite(x))return '—';const r=Math.round(x*10000)/10000;return String(r)};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ang=(x,y,z)=>{let t=(y*y+z*z-x*x)/(2*y*z);t=Math.max(-1,Math.min(1,t));return Math.acos(t)*180/Math.PI};
+const st=(t,f,s,w,r)=>({t,f,s,w,r});
+
+const SVGS={
+tri:`<svg viewBox="0 0 200 160"><polygon points="100,20 25,140 175,140" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/></svg>`,
+iso:`<svg viewBox="0 0 200 160"><polygon points="100,20 25,140 175,140" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/><line x1="100" y1="20" x2="100" y2="140" stroke="#f5a623" stroke-dasharray="5 5" stroke-width="1.8"/></svg>`,
+equi:`<svg viewBox="0 0 200 160"><polygon points="100,20 25,140 175,140" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/></svg>`,
+right:`<svg viewBox="0 0 200 160"><polygon points="40,25 40,135 170,135" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/></svg>`,
+rect:`<svg viewBox="0 0 200 160"><rect x="35" y="45" width="130" height="70" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/></svg>`,
+square:`<svg viewBox="0 0 200 160"><rect x="50" y="30" width="100" height="100" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/></svg>`,
+para:`<svg viewBox="0 0 200 160"><polygon points="25,130 145,130 175,45 55,45" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/></svg>`,
+trap:`<svg viewBox="0 0 200 160"><polygon points="65,45 135,45 170,130 30,130" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/></svg>`,
+rhombus:`<svg viewBox="0 0 200 160"><polygon points="100,15 175,80 100,145 25,80" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/></svg>`,
+circle:`<svg viewBox="0 0 200 160"><circle cx="100" cy="80" r="58" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/></svg>`,
+ellipse:`<svg viewBox="0 0 200 160"><ellipse cx="100" cy="80" rx="70" ry="42" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/></svg>`,
+sector:`<svg viewBox="0 0 200 160"><path d="M55 130 L155 130 A 90 90 0 0 0 100 50 Z" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/></svg>`,
+poly:`<svg viewBox="0 0 200 160"><polygon points="100,15 160,50 160,110 100,145 40,110 40,50" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/></svg>`,
+annulus:`<svg viewBox="0 0 200 160"><circle cx="100" cy="80" r="65" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/><circle cx="100" cy="80" r="35" fill="#0e1826" stroke="#3fa9ff" stroke-width="2.5"/></svg>`,
+cube:`<svg viewBox="0 0 200 160"><polygon points="40,55 40,120 115,120 115,55" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/><polygon points="40,55 115,55 150,30 75,30" fill="rgba(63,169,255,.16)" stroke="#3fa9ff" stroke-width="2.5"/><polygon points="115,55 150,30 150,95 115,120" fill="rgba(63,169,255,.05)" stroke="#3fa9ff" stroke-width="2.5"/></svg>`,
+cuboid:`<svg viewBox="0 0 200 160"><polygon points="35,60 35,120 120,120 120,60" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/><polygon points="35,60 120,60 160,35 75,35" fill="rgba(63,169,255,.16)" stroke="#3fa9ff" stroke-width="2.5"/><polygon points="120,60 160,35 160,95 120,120" fill="rgba(63,169,255,.05)" stroke="#3fa9ff" stroke-width="2.5"/></svg>`,
+cylinder:`<svg viewBox="0 0 200 160"><ellipse cx="100" cy="45" rx="50" ry="16" fill="rgba(63,169,255,.16)" stroke="#3fa9ff" stroke-width="2.5"/><line x1="50" y1="45" x2="50" y2="115" stroke="#3fa9ff" stroke-width="2.5"/><line x1="150" y1="45" x2="150" y2="115" stroke="#3fa9ff" stroke-width="2.5"/><path d="M50 115 A 50 16 0 0 0 150 115" fill="none" stroke="#3fa9ff" stroke-width="2.5"/></svg>`,
+cone:`<svg viewBox="0 0 200 160"><line x1="100" y1="25" x2="45" y2="115" stroke="#3fa9ff" stroke-width="2.5"/><line x1="100" y1="25" x2="155" y2="115" stroke="#3fa9ff" stroke-width="2.5"/><path d="M45 115 A 55 16 0 0 0 155 115" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/></svg>`,
+sphere:`<svg viewBox="0 0 200 160"><circle cx="100" cy="80" r="58" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/><ellipse cx="100" cy="80" rx="58" ry="18" fill="none" stroke="#3fa9ff" stroke-dasharray="4 4" stroke-width="1.5"/></svg>`
+};
+
+function prism3D(pts2d, H){
+  let cx=0,cy=0;pts2d.forEach(p=>{cx+=p[0];cy+=p[1]});cx/=pts2d.length;cy/=pts2d.length;
+  const n=pts2d.length, verts=[], faces=[], edges=[];
+  pts2d.forEach(p=>verts.push([p[0]-cx, -H/2, p[1]-cy]));
+  pts2d.forEach(p=>verts.push([p[0]-cx,  H/2, p[1]-cy]));
+  faces.push(Array.from({length:n},(_,i)=>i));
+  faces.push(Array.from({length:n},(_,i)=>n+i));
+  for(let i=0;i<n;i++){const j=(i+1)%n;faces.push([i,j,n+j,n+i]);edges.push([i,j],[n+i,n+j],[i,n+i]);}
+  return {verts,faces,edges};
+}
+function circlePts(r,n=28){const a=[];for(let i=0;i<n;i++){const t=i*2*Math.PI/n;a.push([r*Math.cos(t),r*Math.sin(t)]);}return a;}
+function ellipsePts(a,b,n=28){const p=[];for(let i=0;i<n;i++){const t=i*2*Math.PI/n;p.push([a*Math.cos(t),b*Math.sin(t)]);}return p;}
+function sectorPts(r,deg,n=16){const p=[[0,0]],rad=deg*Math.PI/180;for(let i=0;i<=n;i++){const t=rad*i/n;p.push([r*Math.cos(t),r*Math.sin(t)]);}return p;}
+function cone3D(r,h,n=28){
+  const verts=[],faces=[],edges=[];
+  for(let i=0;i<n;i++){const t=i*2*Math.PI/n;verts.push([r*Math.cos(t),-h/2,r*Math.sin(t)]);}
+  verts.push([0,h/2,0]); const apex=n;
+  faces.push(Array.from({length:n},(_,i)=>i));
+  for(let i=0;i<n;i++){const j=(i+1)%n;faces.push([i,j,apex]);edges.push([i,j],[i,apex]);}
+  return {verts,faces,edges};
+}
+function sphere3D(r,lat=10,lon=18){
+  const verts=[],faces=[],edges=[];
+  for(let i=0;i<=lat;i++){
+    const phi=Math.PI*i/lat, y=r*Math.cos(phi), rr=r*Math.sin(phi);
+    for(let j=0;j<lon;j++){const th=2*Math.PI*j/lon;verts.push([rr*Math.cos(th),y,rr*Math.sin(th)]);}
+  }
+  for(let i=0;i<lat;i++)for(let j=0;j<lon;j++){
+    const a=i*lon+j,b=i*lon+(j+1)%lon,c=(i+1)*lon+(j+1)%lon,d=(i+1)*lon+j;
+    faces.push([a,b,c,d]); edges.push([a,b],[a,d]);
+  }
+  return {verts,faces,edges};
+}
+function torus3D(R,r,seg=28,tube=12){
+  const verts=[],faces=[],edges=[];
+  for(let i=0;i<seg;i++){
+    const u=2*Math.PI*i/seg;
+    for(let j=0;j<tube;j++){
+      const v=2*Math.PI*j/tube;
+      const x=(R+r*Math.cos(v))*Math.cos(u), y=r*Math.sin(v), z=(R+r*Math.cos(v))*Math.sin(u);
+      verts.push([x,y,z]);
+    }
+  }
+  for(let i=0;i<seg;i++)for(let j=0;j<tube;j++){
+    const a=i*tube+j,b=((i+1)%seg)*tube+j,c=((i+1)%seg)*tube+(j+1)%tube,d=i*tube+(j+1)%tube;
+    faces.push([a,b,c,d]);
+  }
+  return {verts,faces,edges};
+}const SHAPES=[
+{id:'triangle',name:'三角形',en:'Triangle',keys:['三角形','三角','triangle','tri'],svg:SVGS.tri,
+ params:[{k:'a',n:'边 a=BC',d:6},{k:'b',n:'边 b=CA',d:8},{k:'c',n:'边 c=AB',d:10},{k:'H',n:'立体拉伸高度 H',d:6}],
+ calc(v){const {a,b,c}=v,out=[];if(a+b<=c||a+c<=b||b+c<=a)return[st('校验','a+b>c等','不满足','','不能构成三角形')];const p=(a+b+c)/2;out.push(st('半周长 p','p=(a+b+c)/2',`(${F(a)}+${F(b)}+${F(c)})/2`,'',`p=${F(p)}`));const S=Math.sqrt(p*(p-a)*(p-b)*(p-c));out.push(st('面积 S','S=√[p(p−a)(p−b)(p−c)]',`√[${F(p)}×${F(p-a)}×${F(p-b)}×${F(p-c)}]`,'',`S=${F(S)}`));const A=ang(a,b,c),B=ang(b,c,a),C=ang(c,a,b);out.push(st('角 A','cosA=(b²+c²−a²)/(2bc)','','',`A≈${F(A)}°`));out.push(st('角 B','cosB=(a²+c²−b²)/(2ac)','','',`B≈${F(B)}°`));out.push(st('角 C','C=180°−A−B','','',`C≈${F(C)}°`));out.push(st('周长','C=a+b+c',`${F(a)}+${F(b)}+${F(c)}`,'',`C=${F(a+b+c)}`));return out},
+ model3d(v){const {a,b,c,H}=v;if(a+b<=c||a+c<=b||b+c<=a)return prism3D([[0,0],[a,0],[a/2,1]],H||5);const xC=(c*c+a*a-b*b)/(2*a),yC=Math.sqrt(Math.max(0,c*c-xC*xC));return prism3D([[0,0],[a,0],[xC,yC]],H||5)},
+ calc3d(v){const {a,b,c,H}=v;if(a+b<=c||a+c<=b||b+c<=a)return[st('3D 校验','无效三角形','','','无法生成三棱柱')];const p=(a+b+c)/2,Sb=Math.sqrt(p*(p-a)*(p-b)*(p-c));const V=Sb*H,Sl=(a+b+c)*H,St=2*Sb+Sl;return[st('三棱柱体积 V','V=S底×H',`${F(Sb)}×${F(H)}`,'',`V=${F(V)}`),st('侧面积 S侧','S侧=C底×H',`${F(a+b+c)}×${F(H)}`,'',`S侧=${F(Sl)}`),st('表面积 S表','S表=2S底+S侧',`2×${F(Sb)}+${F(Sl)}`,'',`S表=${F(St)}`)]}},
+
+{id:'isosceles',name:'等腰三角形',en:'Isosceles Triangle',keys:['等腰三角形','等腰','isosceles'],svg:SVGS.iso,
+ params:[{k:'a',n:'底边 a',d:6},{k:'b',n:'腰 b',d:5},{k:'H',n:'立体高度 H',d:6}],
+ calc(v){const {a,b}=v;if(a>=2*b)return[st('校验','a<2b','','','底边太长')];const h=Math.sqrt(b*b-(a/2)**2),S=a*h/2,al=Math.atan2(h,a/2)*180/Math.PI;return[st('高 h','√(b²−(a/2)²)','','',`h=${F(h)}`),st('面积 S','(a×h)/2',`(${F(a)}×${F(h)})/2`,'',`S=${F(S)}`),st('底角 α','tanα=h/(a/2)','','',`α≈${F(al)}°`),st('顶角 β','180°−2α','','',`β≈${F(180-2*al)}°`)]},
+ model3d(v){const {a,b,H}=v;const h=Math.sqrt(Math.max(0.01,b*b-(a/2)**2));return prism3D([[-a/2,0],[a/2,0],[0,h]],H||5)},
+ calc3d(v){const {a,b,H}=v;const h=Math.sqrt(Math.max(0.01,b*b-(a/2)**2)),Sb=a*h/2,V=Sb*H,Sl=(a+2*b)*H,St=2*Sb+Sl;return[st('三棱柱体积 V','S底×H',`${F(Sb)}×${F(H)}`,'',`V=${F(V)}`),st('侧面积','(a+2b)×H',`${F(a+2*b)}×${F(H)}`,'',`S侧=${F(Sl)}`),st('表面积','2S底+S侧','','',`S表=${F(St)}`)]}},
+
+{id:'equilateral',name:'等边三角形',en:'Equilateral Triangle',keys:['等边三角形','等边','正三角形','equilateral'],svg:SVGS.equi,
+ params:[{k:'a',n:'边长 a',d:6},{k:'H',n:'立体高度 H',d:6}],
+ calc(v){const a=v.a,h=Math.sqrt(3)/2*a,S=Math.sqrt(3)/4*a*a;return[st('高 h','√3/2×a',`0.866025×${F(a)}`,'',`h≈${F(h)}`),st('面积 S','√3/4×a²',`0.433013×${F(a*a)}`,'',`S≈${F(S)}`),st('内角','60°','','','60°')]},
+ model3d(v){const a=v.a,H=v.H||5,h=Math.sqrt(3)/2*a;return prism3D([[-a/2,0],[a/2,0],[0,h]],H)},
+ calc3d(v){const a=v.a,H=v.H||5,Sb=Math.sqrt(3)/4*a*a,V=Sb*H,Sl=3*a*H,St=2*Sb+Sl;return[st('三棱柱体积 V','S底×H',`${F(Sb)}×${F(H)}`,'',`V=${F(V)}`),st('侧面积','3a×H','','',`S侧=${F(Sl)}`),st('表面积','2S底+S侧','','',`S表=${F(St)}`)]}},
+
+{id:'right',name:'直角三角形',en:'Right Triangle',keys:['直角三角形','直角','right'],svg:SVGS.right,
+ params:[{k:'a',n:'直角边 a',d:3},{k:'b',n:'直角边 b',d:4},{k:'H',n:'立体高度 H',d:5}],
+ calc(v){const {a,b}=v,c=Math.sqrt(a*a+b*b);return[st('斜边 c','√(a²+b²)','','',`c=${F(c)}`),st('面积 S','(a×b)/2','','',`S=${F(a*b/2)}`)]},
+ model3d(v){const {a,b,H}=v;return prism3D([[0,0],[a,0],[0,b]],H||5)},
+ calc3d(v){const {a,b,H}=v,Sb=a*b/2,V=Sb*H,c=Math.sqrt(a*a+b*b),Sl=(a+b+c)*H,St=2*Sb+Sl;return[st('三棱柱体积','S底×H','','',`V=${F(V)}`),st('侧面积','C底×H','','',`S侧=${F(Sl)}`),st('表面积','2S底+S侧','','',`S表=${F(St)}`)]}},
+
+{id:'rect',name:'矩形',en:'Rectangle',keys:['矩形','长方形','rect','rectangle'],svg:SVGS.rect,
+ params:[{k:'a',n:'长 a',d:8},{k:'b',n:'宽 b',d:5},{k:'H',n:'立体高度 H',d:6}],
+ calc(v){const {a,b}=v;return[st('面积 S','a×b',`${F(a)}×${F(b)}`,'',`S=${F(a*b)}`),st('周长','2(a+b)','','',`C=${F(2*(a+b))}`)]},
+ model3d(v){const {a,b,H}=v;return prism3D([[0,0],[a,0],[a,b],[0,b]],H||5)},
+ calc3d(v){const {a,b,H}=v,Sb=a*b,V=Sb*H,Sl=2*(a+b)*H,St=2*Sb+Sl;return[st('长方体体积 V','a×b×H',`${F(a)}×${F(b)}×${F(H)}`,'',`V=${F(V)}`),st('侧面积','2(a+b)H','','',`S侧=${F(Sl)}`),st('表面积','2(ab+aH+bH)','','',`S表=${F(St)}`)]}},
+
+{id:'square',name:'正方形',en:'Square',keys:['正方形','square','sq'],svg:SVGS.square,
+ params:[{k:'a',n:'边长 a',d:6},{k:'H',n:'立体高度 H',d:6}],
+ calc(v){const a=v.a;return[st('面积 S','a²',`${F(a*a)}`,'',`S=${F(a*a)}`),st('周长','4a','','',`C=${F(4*a)}`),st('对角线','√2a','','',`d≈${F(Math.SQRT2*a)}`)]},
+ model3d(v){const {a,H}=v;return prism3D([[0,0],[a,0],[a,a],[0,a]],H||5)},
+ calc3d(v){const {a,H}=v,V=a*a*H,Sl=4*a*H,St=6*a*a;return[st('正四棱柱体积','a²×H','','',`V=${F(V)}`),st('侧面积','4aH','','',`S侧=${F(Sl)}`),st('表面积','2a²+4aH','','',`S表=${F(2*a*a+Sl)}`)]}},
+
+{id:'para',name:'平行四边形',en:'Parallelogram',keys:['平行四边形','平行','para'],svg:SVGS.para,
+ params:[{k:'a',n:'底 a',d:8},{k:'h',n:'高 h',d:4},{k:'b',n:'斜边 b',d:5},{k:'H',n:'立体高度 H',d:6}],
+ calc(v){const {a,h}=v;return[st('面积 S','a×h',`${F(a)}×${F(h)}`,'',`S=${F(a*h)}`)]},
+ model3d(v){const {a,h,b,H}=v,off=Math.sqrt(Math.max(0,b*b-h*h));return prism3D([[0,0],[a,0],[a+off,h],[off,h]],H||5)},
+ calc3d(v){const {a,h,b,H}=v,Sb=a*h,V=Sb*H,Sl=2*(a+b)*H,St=2*Sb+Sl;return[st('平行六面体体积','S底×H','','',`V=${F(V)}`),st('侧面积','2(a+b)H','','',`S侧=${F(Sl)}`),st('表面积','2S底+S侧','','',`S表=${F(St)}`)]}},
+
+{id:'trap',name:'梯形',en:'Trapezoid',keys:['梯形','trapezoid','trap'],svg:SVGS.trap,
+ params:[{k:'a',n:'上底 a',d:4},{k:'b',n:'下底 b',d:8},{k:'h',n:'高 h',d:3},{k:'H',n:'立体高度 H',d:5}],
+ calc(v){const {a,b,h}=v;if(b<=a)return[st('校验','b>a','','','下底需大于上底')];const S=(a+b)*h/2,l=Math.sqrt(((b-a)/2)**2+h*h);return[st('面积 S','(a+b)h/2','','',`S=${F(S)}`),st('腰长 l','√[((b−a)/2)²+h²]','','',`l=${F(l)}`)]},
+ model3d(v){const {a,b,h,H}=v,off=(b-a)/2;return prism3D([[off,0],[off+a,0],[b,h],[0,h]],H||5)},
+ calc3d(v){const {a,b,h,H}=v,Sb=(a+b)*h/2,V=Sb*H,Sl=(a+b+2*Math.sqrt(((b-a)/2)**2+h*h))*H,St=2*Sb+Sl;return[st('四棱柱体积','S底×H','','',`V=${F(V)}`),st('侧面积','C底×H','','',`S侧=${F(Sl)}`),st('表面积','2S底+S侧','','',`S表=${F(St)}`)]}},
+
+{id:'rhombus',name:'菱形',en:'Rhombus',keys:['菱形','rhombus'],svg:SVGS.rhombus,
+ params:[{k:'p',n:'对角线 p',d:6},{k:'q',n:'对角线 q',d:8},{k:'H',n:'立体高度 H',d:5}],
+ calc(v){const {p,q}=v,a=Math.sqrt((p/2)**2+(q/2)**2);return[st('边长 a','√[(p/2)²+(q/2)²]','','',`a=${F(a)}`),st('面积 S','p×q/2','','',`S=${F(p*q/2)}`)]},
+ model3d(v){const {p,q,H}=v;return prism3D([[p/2,0],[0,q/2],[-p/2,0],[0,-q/2]],H||5)},
+ calc3d(v){const {p,q,H}=v,Sb=p*q/2,V=Sb*H,a=Math.sqrt((p/2)**2+(q/2)**2),Sl=4*a*H,St=2*Sb+Sl;return[st('菱柱体积','S底×H','','',`V=${F(V)}`),st('侧面积','4aH','','',`S侧=${F(Sl)}`),st('表面积','2S底+S侧','','',`S表=${F(St)}`)]}},
+
+{id:'circle',name:'圆',en:'Circle',keys:['圆','圆形','circle'],svg:SVGS.circle,
+ params:[{k:'r',n:'半径 r',d:5},{k:'H',n:'立体高度 H',d:6}],
+ calc(v){const r=v.r;return[st('直径 D','2r','','',`D=${F(2*r)}`),st('周长 C','2πr','','',`C≈${F(2*Math.PI*r)}`),st('面积 S','πr²','','',`S≈${F(Math.PI*r*r)}`)]},
+ model3d(v){return prism3D(circlePts(v.r||3,28),v.H||5)},
+ calc3d(v){const {r,H}=v,Sb=Math.PI*r*r,V=Sb*H,Sl=2*Math.PI*r*H,St=2*Sb+Sl;return[st('圆柱体积 V','πr²H',`π×${F(r)}²×${F(H)}`,'',`V≈${F(V)}`),st('侧面积 S侧','2πrH','','',`S侧≈${F(Sl)}`),st('表面积 S表','2πr(r+H)','','',`S表≈${F(St)}`)]}},
+
+{id:'ellipse',name:'椭圆',en:'Ellipse',keys:['椭圆','ellipse'],svg:SVGS.ellipse,
+ params:[{k:'a',n:'长半轴 a',d:6},{k:'b',n:'短半轴 b',d:4},{k:'H',n:'立体高度 H',d:5}],
+ calc(v){const {a,b}=v;return[st('面积 S','πab','','',`S≈${F(Math.PI*a*b)}`),st('焦距 c','√(a²−b²)','','',`c≈${F(Math.sqrt(Math.max(0,a*a-b*b)))}`)]},
+ model3d(v){return prism3D(ellipsePts(v.a||4,v.b||3,28),v.H||5)},
+ calc3d(v){const {a,b,H}=v,Sb=Math.PI*a*b,V=Sb*H,L=Math.PI*(3*(a+b)-Math.sqrt((3*a+b)*(a+3*b))),Sl=L*H,St=2*Sb+Sl;return[st('椭圆柱体积','S底×H','','',`V≈${F(V)}`),st('侧面积','L周长×H','','',`S侧≈${F(Sl)}`),st('表面积','2S底+S侧','','',`S表≈${F(St)}`)]}},
+
+{id:'sector',name:'扇形',en:'Sector',keys:['扇形','sector'],svg:SVGS.sector,
+ params:[{k:'r',n:'半径 r',d:5},{k:'deg',n:'圆心角 θ(°)',d:60},{k:'H',n:'立体高度 H',d:5}],
+ calc(v){const rad=v.deg*Math.PI/180;return[st('弧长 L','πrθ/180','','',`L≈${F(v.r*rad)}`),st('面积 S','πr²θ/360','','',`S≈${F(0.5*v.r*v.r*rad)}`)]},
+ model3d(v){return prism3D(sectorPts(v.r||4,v.deg||60,16),v.H||5)},
+ calc3d(v){const {r,deg,H}=v,rad=deg*Math.PI/180,Sb=0.5*r*r*rad,V=Sb*H,Sl=(2*r+r*rad)*H,St=2*Sb+Sl;return[st('扇形柱体积','S底×H','','',`V≈${F(V)}`),st('侧面积','(2r+L)×H','','',`S侧≈${F(Sl)}`),st('表面积','2S底+S侧','','',`S表≈${F(St)}`)]}},
+
+{id:'polygon',name:'正多边形',en:'Regular Polygon',keys:['正多边形','多边形','polygon'],svg:SVGS.poly,
+ params:[{k:'n',n:'边数 n',d:6},{k:'a',n:'边长 a',d:4},{k:'H',n:'立体高度 H',d:5}],
+ calc(v){const n=Math.max(3,Math.round(v.n)),a=v.a;return[st('内角 α','(n−2)×180°/n','','',`α=${F((n-2)*180/n)}°`),st('面积 S','n·a²/(4tan(π/n))','','',`S≈${F(n*a*a/(4*Math.tan(Math.PI/n)))}`)]},
+ model3d(v){const n=Math.max(3,Math.round(v.n)),a=v.a,R=a/(2*Math.sin(Math.PI/n)),pts=[];for(let i=0;i<n;i++){const t=i*2*Math.PI/n;pts.push([R*Math.cos(t),R*Math.sin(t)]);}return prism3D(pts,v.H||5)},
+ calc3d(v){const n=Math.max(3,Math.round(v.n)),a=v.a,Sb=n*a*a/(4*Math.tan(Math.PI/n)),H=v.H||5,V=Sb*H,Sl=n*a*H,St=2*Sb+Sl;return[st('正棱柱体积','S底×H','','',`V≈${F(V)}`),st('侧面积','n·a·H','','',`S侧≈${F(Sl)}`),st('表面积','2S底+S侧','','',`S表≈${F(St)}`)]}},
+
+{id:'annulus',name:'圆环',en:'Annulus',keys:['圆环','环形','ring'],svg:SVGS.annulus,
+ params:[{k:'R',n:'外半径 R',d:6},{k:'r',n:'内半径 r',d:3},{k:'H',n:'管截面半径',d:2}],
+ calc(v){const {R,r}=v;return[st('环宽 w','R−r','','',`w=${F(R-r)}`),st('面积 S','π(R²−r²)','','',`S≈${F(Math.PI*(R*R-r*r))}`)]},
+ model3d(v){return torus3D(v.R||5,v.r||2)},
+ calc3d(v){const {R,r}=v,V=2*Math.PI*Math.PI*R*r*r,S=4*Math.PI*Math.PI*R*r;return[st('圆环体体积','2π²Rr²','','',`V≈${F(V)}`),st('表面积','4π²Rr','','',`S≈${F(S)}`)]}},
+
+{id:'cube',name:'正方体',en:'Cube',keys:['正方体','立方体','cube'],svg:SVGS.cube,
+ params:[{k:'a',n:'棱长 a',d:4}],
+ calc(v){const a=v.a;return[st('体积 V','a³',`${F(a)}³`,'',`V=${F(a**3)}`),st('表面积 S','6a²',`6×${F(a)}²`,'',`S=${F(6*a*a)}`)]},
+ model3d(v){const a=v.a||4,h=a/2;return{verts:[[-h,-h,-h],[h,-h,-h],[h,-h,h],[-h,-h,h],[-h,h,-h],[h,h,-h],[h,h,h],[-h,h,h]],faces:[[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]],edges:[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]}},
+ calc3d(v){const a=v.a;return[st('体对角线 d','√3a','','',`d≈${F(Math.sqrt(3)*a)}`),st('体积 V','a³','','',`V=${F(a**3)}`),st('表面积','6a²','','',`S=${F(6*a*a)}`)]}},
+
+{id:'cuboid',name:'长方体',en:'Cuboid',keys:['长方体','cuboid','box'],svg:SVGS.cuboid,
+ params:[{k:'a',n:'长 a',d:5},{k:'b',n:'宽 b',d:3},{k:'c',n:'高 c',d:4}],
+ calc(v){const {a,b,c}=v;return[st('体积 V','abc','','',`V=${F(a*b*c)}`),st('表面积 S','2(ab+bc+ca)','','',`S=${F(2*(a*b+b*c+c*a))}`)]},
+ model3d(v){const {a,b,c}=v,ha=a/2,hb=b/2,hc=c/2;return{verts:[[-ha,-hc,-hb],[ha,-hc,-hb],[ha,-hc,hb],[-ha,-hc,hb],[-ha,hc,-hb],[ha,hc,-hb],[ha,hc,hb],[-ha,hc,hb]],faces:[[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]],edges:[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]}},
+ calc3d(v){const {a,b,c}=v;return[st('体对角线','√(a²+b²+c²)','','',`d=${F(Math.sqrt(a*a+b*b+c*c))}`),st('体积','abc','','',`V=${F(a*b*c)}`),st('表面积','2(ab+bc+ca)','','',`S=${F(2*(a*b+b*c+c*a))}`)]}},
+
+{id:'cylinder',name:'圆柱',en:'Cylinder',keys:['圆柱','圆柱体','cylinder'],svg:SVGS.cylinder,
+ params:[{k:'r',n:'半径 r',d:3},{k:'h',n:'高 h',d:5}],
+ calc(v){const {r,h}=v;return[st('体积 V','πr²h','','',`V≈${F(Math.PI*r*r*h)}`),st('表面积 S','2πr(r+h)','','',`S≈${F(2*Math.PI*r*(r+h))}`)]},
+ model3d(v){return prism3D(circlePts(v.r||3,28),v.h||5)},
+ calc3d(v){const {r,h}=v,Sb=Math.PI*r*r,V=Sb*h,Sl=2*Math.PI*r*h,St=2*Sb+Sl;return[st('侧面积','2πrh','','',`S侧≈${F(Sl)}`),st('体积','πr²h','','',`V≈${F(V)}`),st('表面积','2πr(r+h)','','',`S表≈${F(St)}`)]}},
+
+{id:'cone',name:'圆锥',en:'Cone',keys:['圆锥','圆锥体','cone'],svg:SVGS.cone,
+ params:[{k:'r',n:'半径 r',d:3},{k:'h',n:'高 h',d:4}],
+ calc(v){const {r,h}=v,l=Math.sqrt(r*r+h*h);return[st('母线 l','√(r²+h²)','','',`l=${F(l)}`),st('体积 V','πr²h/3','','',`V≈${F(Math.PI*r*r*h/3)}`),st('表面积 S','πr(l+r)','','',`S≈${F(Math.PI*r*(l+r))}`)]},
+ model3d(v){return cone3D(v.r||3,v.h||5)},
+ calc3d(v){const {r,h}=v,l=Math.sqrt(r*r+h*h);return[st('母线 l','√(r²+h²)','','',`l=${F(l)}`),st('侧面积','πrl','','',`S侧≈${F(Math.PI*r*l)}`),st('体积','πr²h/3','','',`V≈${F(Math.PI*r*r*h/3)}`)]}},
+
+{id:'sphere',name:'球',en:'Sphere',keys:['球','球体','sphere'],svg:SVGS.sphere,
+ params:[{k:'r',n:'半径 r',d:3}],
+ calc(v){const r=v.r;return[st('体积 V','4/3πr³','','',`V≈${F(4/3*Math.PI*r**3)}`),st('表面积 S','4πr²','','',`S≈${F(4*Math.PI*r*r)}`)]},
+ model3d(v){return sphere3D(v.r||3)},
+ calc3d(v){const r=v.r;return[st('大圆周长','2πr','','',`C≈${F(2*Math.PI*r)}`),st('体积 V','4/3πr³','','',`V≈${F(4/3*Math.PI*r**3)}`),st('表面积','4πr²','','',`S≈${F(4*Math.PI*r*r)}`)]}}
+];
+
+const v3d={canvas:null,ctx:null,rotX:-0.45,rotY:0.6,zoom:1,auto:true,model:null,anim:0,drag:false,lx:0,ly:0};
+function init3DCanvas(canvas){
+  v3d.canvas=canvas;v3d.ctx=canvas.getContext('2d');
+  if(!canvas.dataset.b){
+    canvas.dataset.b='1';
+    const down=e=>{v3d.drag=true;const p=e.touches?e.touches[0]:e;v3d.lx=p.clientX;v3d.ly=p.clientY;canvas.style.cursor='grabbing'};
+    const move=e=>{if(!v3d.drag)return;e.preventDefault();const p=e.touches?e.touches[0]:e;v3d.rotY+=(p.clientX-v3d.lx)*0.012;v3d.rotX+=(p.clientY-v3d.ly)*0.012;v3d.rotX=Math.max(-1.4,Math.min(1.4,v3d.rotX));v3d.lx=p.clientX;v3d.ly=p.clientY;render3D()};
+    const up=()=>{v3d.drag=false;canvas.style.cursor='grab'};
+    canvas.addEventListener('mousedown',down);window.addEventListener('mousemove',move);window.addEventListener('mouseup',up);
+    canvas.addEventListener('touchstart',down,{passive:false});window.addEventListener('touchmove',move,{passive:false});window.addEventListener('touchend',up);
+  }
+  resize3D();
+  cancelAnimationFrame(v3d.anim);
+  const loop=()=>{if(v3d.auto&&!v3d.drag){v3d.rotY+=0.012;render3D();}v3d.anim=requestAnimationFrame(loop)};
+  loop();
+}
+function resize3D(){
+  if(!v3d.canvas)return;
+  const r=v3d.canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  v3d.canvas.width=Math.max(1,Math.floor(r.width*dpr));
+  v3d.canvas.height=Math.max(1,Math.floor(r.height*dpr));
+  v3d.ctx.setTransform(dpr,0,0,dpr,0,0);
+  render3D();
+}
+function render3D(){
+  const c=v3d.canvas,ctx=v3d.ctx,model=v3d.model;
+  if(!c||!ctx||!model)return;
+  const r=c.getBoundingClientRect(),W=r.width,H=r.height;
+  ctx.clearRect(0,0,W,H);
+  const cx=W/2,cy=H/2;
+  ctx.strokeStyle='rgba(34,48,63,.6)';ctx.lineWidth=1;
+  for(let i=-4;i<=4;i++){
+    const p1=proj([i,-2,-4],cx,cy),p2=proj([i,-2,4],cx,cy);
+    ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke();
+    const p3=proj([-4,-2,i],cx,cy),p4=proj([4,-2,i],cx,cy);
+    ctx.beginPath();ctx.moveTo(p3[0],p3[1]);ctx.lineTo(p4[0],p4[1]);ctx.stroke();
+  }
+  const verts=model.verts.map(p=>{
+    const x=p[0],y=p[1],z=p[2];
+    const cy1=Math.cos(v3d.rotY),sy=Math.sin(v3d.rotY),cx1=Math.cos(v3d.rotX),sx=Math.sin(v3d.rotX);
+    const x1=x*cy1-z*sy, z1=x*sy+z*cy1;
+    const y2=y*cx1-z1*sx, z2=y*sx+z1*cx1;
+    return {x:x1,y:y2,z:z2};
+  });
+  const faces=model.faces.map(f=>{
+    const pts=f.map(i=>verts[i]);
+    const avgZ=pts.reduce((s,p)=>s+p.z,0)/pts.length;
+    const a=pts[0],b=pts[1],d=pts[2];
+    const ux=b.x-a.x,uy=b.y-a.y,uz=b.z-a.z,vx=d.x-a.x,vy=d.y-a.y,vz=d.z-a.z;
+    let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+    const nl=Math.hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl;
+    const lum=Math.max(0.22,Math.min(1,Math.abs(nx*0.45+ny*0.65+nz*0.6)));
+    return {f,avgZ,lum};
+  }).sort((a,b)=>b.avgZ-a.avgZ);
+  faces.forEach(({f,lum})=>{
+    ctx.beginPath();
+    f.forEach((idx,i)=>{const p=proj([verts[idx].x,verts[idx].y,verts[idx].z],cx,cy);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])});
+    ctx.closePath();
+    const R=Math.round(40+lum*60),G=Math.round(120+lum*90),B=Math.round(200+lum*55);
+    ctx.fillStyle=`rgba(${R},${G},${B},${0.28+lum*0.35})`;
+    ctx.fill();
+    ctx.strokeStyle='#3fa9ff';ctx.lineWidth=1.6;ctx.stroke();
+  });
+}
+function proj(p,cx,cy){
+  const rect=v3d.canvas.getBoundingClientRect(),dist=380;
+  const scale=(dist/(dist+p[2]*22))*(Math.min(rect.width,rect.height)*0.085)*v3d.zoom;
+  return [cx+p[0]*scale, cy-p[1]*scale];
+}let curShape=null,curView='2d',lastSig='',lastTime=0;
+function matchShape(q){q=q.trim().toLowerCase();return q?SHAPES.filter(s=>s.name.toLowerCase().includes(q)||s.en.toLowerCase().includes(q)||s.keys.some(k=>k.includes(q)||q.includes(k))):[]}
+
+function showShape(s,rec){
+  curShape=s;curView='2d';
+  const params=s.params.map(p=>`<label>${p.n}<input type="number" data-k="${p.k}" value="${p.d}" step="any"></label>`).join('');
+  $('#main').innerHTML=`<div class="result">
+    <div class="r-head">
+      <div class="r-svg" id="iconBox">${s.svg}</div>
+      <div class="r-info"><h2>${s.name}</h2><div class="en">${s.en}</div><div class="tags">${s.params.map(p=>`<span>${p.n}</span>`).join('')}</div></div>
+    </div>
+    <div class="params">
+      <div class="view-tabs">
+        <button data-v="2d" class="on">2D 平面视图</button>
+        <button data-v="3d">🧊 3D 立体视图</button>
+      </div>
+      <div id="v3dWrap" style="display:none">
+        <div class="viewer-stage"><canvas id="view3d"></canvas></div>
+        <div class="view3d-ctrl">
+          <button id="btn3dAuto" class="on">⏸ 自动旋转</button>
+          <button id="btn3dReset">↺ 重置视角</button>
+          <button id="btn3dZoomIn">＋ 放大</button>
+          <button id="btn3dZoomOut">－ 缩小</button>
+        </div>
+      </div>
+      <h3>输入参数（改数字自动重算 2D/3D）</h3>
+      <div class="pgrid">${params}</div>
+    </div>
+    <div class="steps-wrap"><h3 id="stepsTitle">2D 公式与计算过程</h3><div id="steps"></div></div>
+    <div class="concl" id="concl"></div>
+  </div>`;
+
+  $$('#main input[data-k]').forEach(i=>i.oninput=()=>recalcLookup(false));
+  $$('.view-tabs button').forEach(b=>b.onclick=()=>switchView(b.dataset.v));
+  $('#btn3dAuto').onclick=()=>{v3d.auto=!v3d.auto;$('#btn3dAuto').classList.toggle('on',v3d.auto);$('#btn3dAuto').textContent=v3d.auto?'⏸ 自动旋转':'▶ 自动旋转'};
+  $('#btn3dReset').onclick=()=>{v3d.rotX=-0.45;v3d.rotY=0.6;v3d.zoom=1;render3D()};
+  $('#btn3dZoomIn').onclick=()=>{v3d.zoom=Math.min(2.2,v3d.zoom+0.15);render3D()};
+  $('#btn3dZoomOut').onclick=()=>{v3d.zoom=Math.max(0.5,v3d.zoom-0.15);render3D()};
+  recalcLookup(rec,true);
+  $('#main').scrollIntoView({behavior:'smooth'});
+}
+
+function switchView(v){
+  curView=v;
+  $$('.view-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  $('#v3dWrap').style.display=v==='3d'?'':'none';
+  $('#stepsTitle').textContent=v==='3d'?'3D 立体公式与计算过程':'2D 平面公式与计算过程';
+  if(v==='3d'){
+    init3DCanvas($('#view3d'));
+    recalcLookup(false,true);
+  } else {
+    cancelAnimationFrame(v3d.anim);
+    recalcLookup(false,true);
+  }
+}
+
+function recalcLookup(rec,imm){
+  if(!curShape)return;
+  const v={};$$('#main input[data-k]').forEach(i=>v[i.dataset.k]=parseFloat(i.value)||0);
+  const steps=(curView==='3d'&&curShape.calc3d)?curShape.calc3d(v):curShape.calc(v);
+  $('#steps').innerHTML=steps.map((s,i)=>`<div class="step"><div class="st-h"><span class="num">${i+1}</span>${s.t}</div>${s.f?`<div class="ln"><span class="lb">公式</span><code>${s.f}</code></div>`:''}${s.s?`<div class="ln"><span class="lb">代入</span><code>${s.s}</code></div>`:''}<div class="ln res"><span class="lb">结果</span><code>${s.r}</code></div></div>`).join('');
+  $('#concl').innerHTML=`<div class="concl-box"><h3>最终结论（${curView==='3d'?'3D 立体':'2D 平面'}）</h3>${steps.map(s=>`<div class="concl-row"><span>${s.t}</span><b>${s.r}</b></div>`).join('')}</div>`;
+  if(curView==='3d'&&curShape.model3d){
+    v3d.model=curShape.model3d(v);
+    render3D();
+  }
+  if(rec){
+    const ps=curShape.params.map(p=>`${p.n}=${F(v[p.k])}`).join('，');
+    const rs=steps.map(s=>`${s.t}：${s.r}`).join('；');
+    const sig=`${curShape.id}|${curView}|${ps}|${rs}`,now=Date.now();
+    if(sig===lastSig&&now-lastTime<4000)return;
+    lastSig=sig;lastTime=now;
+    addLog('lookup',`${curShape.name} (${curShape.en}) [${curView.toUpperCase()}]`,`${ps} → ${rs}`,`图形：${curShape.name}\n视图：${curView.toUpperCase()}\n参数：${ps}\n结果：${rs}`,null);
+  }
+}
+
+function onSearch(rec){
+  const q=$('#q').value.trim(),hitsBox=$('#hits'),main=$('#main');
+  if(!q){hitsBox.innerHTML='';main.innerHTML='<div class="empty">输入图形名称，如：三角形、圆、圆柱</div>';return}
+  const hits=matchShape(q);
+  if(!hits.length){hitsBox.innerHTML='';main.innerHTML=`<div class="empty">没找到「${esc(q)}」</div>`;return}
+  const ex=hits.find(s=>s.name===q)||hits.find(s=>s.keys.includes(q));
+  if(hits.length===1||ex){hitsBox.innerHTML='';showShape(ex||hits[0],rec)}
+  else{
+    hitsBox.innerHTML=hits.map(s=>`<button data-id="${s.id}">${s.name}</button>`).join('');
+    hitsBox.querySelectorAll('button').forEach(b=>b.onclick=()=>{hitsBox.innerHTML='';showShape(SHAPES.find(s=>s.id===b.dataset.id),true)});
+    showShape(hits[0],rec);
+  }
+}
+
+const MEASURE={
+rect:{name:'矩形（长方形）',params:[{k:'a',n:'长',d:15},{k:'b',n:'宽',d:8}],draw(v,W,H){const {a,b}=v,s=Math.min((W-120)/Math.max(a,1e-6),(H-120)/Math.max(b,1e-6)),w=a*s,h=b*s,x=(W-w)/2,y=(H-h)/2;return`<svg viewBox="0 0 ${W} ${H}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/><text x="${x+w/2}" y="${y+h+24}" text-anchor="middle" fill="#25d0a5" font-size="15">长 ${a}</text><text x="${x-10}" y="${y+h/2}" text-anchor="end" fill="#25d0a5" font-size="15">宽 ${b}</text></svg>`},calc(v){const S=v.a*v.b;return[{title:'面积 S',formula:'S=长×宽',steps:[`${v.a} × ${v.b}`,`${S}`],result:`S = ${S}`}]},dxf(v){return polylineDxf([[0,0],[v.a,0],[v.a,v.b],[0,v.b]])}},
+tri:{name:'三角形（三边）',params:[{k:'a',n:'边 a',d:6},{k:'b',n:'边 b',d:8},{k:'c',n:'边 c',d:10}],draw(v,W,H){const {a,b,c}=v;if(a+b<=c||a+c<=b||b+c<=a)return`<svg viewBox="0 0 ${W} ${H}"><text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#f5a623">不满足三角形不等式</text></svg>`;const xC=(c*c+a*a-b*b)/(2*a),yC=Math.sqrt(Math.max(0,c*c-xC*xC));return polySvg([[0,0],[a,0],[xC,yC]],W,H)},calc(v){const {a,b,c}=v;if(a+b<=c||a+c<=b||b+c<=a)return[{title:'校验',formula:'a+b>c',steps:[],result:'不能构成三角形'}];const p=(a+b+c)/2,inside=p*(p-a)*(p-b)*(p-c),S=Math.sqrt(inside);return[{title:'半周长 p',formula:'p=(a+b+c)÷2',steps:[`(${a}+${b}+${c})÷2`,`${p}`],result:`p = ${p}`},{title:'面积 S',formula:'S=√[p(p−a)(p−b)(p−c)]',steps:[`√[${p}×${p-a}×${p-b}×${p-c}]`,`√${inside}`,`${S}`],result:`S = ${S}`}]},dxf(v){const {a,b,c}=v;if(a+b<=c||a+c<=b||b+c<=a)return '';const xC=(c*c+a*a-b*b)/(2*a),yC=Math.sqrt(Math.max(0,c*c-xC*xC));return polylineDxf([[0,0],[a,0],[xC,yC]])}},
+trap:{name:'梯形',params:[{k:'a',n:'上底',d:10},{k:'b',n:'下底',d:20},{k:'h',n:'高',d:5}],draw(v,W,H){const {a,b,h}=v;if(b<=a)return`<svg viewBox="0 0 ${W} ${H}"><text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#f5a623">下底需大于上底</text></svg>`;return polySvg([[(b-a)/2,h],[(b-a)/2+a,h],[b,0],[0,0]],W,H)},calc(v){const {a,b,h}=v;if(b<=a)return[{title:'校验',formula:'b>a',steps:[],result:'下底需大于上底'}];const S=(a+b)*h/2;return[{title:'面积 S',formula:'S=(上底+下底)×高÷2',steps:[`(${a}+${b})×${h}÷2`,`${(a+b)*h}÷2`,`${S}`],result:`S = ${S}`}]},dxf(v){return polylineDxf([[(v.b-v.a)/2,v.h],[(v.b-v.a)/2+v.a,v.h],[v.b,0],[0,0]])}},
+circle:{name:'圆',params:[{k:'r',n:'半径',d:5}],draw(v,W,H){const r=v.r,s=Math.min(W-120,H-120)/Math.max(2*r,1e-6),R=r*s,cx=W/2,cy=H/2;return`<svg viewBox="0 0 ${W} ${H}"><circle cx="${cx}" cy="${cy}" r="${R}" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/><line x1="${cx}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="#f5a623" stroke-width="1.8"/><text x="${cx+R/2}" y="${cy-8}" text-anchor="middle" fill="#f5a623">r=${r}</text></svg>`},calc(v){const S=Math.PI*v.r*v.r;return[{title:'面积 S',formula:'S=π×r×r',steps:[`3.14159 × ${v.r} × ${v.r}`,`${S.toFixed(2)}`],result:`S = ${S.toFixed(2)}`}]},dxf(v){return`0\nCIRCLE\n8\n0\n10\n0\n20\n0\n40\n${v.r}\n`}},
+ellipse:{name:'椭圆',params:[{k:'a',n:'长半轴',d:6},{k:'b',n:'短半轴',d:4}],draw(v,W,H){const {a,b}=v,s=Math.min((W-120)/Math.max(2*a,1e-6),(H-120)/Math.max(2*b,1e-6)),cx=W/2,cy=H/2;return`<svg viewBox="0 0 ${W} ${H}"><ellipse cx="${cx}" cy="${cy}" rx="${a*s}" ry="${b*s}" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/></svg>`},calc(v){const S=Math.PI*v.a*v.b;return[{title:'面积 S',formula:'S=π×a×b',steps:[`3.14159×${v.a}×${v.b}`,`${S.toFixed(2)}`],result:`S = ${S.toFixed(2)}`}]},dxf(v){const pts=[];for(let i=0;i<72;i++){const t=i*2*Math.PI/72;pts.push([v.a*Math.cos(t),v.b*Math.sin(t)])}return polylineDxf(pts)}},
+poly:{name:'正多边形',params:[{k:'n',n:'边数',d:6},{k:'a',n:'边长',d:4}],draw(v,W,H){const n=Math.max(3,Math.round(v.n)),a=v.a,R=a/(2*Math.sin(Math.PI/n)),pts=[];for(let i=0;i<n;i++){const ang=-Math.PI/2+i*2*Math.PI/n;pts.push([R*Math.cos(ang),R*Math.sin(ang)])}return polySvg(pts,W,H)},calc(v){const n=Math.max(3,Math.round(v.n)),a=v.a,tan=Math.tan(Math.PI/n),S=n*a*a/(4*tan);return[{title:'面积 S',formula:'S=n×a²÷(4tan(180°÷n))',steps:[`${n}×${a}²÷(4×${tan.toFixed(4)})`,`${S.toFixed(2)}`],result:`S = ${S.toFixed(2)}`}]},dxf(v){const n=Math.max(3,Math.round(v.n)),a=v.a,R=a/(2*Math.sin(Math.PI/n)),pts=[];for(let i=0;i<n;i++){const ang=i*2*Math.PI/n;pts.push([R*Math.cos(ang),R*Math.sin(ang)])}return polylineDxf(pts)}},
+free:{name:'任意多边形（手绘/坐标）',params:[],draw(v,W,H){if(v.points.length<3)return`<svg viewBox="0 0 ${W} ${H}"><text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#f5a623">至少3个顶点</text></svg>`;return polySvg(v.points,W,H,true)},calc(v){const pts=v.points,n=pts.length,terms=[];let sum=0;for(let i=0;i<n;i++){const j=(i+1)%n,t=pts[i][0]*pts[j][1]-pts[j][0]*pts[i][1];terms.push(`(${F(pts[i][0])}×${F(pts[j][1])}−${F(pts[j][0])}×${F(pts[i][1])})`);sum+=t}const S=Math.abs(sum)/2;return[{title:'面积 S（鞋带公式）',formula:'S=|Σ(xᵢyᵢ₊₁−xᵢ₊₁yᵢ)|÷2',steps:[terms.join(' + '),`Σ=${sum}`,`|${sum}|÷2`,`${S}`],result:`S = ${S}`}]},dxf(v){return polylineDxf(v.points)}}
+};
+
+function polySvg(pts,W,H,labels){
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),bw=maxX-minX||1,bh=maxY-minY||1,pad=60,s=Math.min((W-2*pad)/bw,(H-2*pad)/bh),ox=(W-bw*s)/2-minX*s,oy=(H-bh*s)/2-minY*s;
+  const ps=pts.map(p=>[p[0]*s+ox,H-(p[1]*s+oy)]);
+  const lb=labels?ps.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#3fa9ff"/><text x="${p[0]+8}" y="${p[1]-8}" fill="#8fa8bf" font-size="12">${i+1}</text>`).join(''):'';
+  return`<svg viewBox="0 0 ${W} ${H}"><polygon points="${ps.map(p=>p.join(',')).join(' ')}" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5" stroke-linejoin="round"/>${lb}</svg>`;
+}
+function polylineDxf(pts){
+  const clean=pts.filter(p=>Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1]));if(clean.length<2)return '';
+  let s='';for(let i=0;i<clean.length;i++){const p1=clean[i],p2=clean[(i+1)%clean.length];s+=`0\nLINE\n8\n0\n10\n${F(p1[0])}\n20\n${F(p1[1])}\n11\n${F(p2[0])}\n21\n${F(p2[1])}\n`}return s;
+}
+function buildDxf(e){return`0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1015\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n${e}0\nENDSEC\n0\nEOF\n`}
+
+let sketchMode='vertex',sketchPoints=[[40,40],[200,40],[220,140],[120,180],[50,120]],dragIdx=-1,freeDrawing=false,freeRaw=[],canvasEl,ctx,measureShape='rect';
+function getCanvas(){if(!canvasEl){canvasEl=$('#sketchCanvas');ctx=canvasEl.getContext('2d')}return canvasEl}
+function resizeCanvas(){const c=getCanvas();if(!c)return;const r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;c.width=Math.max(1,Math.floor(r.width*dpr));c.height=Math.max(1,Math.floor(r.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);drawSketch()}
+function c2w(px,py){const r=getCanvas().getBoundingClientRect();return[Math.round(Math.max(0,Math.min(r.width,px))),Math.round(r.height-Math.max(0,Math.min(r.height,py)))]}
+function w2c(x,y){const r=getCanvas().getBoundingClientRect();return[x,r.height-y]}
+
+function drawSketch(){
+  const c=getCanvas();if(!c)return;const r=c.getBoundingClientRect(),W=r.width,H=r.height;
+  ctx.clearRect(0,0,W,H);ctx.strokeStyle='#132030';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=20){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+  for(let y=0;y<H;y+=20){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+  if(freeRaw.length>1){ctx.strokeStyle='rgba(245,166,35,.7)';ctx.lineWidth=2;ctx.beginPath();freeRaw.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke()}
+  if(!sketchPoints.length)return;
+  ctx.beginPath();sketchPoints.forEach((p,i)=>{const [px,py]=w2c(p[0],p[1]);i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.closePath();
+  ctx.fillStyle='rgba(63,169,255,.12)';ctx.fill();ctx.strokeStyle='#3fa9ff';ctx.lineWidth=2.5;ctx.stroke();
+  const n=sketchPoints.length;
+  for(let i=0;i<n;i++){
+    const p=sketchPoints[i],[px,py]=w2c(p[0],p[1]),p2=sketchPoints[(i+1)%n],[p2x,p2y]=w2c(p2[0],p2[1]),len=Math.hypot(p2[0]-p[0],p2[1]-p[1]);
+    ctx.fillStyle='#25d0a5';ctx.font='11px monospace';ctx.fillText(`${Math.round(len)}`,(px+p2x)/2+4,(py+p2y)/2-4);
+    ctx.beginPath();ctx.arc(px,py,5,0,Math.PI*2);ctx.fillStyle=i===dragIdx?'#f5a623':'#3fa9ff';ctx.fill();
+    ctx.fillStyle='#cfe0f0';ctx.font='12px sans-serif';ctx.fillText(`${i+1}`,px+8,py-8);
+  }
+  $('#sketchHint').textContent=`顶点数：${n} ｜ 点击加点/拖动`;
+  syncPts();updateEdgeSel();
+}
+function syncPts(){const ta=$('#freePts');if(ta)ta.value=sketchPoints.map(p=>`${p[0]},${p[1]}`).join('\n')}
+function parsePts(raw){const pts=[];raw.trim().split('\n').forEach(l=>{const a=l.replace(/，/g,',').replace(/\s+/g,',').split(',').filter(Boolean);if(a.length>=2){const x=parseFloat(a[0]),y=parseFloat(a[1]);if(!isNaN(x)&&!isNaN(y))pts.push([x,y])}});return pts}
+function updateEdgeSel(){const sel=$('#selEdge');if(!sel)return;const n=sketchPoints.length;let h='';for(let i=0;i<n;i++){const j=(i+1)%n,len=Math.hypot(sketchPoints[j][0]-sketchPoints[i][0],sketchPoints[j][1]-sketchPoints[i][1]);h+=`<option value="${i}">边 ${i+1}→${j+1} (长 ${F(len)} mm)</option>`}sel.innerHTML=h}
+
+function initSketchEvents(){
+  const c=getCanvas();if(!c||c.dataset.b)return;c.dataset.b='1';
+  const getPos=e=>{const r=c.getBoundingClientRect(),src=(e.touches&&e.touches.length)?e.touches[0]:(e.changedTouches&&e.changedTouches.length?e.changedTouches[0]:e);return[Math.max(0,Math.min(r.width,(src.clientX||0)-r.left)),Math.max(0,Math.min(r.height,(src.clientY||0)-r.top))]};
+  const findV=(px,py)=>{let b=-1,md=18;sketchPoints.forEach((p,i)=>{const [wx,wy]=w2c(p[0],p[1]),d=Math.hypot(px-wx,py-wy);if(d<md){md=d;b=i}});return b};
+  const start=e=>{if(e.cancelable)e.preventDefault();const [px,py]=getPos(e);if(sketchMode==='free'){freeDrawing=true;freeRaw=[[px,py]];drawSketch();return}const idx=findV(px,py);if(idx>=0)dragIdx=idx;else{sketchPoints.push(c2w(px,py));dragIdx=sketchPoints.length-1}drawSketch()};
+  const move=e=>{if(e.cancelable)e.preventDefault();const [px,py]=getPos(e);if(sketchMode==='free'&&freeDrawing){freeRaw.push([px,py]);drawSketch();return}if(dragIdx>=0){sketchPoints[dragIdx]=c2w(px,py);drawSketch()}};
+  const end=e=>{if(e.cancelable)e.preventDefault();if(sketchMode==='free'&&freeDrawing){freeDrawing=false;if(freeRaw.length>=6){const sp=simplifyFree(freeRaw,14);if(sp.length>=3)sketchPoints=sp.map(p=>c2w(p[0],p[1]))}freeRaw=[];drawSketch();return}dragIdx=-1;drawSketch()};
+  c.addEventListener('mousedown',start);c.addEventListener('mousemove',move);window.addEventListener('mouseup',end);
+  c.addEventListener('touchstart',start,{passive:false});c.addEventListener('touchmove',move,{passive:false});window.addEventListener('touchend',end,{passive:false});window.addEventListener('touchcancel',end,{passive:false});
+}
+function simplifyFree(pts,eps){if(pts.length<=2)return pts;let md=0,idx=0,f=pts[0],l=pts[pts.length-1],dx=l[0]-f[0],dy=l[1]-f[1],len=Math.hypot(dx,dy)||1;for(let i=1;i<pts.length-1;i++){const d=Math.abs(dy*pts[i][0]-dx*pts[i][1]+l[0]*f[1]-l[1]*f[0])/len;if(d>md){md=d;idx=i}}if(md>eps){return simplifyFree(pts.slice(0,idx+1),eps).slice(0,-1).concat(simplifyFree(pts.slice(idx),eps))}return[f,l]}
+
+function applyAdjust(){
+  const val=parseFloat($('#inpEdgeVal').value),type=$('#selParamType').value,n=sketchPoints.length;
+  if(n<3||isNaN(val))return;
+  const i=parseInt($('#selEdge').value),j=(i+1)%n,p1=sketchPoints[i],p2=sketchPoints[j],dx=p2[0]-p1[0],dy=p2[1]-p1[1],len=Math.hypot(dx,dy)||1;
+  if(type==='length'&&val>0)sketchPoints[j]=[p1[0]+dx/len*val,p1[1]+dy/len*val];
+  else if(type==='angle'){const prev=(i-1+n)%n,p0=sketchPoints[prev],a1=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]),a2=a1+val*Math.PI/180;sketchPoints[j]=[p1[0]+Math.cos(a2)*len,p1[1]+Math.sin(a2)*len]}
+  drawSketch();toast('已应用调整');
+}
+
+function renderMeasureTypes(){
+  const list=[{id:'rect',n:'矩形'},{id:'tri',n:'三角形'},{id:'trap',n:'梯形'},{id:'circle',n:'圆'},{id:'ellipse',n:'椭圆'},{id:'poly',n:'正多边形'},{id:'free',n:'任意多边形 (手绘/CAD)'}];
+  $('#measureTypes').innerHTML=list.map(s=>`<button data-id="${s.id}" class="${s.id===measureShape?'on':''}">${s.n}</button>`).join('');
+  $$('#measureTypes button').forEach(b=>b.onclick=()=>{measureShape=b.dataset.id;renderMeasureTypes();renderMeasureInputs()});
+}
+
+function renderMeasureInputs(){
+  const box=$('#measureInputs'),sb=$('#sketchBox');
+  if(measureShape==='free'){
+    sb.style.display='';box.innerHTML=`<label style="width:100%">顶点坐标（每行 x,y，与画板同步）<textarea id="freePts" rows="4"></textarea></label>`;
+    $('#freePts').addEventListener('input',e=>{const pts=parsePts(e.target.value);if(pts.length>=3){sketchPoints=pts;drawSketch()}});
+    resizeCanvas();initSketchEvents();drawSketch();
+  }else{
+    sb.style.display='none';const s=MEASURE[measureShape];
+    box.innerHTML=s.params.map(p=>`<label>${p.n}<input type="number" data-k="${p.k}" value="${p.d}" step="any"></label>`).join('');
+  }
+}
+
+function getMeasureValues(){
+  if(measureShape==='free')return{points:sketchPoints.filter(p=>isFinite(p[0])&&isFinite(p[1])).map(p=>[p[0],p[1]])};
+  const v={};$$('#measureInputs input[data-k]').forEach(i=>v[i.dataset.k]=parseFloat(i.value)||0);return v;
+}
+
+function runMeasure(){
+  const s=MEASURE[measureShape],v=getMeasureValues();
+  if(measureShape==='free'&&v.points.length<3){toast('至少需要 3 个顶点');return}
+  const svg=s.draw(v,480,360),steps=s.calc(v);
+  $('#main').innerHTML=`<div class="result"><div class="r-head"><div class="r-svg wide">${svg}</div><div class="r-info"><h2>${s.name}</h2><div class="en">实测图形 · 面积计算</div></div></div><div class="steps-wrap"><h3>计算过程</h3>${renderCalcSteps(steps)}</div></div>`;
+  $('#main').scrollIntoView({behavior:'smooth',block:'start'});
+  toast(`✅ 完成：${steps.map(x=>x.result).join('；')}`);
+  const ps=measureShape==='free'?`顶点数=${v.points.length}`:s.params.map(p=>`${p.n}=${F(v[p.k])}`).join('，');
+  addLog('measure',s.name,`${ps} → ${steps.map(x=>x.result).join('；')}`,`图形：${s.name}\n参数：${ps}\n${steps.map(x=>x.result).join('\n')}`,null);
+}
+function renderCalcSteps(steps){return steps.map((s,i)=>`<div class="calc-step"><div class="cs-title"><span class="num">${i+1}</span>${s.title}</div><div class="cs-line cs-formula">${s.formula}</div>${s.steps.map(x=>`<div class="cs-line">　= ${x}</div>`).join('')}<div class="cs-result">${s.result}</div></div>`).join('')}
+
+let pendingExport=null;
+function openExportModal(title,info,content,filename,mime){
+  pendingExport={title,info,content,filename,mime};
+  $('#exportTitle').textContent=title;$('#exportInfo').textContent=info;$('#exportPreview').textContent=content.slice(0,800);$('#exportModalMask').classList.add('open');
+}
+function closeExportModal(){$('#exportModalMask').classList.remove('open');pendingExport=null}
+function fallbackDownload(filename,content,mime){
+  const blob=new Blob([content],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+async function shareOrSavePending(){
+  if(!pendingExport)return;
+  const {filename,content,mime,title}=pendingExport;
+  try{
+    const Cap=window.Capacitor;
+    if(Cap&&Cap.Plugins&&Cap.Plugins.Filesystem){
+      const res=await Cap.Plugins.Filesystem.writeFile({path:filename,data:content,directory:'Documents',encoding:'utf8'});
+      if(Cap.Plugins.Share)await Cap.Plugins.Share.share({title,url:res.uri,dialogTitle:'保存或发送'});
+      else toast('已保存到 Documents：'+filename);
+      return;
+    }
+  }catch(e){}
+  try{
+    if(navigator.share){
+      const file=new File([content],filename,{type:mime});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title});return}
+      await navigator.share({title,text:content.slice(0,4000)});return;
+    }
+  }catch(e){}
+  try{fallbackDownload(filename,content,mime);toast('已触发下载，若无反应请点复制源码')}catch(e){toast('请点“复制图纸源码”保存')}
+}
+
+function exportDXF(){
+  const s=MEASURE[measureShape],v=getMeasureValues();
+  if(measureShape==='free'&&v.points.length<3){toast('至少3个顶点');return}
+  const ent=s.dxf(v);if(!ent){toast('参数无效');return}
+  const dxf=buildDxf(ent),fn=`CAD_${measureShape}.dxf`;
+  const ps=measureShape==='free'?`顶点数=${v.points.length}`:s.params.map(p=>`${p.n}=${F(v[p.k])}`).join('，');
+  openExportModal('📄 CAD 图纸 (.dxf)',`${fn}｜${s.name}｜${ps}`,dxf,fn,'application/dxf;charset=utf-8');
+  addLog('cad',`${s.name}·DXF`,`生成 ${fn}（${ps}）`,`文件：${fn}\n图形：${s.name}\n参数：${ps}`,null);
+}
+function exportSVG(){
+  const s=MEASURE[measureShape],v=getMeasureValues();
+  if(measureShape==='free'&&v.points.length<3){toast('至少3个顶点');return}
+  const svg=s.draw(v,600,450),fn=`图纸_${measureShape}.svg`;
+  openExportModal('🖼 SVG 图纸',`${fn}｜${s.name}`,svg,fn,'image/svg+xml;charset=utf-8');
+  addLog('cad',`${s.name}·SVG`,`生成 ${fn}`,`文件：${fn}\n图形：${s.name}`,null);
+}
+function toast(msg){
+  const el=document.createElement('div');el.textContent=msg;
+  el.style.cssText='position:fixed;left:50%;bottom:36px;transform:translateX(-50%);background:#1e6fd9;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;z-index:3000;max-width:86vw;text-align:center';
+  document.body.appendChild(el);setTimeout(()=>{el.style.transition='opacity .3s';el.style.opacity='0';setTimeout(()=>el.remove(),300)},1800);
+}
+
+let calcDeg=true;
+function fact(n){if(n<0||!Number.isInteger(n))return NaN;let r=1;for(let i=2;i<=n;i++)r*=i;return r}
+function evalMathExpr(expr,xVal){
+  let s=expr.trim();if(!s)return NaN;
+  s=s.replace(/×/g,'*').replace(/÷/g,'/').replace(/π/g,'PI').replace(/√/g,'sqrt');
+  if(!/^[0-9+\-*/().,%^a-zA-Z_\s!]+$/.test(s))throw new Error('bad');
+  s=s.replace(/\bsin\s*\(/g,'__SIN(').replace(/\bcos\s*\(/g,'__COS(').replace(/\btan\s*\(/g,'__TAN(')
+     .replace(/\basin\s*\(/g,'__ASIN(').replace(/\bacos\s*\(/g,'__ACOS(').replace(/\batan\s*\(/g,'__ATAN(')
+     .replace(/\bsqrt\s*\(/g,'Math.sqrt(').replace(/\bln\s*\(/g,'Math.log(').replace(/\blog\s*\(/g,'Math.log10(')
+     .replace(/\bPI\b/g,'Math.PI').replace(/\be\b/g,'Math.E').replace(/\^/g,'**')
+     .replace(/(\d+(?:\.\d+)?)!/g,'factorial($1)').replace(/(\d+(?:\.\d+)?)%/g,'($1/100)');
+  const xSub=(typeof xVal==='number'&&!isNaN(xVal))?xVal:0;
+  const fn=new Function('x','factorial','__SIN','__COS','__TAN','__ASIN','__ACOS','__ATAN','Math',`
+    const DEG=${calcDeg};
+    function __SIN(v){return DEG?Math.sin(v*Math.PI/180):Math.sin(v)}
+    function __COS(v){return DEG?Math.cos(v*Math.PI/180):Math.cos(v)}
+    function __TAN(v){return DEG?Math.tan(v*Math.PI/180):Math.tan(v)}
+    function __ASIN(v){return DEG?Math.asin(v)*180/Math.PI:Math.asin(v)}
+    function __ACOS(v){return DEG?Math.acos(v)*180/Math.PI:Math.acos(v)}
+    function __ATAN(v){return DEG?Math.atan(v)*180/Math.PI:Math.atan(v)}
+    return (${s});`);
+  return fn(xSub,fact,null,null,null,null,null,null,Math);
+}
+function updateCalcResult(){try{const v=evalMathExpr($('#calcExpr').value);$('#calcRes').textContent='= '+(isNaN(v)?'错误':F(v))}catch(e){$('#calcRes').textContent='= 表达式错误'}}
+function initCalculator(){
+  const inp=$('#calcExpr'),res=$('#calcRes');
+  inp.addEventListener('input',updateCalcResult);
+  $('#btnDeg').onclick=()=>{calcDeg=!calcDeg;$('#btnDeg').textContent=calcDeg?'DEG':'RAD';updateCalcResult()};
+  $$('.calc-keys button').forEach(btn=>btn.onclick=()=>{
+    const k=btn.dataset.k;if(k==='DEG')return;
+    if(k==='C'){inp.value='';updateCalcResult();return}
+    if(k==='BS'){inp.value=inp.value.slice(0,-1);updateCalcResult();return}
+    if(k==='='){
+      const expr=inp.value.trim();
+      try{const v=evalMathExpr(expr);if(!isNaN(v)){res.textContent='= '+F(v);addLog('calc','函数计算器',`${expr} = ${F(v)}`,`表达式：${expr}\n结果：${F(v)}`,null)}else res.textContent='= 错误'}catch(e){res.textContent='= 表达式错误'}
+      return;
+    }
+    inp.value+=k;inp.focus();updateCalcResult();
+  });
+  $('#btnFxRun').onclick=()=>{
+    const fx=$('#fxExpr').value.trim(),x=parseFloat($('#fxX').value);
+    try{const v=evalMathExpr(fx,x);inp.value=`f(${x}) = ${fx}`;res.textContent='= '+(isNaN(v)?'错误':F(v));if(!isNaN(v))addLog('calc',`f(x)=${fx}`,`x=${F(x)} → ${F(v)}`,fx,null)}catch(e){res.textContent='= 错误'}
+  };
+}
+
+const LOG_KEY='geo_cad_logs_v1',LOG_LABEL={lookup:'公式查询',measure:'面积计算',cad:'CAD/SVG',calc:'函数计算'};
+let usageLogs=[],logFilterType='all';
+function fmtTime(ts){const d=new Date(ts),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`}
+function loadLogs(){try{usageLogs=JSON.parse(localStorage.getItem(LOG_KEY)||'[]')||[]}catch(e){usageLogs=[]}updBadge()}
+function saveLogs(){try{localStorage.setItem(LOG_KEY,JSON.stringify(usageLogs))}catch(e){}updBadge()}
+function updBadge(){const b=$('#historyBadge');b.textContent=usageLogs.length>99?'99+':String(usageLogs.length);b.style.display=usageLogs.length?'inline-flex':'none'}
+function addLog(type,title,summary,detail){
+  const ts=Date.now(),log={id:ts+'_'+Math.random().toString(36).slice(2,7),time:fmtTime(ts),type,typeLabel:LOG_LABEL[type]||type,title,summary,detail};
+  usageLogs.unshift(log);if(usageLogs.length>500)usageLogs.length=500;saveLogs();
+  if($('#logModalMask').classList.contains('open'))renderLogs();
+}
+function renderLogs(){
+  const kw=($('#logSearch').value||'').trim().toLowerCase();
+  const filtered=usageLogs.filter(it=>(logFilterType==='all'||it.type===logFilterType)&&(!kw||[it.time,it.typeLabel,it.title,it.summary,it.detail].join(' ').toLowerCase().includes(kw)));
+  $('#logCount').textContent=`共 ${filtered.length} 条`;
+  if(!filtered.length){$('#logList').innerHTML=`<div class="log-empty">${usageLogs.length?'没有匹配记录':'暂无使用记录'}</div>`;return}
+  $('#logList').innerHTML=filtered.map(it=>`<div class="log-item" data-id="${it.id}"><div class="log-top"><span class="log-type ${it.type}">${esc(it.typeLabel)}</span><span class="log-time">${esc(it.time)}</span></div><div class="log-title">${esc(it.title)}</div><div class="log-summary">${esc(it.summary)}</div><div class="log-detail">${esc(it.detail)}</div><div class="log-actions"><button class="tg">展开详情</button><button class="del">删除</button></div></div>`).join('');
+  $$('#logList .log-item').forEach(el=>{
+    const id=el.dataset.id,tg=el.querySelector('.tg');
+    tg.onclick=()=>{el.classList.toggle('expanded');tg.textContent=el.classList.contains('expanded')?'收起详情':'展开详情'};
+    el.querySelector('.del').onclick=()=>{usageLogs=usageLogs.filter(x=>x.id!==id);saveLogs();renderLogs();toast('已删除')};
+  });
+}
+
+function setMode(m){
+  $$('.mode-tab').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+  $('#lookupPanel').style.display=m==='lookup'?'':'none';
+  $('#measurePanel').style.display=m==='measure'?'':'none';
+  $('#calcPanel').style.display=m==='calc'?'':'none';
+  $('#hits').innerHTML='';
+  if(m==='lookup')onSearch(false);
+  else if(m==='measure'){renderMeasureTypes();renderMeasureInputs();$('#main').innerHTML='<div class="empty">选择图形 → 输入尺寸或手绘 → 计算面积 / 生成 CAD</div>'}
+  else{$('#main').innerHTML='<div class="empty">函数计算器已在上方启用</div>';updateCalcResult()}
+}
+
+const QUICK=['三角形','等腰三角形','等边三角形','直角三角形','矩形','正方形','平行四边形','梯形','菱形','圆','椭圆','扇形','正多边形','圆环','正方体','长方体','圆柱','圆锥','球'];
+$('#quick').innerHTML=QUICK.map(n=>`<button>${n}</button>`).join('');
+$$('#quick button').forEach(b=>b.onclick=()=>{$('#q').value=b.textContent;onSearch(true)});
+$('#q').addEventListener('input',()=>onSearch(false));
+$('#go').onclick=()=>onSearch(true);
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')onSearch(true)});
+$$('.mode-tab').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+$('#measureGo').onclick=runMeasure;$('#btnExportDXF').onclick=exportDXF;$('#btnExportSVG').onclick=exportSVG;
+$('#modeVertex').onclick=()=>{sketchMode='vertex';$('#modeVertex').classList.add('on');$('#modeFree').classList.remove('on')};
+$('#modeFree').onclick=()=>{sketchMode='free';$('#modeFree').classList.add('on');$('#modeVertex').classList.remove('on')};
+$('#btnUndo').onclick=()=>{if(sketchPoints.length){sketchPoints.pop();drawSketch()}};
+$('#btnClear').onclick=()=>{sketchPoints=[];drawSketch()};
+$('#btnApplyAdjust').onclick=applyAdjust;
+$('#btnHistory').onclick=()=>{$('#logModalMask').classList.add('open');$('#logSearch').value='';logFilterType='all';$$('#logFilterRow button').forEach(b=>b.classList.toggle('on',b.dataset.type==='all'));renderLogs()};
+$('#btnLogClose').onclick=()=>$('#logModalMask').classList.remove('open');
+$('#logModalMask').onclick=e=>{if(e.target.id==='logModalMask')$('#logModalMask').classList.remove('open')};
+$('#logSearch').addEventListener('input',renderLogs);
+$$('#logFilterRow button').forEach(b=>b.onclick=()=>{logFilterType=b.dataset.type;$$('#logFilterRow button').forEach(x=>x.classList.toggle('on',x===b));renderLogs()});
+$('#btnClearLogs').onclick=()=>{if(usageLogs.length&&confirm('确定清空全部记录？')){usageLogs=[];saveLogs();renderLogs()}};
+$('#btnExportClose').onclick=closeExportModal;
+$('#exportModalMask').onclick=e=>{if(e.target.id==='exportModalMask')closeExportModal()};
+$('#btnShareFile').onclick=shareOrSavePending;
+$('#btnDirectDownload').onclick=()=>{if(pendingExport){try{fallbackDownload(pendingExport.filename,pendingExport.content,pendingExport.mime);toast('已触发下载')}catch(e){toast('请用分享/保存或复制源码')}}};
+$('#btnCopyContent').onclick=async()=>{if(!pendingExport)return;try{if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(pendingExport.content);else{const ta=document.createElement('textarea');ta.value=pendingExport.content;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta)}toast('已复制源码，可粘贴保存为 '+pendingExport.filename)}catch(e){toast('复制失败，请手动复制')}};
+window.addEventListener('resize',()=>{if(measureShape==='free')resizeCanvas();if(curView==='3d')resize3D()});
+
+initCalculator();loadLogs();onSearch(false);
+</script>
+</body>
+</html>
