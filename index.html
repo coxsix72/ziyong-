@@ -129,8 +129,7 @@ main{max-width:900px;margin:0 auto;padding:16px}
 .export-actions button.gray{background:linear-gradient(135deg,#33465c,#243345)}
 @media(max-width:560px){header h1{font-size:17px;padding:0 58px}.r-head{flex-direction:column;text-align:center}.r-svg{width:180px;height:150px}#sketchCanvas{height:260px}}
 </style>
-</head>
-<body>
+</head><body>
 <header>
   <button class="history-btn" id="btnHistory"><span>🕘</span><span>记录</span><span class="badge" id="historyBadge">0</span></button>
   <h1>几何公式与 CAD 助手</h1>
@@ -152,14 +151,14 @@ main{max-width:900px;margin:0 auto;padding:16px}
         <div class="sketch-toolbar">
           <button id="modeVertex" class="on">👆 点选/拖拽顶点</button>
           <button id="modeFree">✍️ 手绘涂鸦自动拟合</button>
-          <button id="btnUndo">↶ 撤销点</button>
+          <button id="btnUndo">↶ 撤销</button>
           <button id="btnClear">🗑 清空</button>
           <span id="sketchHint" style="margin-left:auto;color:#6d8399"></span>
         </div>
         <canvas id="sketchCanvas"></canvas>
       </div>
       <div class="param-adjust">
-        <h4>精确参数调整</h4>
+        <h4>精确参数调整（任意多边形模式）</h4>
         <div class="adjust-row">
           <select id="selEdge"></select>
           <input id="inpEdgeVal" type="number" placeholder="数值" step="any" style="width:90px">
@@ -221,12 +220,14 @@ main{max-width:900px;margin:0 auto;padding:16px}
       <div class="export-preview" id="exportPreview"></div>
       <div class="export-actions">
         <button id="btnShareFile" class="sec">📤 分享 / 保存到手机（推荐）</button>
-        <button id="btnDirectDownload">⬇️ 浏览器直接下载</button>
-        <button id="btnCopyContent" class="gray">📋 复制图纸源码</button>
+        <button id="btnDirectDownload">⬇️ 直接保存 / 下载文件</button>
+        <button id="btnCopyContent" class="gray">📋 复制图纸源码（兜底）</button>
       </div>
     </div>
   </div>
-</div><script>
+</div>
+
+<script>
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
 const F=x=>{if(!isFinite(x))return '—';const r=Math.round(x*10000)/10000;return String(r)};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -255,11 +256,11 @@ cone:`<svg viewBox="0 0 200 160"><line x1="100" y1="25" x2="45" y2="115" stroke=
 sphere:`<svg viewBox="0 0 200 160"><circle cx="100" cy="80" r="58" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/><ellipse cx="100" cy="80" rx="58" ry="18" fill="none" stroke="#3fa9ff" stroke-dasharray="4 4" stroke-width="1.5"/></svg>`
 };
 
-function prism3D(pts2d, H){
+function prism3D(pts2d,H){
   let cx=0,cy=0;pts2d.forEach(p=>{cx+=p[0];cy+=p[1]});cx/=pts2d.length;cy/=pts2d.length;
-  const n=pts2d.length, verts=[], faces=[], edges=[];
-  pts2d.forEach(p=>verts.push([p[0]-cx, -H/2, p[1]-cy]));
-  pts2d.forEach(p=>verts.push([p[0]-cx,  H/2, p[1]-cy]));
+  const n=pts2d.length,verts=[],faces=[],edges=[];
+  pts2d.forEach(p=>verts.push([p[0]-cx,-H/2,p[1]-cy]));
+  pts2d.forEach(p=>verts.push([p[0]-cx,H/2,p[1]-cy]));
   faces.push(Array.from({length:n},(_,i)=>i));
   faces.push(Array.from({length:n},(_,i)=>n+i));
   for(let i=0;i<n;i++){const j=(i+1)%n;faces.push([i,j,n+j,n+i]);edges.push([i,j],[n+i,n+j],[i,n+i]);}
@@ -271,7 +272,7 @@ function sectorPts(r,deg,n=16){const p=[[0,0]],rad=deg*Math.PI/180;for(let i=0;i
 function cone3D(r,h,n=28){
   const verts=[],faces=[],edges=[];
   for(let i=0;i<n;i++){const t=i*2*Math.PI/n;verts.push([r*Math.cos(t),-h/2,r*Math.sin(t)]);}
-  verts.push([0,h/2,0]); const apex=n;
+  verts.push([0,h/2,0]);const apex=n;
   faces.push(Array.from({length:n},(_,i)=>i));
   for(let i=0;i<n;i++){const j=(i+1)%n;faces.push([i,j,apex]);edges.push([i,j],[i,apex]);}
   return {verts,faces,edges};
@@ -279,12 +280,12 @@ function cone3D(r,h,n=28){
 function sphere3D(r,lat=10,lon=18){
   const verts=[],faces=[],edges=[];
   for(let i=0;i<=lat;i++){
-    const phi=Math.PI*i/lat, y=r*Math.cos(phi), rr=r*Math.sin(phi);
+    const phi=Math.PI*i/lat,y=r*Math.cos(phi),rr=r*Math.sin(phi);
     for(let j=0;j<lon;j++){const th=2*Math.PI*j/lon;verts.push([rr*Math.cos(th),y,rr*Math.sin(th)]);}
   }
   for(let i=0;i<lat;i++)for(let j=0;j<lon;j++){
     const a=i*lon+j,b=i*lon+(j+1)%lon,c=(i+1)*lon+(j+1)%lon,d=(i+1)*lon+j;
-    faces.push([a,b,c,d]); edges.push([a,b],[a,d]);
+    faces.push([a,b,c,d]);edges.push([a,b],[a,d]);
   }
   return {verts,faces,edges};
 }
@@ -294,7 +295,7 @@ function torus3D(R,r,seg=28,tube=12){
     const u=2*Math.PI*i/seg;
     for(let j=0;j<tube;j++){
       const v=2*Math.PI*j/tube;
-      const x=(R+r*Math.cos(v))*Math.cos(u), y=r*Math.sin(v), z=(R+r*Math.cos(v))*Math.sin(u);
+      const x=(R+r*Math.cos(v))*Math.cos(u),y=r*Math.sin(v),z=(R+r*Math.cos(v))*Math.sin(u);
       verts.push([x,y,z]);
     }
   }
@@ -304,119 +305,25 @@ function torus3D(R,r,seg=28,tube=12){
   }
   return {verts,faces,edges};
 }const SHAPES=[
-{id:'triangle',name:'三角形',en:'Triangle',keys:['三角形','三角','triangle','tri'],svg:SVGS.tri,
- params:[{k:'a',n:'边 a=BC',d:6},{k:'b',n:'边 b=CA',d:8},{k:'c',n:'边 c=AB',d:10},{k:'H',n:'立体拉伸高度 H',d:6}],
- calc(v){const {a,b,c}=v,out=[];if(a+b<=c||a+c<=b||b+c<=a)return[st('校验','a+b>c等','不满足','','不能构成三角形')];const p=(a+b+c)/2;out.push(st('半周长 p','p=(a+b+c)/2',`(${F(a)}+${F(b)}+${F(c)})/2`,'',`p=${F(p)}`));const S=Math.sqrt(p*(p-a)*(p-b)*(p-c));out.push(st('面积 S','S=√[p(p−a)(p−b)(p−c)]',`√[${F(p)}×${F(p-a)}×${F(p-b)}×${F(p-c)}]`,'',`S=${F(S)}`));const A=ang(a,b,c),B=ang(b,c,a),C=ang(c,a,b);out.push(st('角 A','cosA=(b²+c²−a²)/(2bc)','','',`A≈${F(A)}°`));out.push(st('角 B','cosB=(a²+c²−b²)/(2ac)','','',`B≈${F(B)}°`));out.push(st('角 C','C=180°−A−B','','',`C≈${F(C)}°`));out.push(st('周长','C=a+b+c',`${F(a)}+${F(b)}+${F(c)}`,'',`C=${F(a+b+c)}`));return out},
- model3d(v){const {a,b,c,H}=v;if(a+b<=c||a+c<=b||b+c<=a)return prism3D([[0,0],[a,0],[a/2,1]],H||5);const xC=(c*c+a*a-b*b)/(2*a),yC=Math.sqrt(Math.max(0,c*c-xC*xC));return prism3D([[0,0],[a,0],[xC,yC]],H||5)},
- calc3d(v){const {a,b,c,H}=v;if(a+b<=c||a+c<=b||b+c<=a)return[st('3D 校验','无效三角形','','','无法生成三棱柱')];const p=(a+b+c)/2,Sb=Math.sqrt(p*(p-a)*(p-b)*(p-c));const V=Sb*H,Sl=(a+b+c)*H,St=2*Sb+Sl;return[st('三棱柱体积 V','V=S底×H',`${F(Sb)}×${F(H)}`,'',`V=${F(V)}`),st('侧面积 S侧','S侧=C底×H',`${F(a+b+c)}×${F(H)}`,'',`S侧=${F(Sl)}`),st('表面积 S表','S表=2S底+S侧',`2×${F(Sb)}+${F(Sl)}`,'',`S表=${F(St)}`)]}},
-
-{id:'isosceles',name:'等腰三角形',en:'Isosceles Triangle',keys:['等腰三角形','等腰','isosceles'],svg:SVGS.iso,
- params:[{k:'a',n:'底边 a',d:6},{k:'b',n:'腰 b',d:5},{k:'H',n:'立体高度 H',d:6}],
- calc(v){const {a,b}=v;if(a>=2*b)return[st('校验','a<2b','','','底边太长')];const h=Math.sqrt(b*b-(a/2)**2),S=a*h/2,al=Math.atan2(h,a/2)*180/Math.PI;return[st('高 h','√(b²−(a/2)²)','','',`h=${F(h)}`),st('面积 S','(a×h)/2',`(${F(a)}×${F(h)})/2`,'',`S=${F(S)}`),st('底角 α','tanα=h/(a/2)','','',`α≈${F(al)}°`),st('顶角 β','180°−2α','','',`β≈${F(180-2*al)}°`)]},
- model3d(v){const {a,b,H}=v;const h=Math.sqrt(Math.max(0.01,b*b-(a/2)**2));return prism3D([[-a/2,0],[a/2,0],[0,h]],H||5)},
- calc3d(v){const {a,b,H}=v;const h=Math.sqrt(Math.max(0.01,b*b-(a/2)**2)),Sb=a*h/2,V=Sb*H,Sl=(a+2*b)*H,St=2*Sb+Sl;return[st('三棱柱体积 V','S底×H',`${F(Sb)}×${F(H)}`,'',`V=${F(V)}`),st('侧面积','(a+2b)×H',`${F(a+2*b)}×${F(H)}`,'',`S侧=${F(Sl)}`),st('表面积','2S底+S侧','','',`S表=${F(St)}`)]}},
-
-{id:'equilateral',name:'等边三角形',en:'Equilateral Triangle',keys:['等边三角形','等边','正三角形','equilateral'],svg:SVGS.equi,
- params:[{k:'a',n:'边长 a',d:6},{k:'H',n:'立体高度 H',d:6}],
- calc(v){const a=v.a,h=Math.sqrt(3)/2*a,S=Math.sqrt(3)/4*a*a;return[st('高 h','√3/2×a',`0.866025×${F(a)}`,'',`h≈${F(h)}`),st('面积 S','√3/4×a²',`0.433013×${F(a*a)}`,'',`S≈${F(S)}`),st('内角','60°','','','60°')]},
- model3d(v){const a=v.a,H=v.H||5,h=Math.sqrt(3)/2*a;return prism3D([[-a/2,0],[a/2,0],[0,h]],H)},
- calc3d(v){const a=v.a,H=v.H||5,Sb=Math.sqrt(3)/4*a*a,V=Sb*H,Sl=3*a*H,St=2*Sb+Sl;return[st('三棱柱体积 V','S底×H',`${F(Sb)}×${F(H)}`,'',`V=${F(V)}`),st('侧面积','3a×H','','',`S侧=${F(Sl)}`),st('表面积','2S底+S侧','','',`S表=${F(St)}`)]}},
-
-{id:'right',name:'直角三角形',en:'Right Triangle',keys:['直角三角形','直角','right'],svg:SVGS.right,
- params:[{k:'a',n:'直角边 a',d:3},{k:'b',n:'直角边 b',d:4},{k:'H',n:'立体高度 H',d:5}],
- calc(v){const {a,b}=v,c=Math.sqrt(a*a+b*b);return[st('斜边 c','√(a²+b²)','','',`c=${F(c)}`),st('面积 S','(a×b)/2','','',`S=${F(a*b/2)}`)]},
- model3d(v){const {a,b,H}=v;return prism3D([[0,0],[a,0],[0,b]],H||5)},
- calc3d(v){const {a,b,H}=v,Sb=a*b/2,V=Sb*H,c=Math.sqrt(a*a+b*b),Sl=(a+b+c)*H,St=2*Sb+Sl;return[st('三棱柱体积','S底×H','','',`V=${F(V)}`),st('侧面积','C底×H','','',`S侧=${F(Sl)}`),st('表面积','2S底+S侧','','',`S表=${F(St)}`)]}},
-
-{id:'rect',name:'矩形',en:'Rectangle',keys:['矩形','长方形','rect','rectangle'],svg:SVGS.rect,
- params:[{k:'a',n:'长 a',d:8},{k:'b',n:'宽 b',d:5},{k:'H',n:'立体高度 H',d:6}],
- calc(v){const {a,b}=v;return[st('面积 S','a×b',`${F(a)}×${F(b)}`,'',`S=${F(a*b)}`),st('周长','2(a+b)','','',`C=${F(2*(a+b))}`)]},
- model3d(v){const {a,b,H}=v;return prism3D([[0,0],[a,0],[a,b],[0,b]],H||5)},
- calc3d(v){const {a,b,H}=v,Sb=a*b,V=Sb*H,Sl=2*(a+b)*H,St=2*Sb+Sl;return[st('长方体体积 V','a×b×H',`${F(a)}×${F(b)}×${F(H)}`,'',`V=${F(V)}`),st('侧面积','2(a+b)H','','',`S侧=${F(Sl)}`),st('表面积','2(ab+aH+bH)','','',`S表=${F(St)}`)]}},
-
-{id:'square',name:'正方形',en:'Square',keys:['正方形','square','sq'],svg:SVGS.square,
- params:[{k:'a',n:'边长 a',d:6},{k:'H',n:'立体高度 H',d:6}],
- calc(v){const a=v.a;return[st('面积 S','a²',`${F(a*a)}`,'',`S=${F(a*a)}`),st('周长','4a','','',`C=${F(4*a)}`),st('对角线','√2a','','',`d≈${F(Math.SQRT2*a)}`)]},
- model3d(v){const {a,H}=v;return prism3D([[0,0],[a,0],[a,a],[0,a]],H||5)},
- calc3d(v){const {a,H}=v,V=a*a*H,Sl=4*a*H,St=6*a*a;return[st('正四棱柱体积','a²×H','','',`V=${F(V)}`),st('侧面积','4aH','','',`S侧=${F(Sl)}`),st('表面积','2a²+4aH','','',`S表=${F(2*a*a+Sl)}`)]}},
-
-{id:'para',name:'平行四边形',en:'Parallelogram',keys:['平行四边形','平行','para'],svg:SVGS.para,
- params:[{k:'a',n:'底 a',d:8},{k:'h',n:'高 h',d:4},{k:'b',n:'斜边 b',d:5},{k:'H',n:'立体高度 H',d:6}],
- calc(v){const {a,h}=v;return[st('面积 S','a×h',`${F(a)}×${F(h)}`,'',`S=${F(a*h)}`)]},
- model3d(v){const {a,h,b,H}=v,off=Math.sqrt(Math.max(0,b*b-h*h));return prism3D([[0,0],[a,0],[a+off,h],[off,h]],H||5)},
- calc3d(v){const {a,h,b,H}=v,Sb=a*h,V=Sb*H,Sl=2*(a+b)*H,St=2*Sb+Sl;return[st('平行六面体体积','S底×H','','',`V=${F(V)}`),st('侧面积','2(a+b)H','','',`S侧=${F(Sl)}`),st('表面积','2S底+S侧','','',`S表=${F(St)}`)]}},
-
-{id:'trap',name:'梯形',en:'Trapezoid',keys:['梯形','trapezoid','trap'],svg:SVGS.trap,
- params:[{k:'a',n:'上底 a',d:4},{k:'b',n:'下底 b',d:8},{k:'h',n:'高 h',d:3},{k:'H',n:'立体高度 H',d:5}],
- calc(v){const {a,b,h}=v;if(b<=a)return[st('校验','b>a','','','下底需大于上底')];const S=(a+b)*h/2,l=Math.sqrt(((b-a)/2)**2+h*h);return[st('面积 S','(a+b)h/2','','',`S=${F(S)}`),st('腰长 l','√[((b−a)/2)²+h²]','','',`l=${F(l)}`)]},
- model3d(v){const {a,b,h,H}=v,off=(b-a)/2;return prism3D([[off,0],[off+a,0],[b,h],[0,h]],H||5)},
- calc3d(v){const {a,b,h,H}=v,Sb=(a+b)*h/2,V=Sb*H,Sl=(a+b+2*Math.sqrt(((b-a)/2)**2+h*h))*H,St=2*Sb+Sl;return[st('四棱柱体积','S底×H','','',`V=${F(V)}`),st('侧面积','C底×H','','',`S侧=${F(Sl)}`),st('表面积','2S底+S侧','','',`S表=${F(St)}`)]}},
-
-{id:'rhombus',name:'菱形',en:'Rhombus',keys:['菱形','rhombus'],svg:SVGS.rhombus,
- params:[{k:'p',n:'对角线 p',d:6},{k:'q',n:'对角线 q',d:8},{k:'H',n:'立体高度 H',d:5}],
- calc(v){const {p,q}=v,a=Math.sqrt((p/2)**2+(q/2)**2);return[st('边长 a','√[(p/2)²+(q/2)²]','','',`a=${F(a)}`),st('面积 S','p×q/2','','',`S=${F(p*q/2)}`)]},
- model3d(v){const {p,q,H}=v;return prism3D([[p/2,0],[0,q/2],[-p/2,0],[0,-q/2]],H||5)},
- calc3d(v){const {p,q,H}=v,Sb=p*q/2,V=Sb*H,a=Math.sqrt((p/2)**2+(q/2)**2),Sl=4*a*H,St=2*Sb+Sl;return[st('菱柱体积','S底×H','','',`V=${F(V)}`),st('侧面积','4aH','','',`S侧=${F(Sl)}`),st('表面积','2S底+S侧','','',`S表=${F(St)}`)]}},
-
-{id:'circle',name:'圆',en:'Circle',keys:['圆','圆形','circle'],svg:SVGS.circle,
- params:[{k:'r',n:'半径 r',d:5},{k:'H',n:'立体高度 H',d:6}],
- calc(v){const r=v.r;return[st('直径 D','2r','','',`D=${F(2*r)}`),st('周长 C','2πr','','',`C≈${F(2*Math.PI*r)}`),st('面积 S','πr²','','',`S≈${F(Math.PI*r*r)}`)]},
- model3d(v){return prism3D(circlePts(v.r||3,28),v.H||5)},
- calc3d(v){const {r,H}=v,Sb=Math.PI*r*r,V=Sb*H,Sl=2*Math.PI*r*H,St=2*Sb+Sl;return[st('圆柱体积 V','πr²H',`π×${F(r)}²×${F(H)}`,'',`V≈${F(V)}`),st('侧面积 S侧','2πrH','','',`S侧≈${F(Sl)}`),st('表面积 S表','2πr(r+H)','','',`S表≈${F(St)}`)]}},
-
-{id:'ellipse',name:'椭圆',en:'Ellipse',keys:['椭圆','ellipse'],svg:SVGS.ellipse,
- params:[{k:'a',n:'长半轴 a',d:6},{k:'b',n:'短半轴 b',d:4},{k:'H',n:'立体高度 H',d:5}],
- calc(v){const {a,b}=v;return[st('面积 S','πab','','',`S≈${F(Math.PI*a*b)}`),st('焦距 c','√(a²−b²)','','',`c≈${F(Math.sqrt(Math.max(0,a*a-b*b)))}`)]},
- model3d(v){return prism3D(ellipsePts(v.a||4,v.b||3,28),v.H||5)},
- calc3d(v){const {a,b,H}=v,Sb=Math.PI*a*b,V=Sb*H,L=Math.PI*(3*(a+b)-Math.sqrt((3*a+b)*(a+3*b))),Sl=L*H,St=2*Sb+Sl;return[st('椭圆柱体积','S底×H','','',`V≈${F(V)}`),st('侧面积','L周长×H','','',`S侧≈${F(Sl)}`),st('表面积','2S底+S侧','','',`S表≈${F(St)}`)]}},
-
-{id:'sector',name:'扇形',en:'Sector',keys:['扇形','sector'],svg:SVGS.sector,
- params:[{k:'r',n:'半径 r',d:5},{k:'deg',n:'圆心角 θ(°)',d:60},{k:'H',n:'立体高度 H',d:5}],
- calc(v){const rad=v.deg*Math.PI/180;return[st('弧长 L','πrθ/180','','',`L≈${F(v.r*rad)}`),st('面积 S','πr²θ/360','','',`S≈${F(0.5*v.r*v.r*rad)}`)]},
- model3d(v){return prism3D(sectorPts(v.r||4,v.deg||60,16),v.H||5)},
- calc3d(v){const {r,deg,H}=v,rad=deg*Math.PI/180,Sb=0.5*r*r*rad,V=Sb*H,Sl=(2*r+r*rad)*H,St=2*Sb+Sl;return[st('扇形柱体积','S底×H','','',`V≈${F(V)}`),st('侧面积','(2r+L)×H','','',`S侧≈${F(Sl)}`),st('表面积','2S底+S侧','','',`S表≈${F(St)}`)]}},
-
-{id:'polygon',name:'正多边形',en:'Regular Polygon',keys:['正多边形','多边形','polygon'],svg:SVGS.poly,
- params:[{k:'n',n:'边数 n',d:6},{k:'a',n:'边长 a',d:4},{k:'H',n:'立体高度 H',d:5}],
- calc(v){const n=Math.max(3,Math.round(v.n)),a=v.a;return[st('内角 α','(n−2)×180°/n','','',`α=${F((n-2)*180/n)}°`),st('面积 S','n·a²/(4tan(π/n))','','',`S≈${F(n*a*a/(4*Math.tan(Math.PI/n)))}`)]},
- model3d(v){const n=Math.max(3,Math.round(v.n)),a=v.a,R=a/(2*Math.sin(Math.PI/n)),pts=[];for(let i=0;i<n;i++){const t=i*2*Math.PI/n;pts.push([R*Math.cos(t),R*Math.sin(t)]);}return prism3D(pts,v.H||5)},
- calc3d(v){const n=Math.max(3,Math.round(v.n)),a=v.a,Sb=n*a*a/(4*Math.tan(Math.PI/n)),H=v.H||5,V=Sb*H,Sl=n*a*H,St=2*Sb+Sl;return[st('正棱柱体积','S底×H','','',`V≈${F(V)}`),st('侧面积','n·a·H','','',`S侧≈${F(Sl)}`),st('表面积','2S底+S侧','','',`S表≈${F(St)}`)]}},
-
-{id:'annulus',name:'圆环',en:'Annulus',keys:['圆环','环形','ring'],svg:SVGS.annulus,
- params:[{k:'R',n:'外半径 R',d:6},{k:'r',n:'内半径 r',d:3},{k:'H',n:'管截面半径',d:2}],
- calc(v){const {R,r}=v;return[st('环宽 w','R−r','','',`w=${F(R-r)}`),st('面积 S','π(R²−r²)','','',`S≈${F(Math.PI*(R*R-r*r))}`)]},
- model3d(v){return torus3D(v.R||5,v.r||2)},
- calc3d(v){const {R,r}=v,V=2*Math.PI*Math.PI*R*r*r,S=4*Math.PI*Math.PI*R*r;return[st('圆环体体积','2π²Rr²','','',`V≈${F(V)}`),st('表面积','4π²Rr','','',`S≈${F(S)}`)]}},
-
-{id:'cube',name:'正方体',en:'Cube',keys:['正方体','立方体','cube'],svg:SVGS.cube,
- params:[{k:'a',n:'棱长 a',d:4}],
- calc(v){const a=v.a;return[st('体积 V','a³',`${F(a)}³`,'',`V=${F(a**3)}`),st('表面积 S','6a²',`6×${F(a)}²`,'',`S=${F(6*a*a)}`)]},
- model3d(v){const a=v.a||4,h=a/2;return{verts:[[-h,-h,-h],[h,-h,-h],[h,-h,h],[-h,-h,h],[-h,h,-h],[h,h,-h],[h,h,h],[-h,h,h]],faces:[[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]],edges:[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]}},
- calc3d(v){const a=v.a;return[st('体对角线 d','√3a','','',`d≈${F(Math.sqrt(3)*a)}`),st('体积 V','a³','','',`V=${F(a**3)}`),st('表面积','6a²','','',`S=${F(6*a*a)}`)]}},
-
-{id:'cuboid',name:'长方体',en:'Cuboid',keys:['长方体','cuboid','box'],svg:SVGS.cuboid,
- params:[{k:'a',n:'长 a',d:5},{k:'b',n:'宽 b',d:3},{k:'c',n:'高 c',d:4}],
- calc(v){const {a,b,c}=v;return[st('体积 V','abc','','',`V=${F(a*b*c)}`),st('表面积 S','2(ab+bc+ca)','','',`S=${F(2*(a*b+b*c+c*a))}`)]},
- model3d(v){const {a,b,c}=v,ha=a/2,hb=b/2,hc=c/2;return{verts:[[-ha,-hc,-hb],[ha,-hc,-hb],[ha,-hc,hb],[-ha,-hc,hb],[-ha,hc,-hb],[ha,hc,-hb],[ha,hc,hb],[-ha,hc,hb]],faces:[[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]],edges:[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]}},
- calc3d(v){const {a,b,c}=v;return[st('体对角线','√(a²+b²+c²)','','',`d=${F(Math.sqrt(a*a+b*b+c*c))}`),st('体积','abc','','',`V=${F(a*b*c)}`),st('表面积','2(ab+bc+ca)','','',`S=${F(2*(a*b+b*c+c*a))}`)]}},
-
-{id:'cylinder',name:'圆柱',en:'Cylinder',keys:['圆柱','圆柱体','cylinder'],svg:SVGS.cylinder,
- params:[{k:'r',n:'半径 r',d:3},{k:'h',n:'高 h',d:5}],
- calc(v){const {r,h}=v;return[st('体积 V','πr²h','','',`V≈${F(Math.PI*r*r*h)}`),st('表面积 S','2πr(r+h)','','',`S≈${F(2*Math.PI*r*(r+h))}`)]},
- model3d(v){return prism3D(circlePts(v.r||3,28),v.h||5)},
- calc3d(v){const {r,h}=v,Sb=Math.PI*r*r,V=Sb*h,Sl=2*Math.PI*r*h,St=2*Sb+Sl;return[st('侧面积','2πrh','','',`S侧≈${F(Sl)}`),st('体积','πr²h','','',`V≈${F(V)}`),st('表面积','2πr(r+h)','','',`S表≈${F(St)}`)]}},
-
-{id:'cone',name:'圆锥',en:'Cone',keys:['圆锥','圆锥体','cone'],svg:SVGS.cone,
- params:[{k:'r',n:'半径 r',d:3},{k:'h',n:'高 h',d:4}],
- calc(v){const {r,h}=v,l=Math.sqrt(r*r+h*h);return[st('母线 l','√(r²+h²)','','',`l=${F(l)}`),st('体积 V','πr²h/3','','',`V≈${F(Math.PI*r*r*h/3)}`),st('表面积 S','πr(l+r)','','',`S≈${F(Math.PI*r*(l+r))}`)]},
- model3d(v){return cone3D(v.r||3,v.h||5)},
- calc3d(v){const {r,h}=v,l=Math.sqrt(r*r+h*h);return[st('母线 l','√(r²+h²)','','',`l=${F(l)}`),st('侧面积','πrl','','',`S侧≈${F(Math.PI*r*l)}`),st('体积','πr²h/3','','',`V≈${F(Math.PI*r*r*h/3)}`)]}},
-
-{id:'sphere',name:'球',en:'Sphere',keys:['球','球体','sphere'],svg:SVGS.sphere,
- params:[{k:'r',n:'半径 r',d:3}],
- calc(v){const r=v.r;return[st('体积 V','4/3πr³','','',`V≈${F(4/3*Math.PI*r**3)}`),st('表面积 S','4πr²','','',`S≈${F(4*Math.PI*r*r)}`)]},
- model3d(v){return sphere3D(v.r||3)},
- calc3d(v){const r=v.r;return[st('大圆周长','2πr','','',`C≈${F(2*Math.PI*r)}`),st('体积 V','4/3πr³','','',`V≈${F(4/3*Math.PI*r**3)}`),st('表面积','4πr²','','',`S≈${F(4*Math.PI*r*r)}`)]}}
+{id:'triangle',name:'三角形',en:'Triangle',keys:['三角形','三角','triangle','tri'],svg:SVGS.tri,params:[{k:'a',n:'边 a=BC',d:6},{k:'b',n:'边 b=CA',d:8},{k:'c',n:'边 c=AB',d:10},{k:'H',n:'立体拉伸高度 H',d:6}],calc(v){const {a,b,c}=v,out=[];if(a+b<=c||a+c<=b||b+c<=a)return[st('校验','a+b>c等','不满足','','不能构成三角形')];const p=(a+b+c)/2;out.push(st('半周长 p','p=(a+b+c)/2',`(${F(a)}+${F(b)}+${F(c)})/2`,'',`p=${F(p)}`));const S=Math.sqrt(p*(p-a)*(p-b)*(p-c));out.push(st('面积 S','S=√[p(p−a)(p−b)(p−c)]',`√[${F(p)}×${F(p-a)}×${F(p-b)}×${F(p-c)}]`,'',`S=${F(S)}`));const A=ang(a,b,c),B=ang(b,c,a),C=ang(c,a,b);out.push(st('角 A','cosA=(b²+c²−a²)/(2bc)','','',`A≈${F(A)}°`));out.push(st('角 B','cosB=(a²+c²−b²)/(2ac)','','',`B≈${F(B)}°`));out.push(st('角 C','C=180°−A−B','','',`C≈${F(C)}°`));out.push(st('周长','C=a+b+c',`${F(a)}+${F(b)}+${F(c)}`,'',`C=${F(a+b+c)}`));return out},model3d(v){const {a,b,c,H}=v;if(a+b<=c||a+c<=b||b+c<=a)return prism3D([[0,0],[a,0],[a/2,1]],H||5);const xC=(c*c+a*a-b*b)/(2*a),yC=Math.sqrt(Math.max(0,c*c-xC*xC));return prism3D([[0,0],[a,0],[xC,yC]],H||5)},calc3d(v){const {a,b,c,H}=v;if(a+b<=c||a+c<=b||b+c<=a)return[st('3D 校验','无效三角形','','','无法生成三棱柱')];const p=(a+b+c)/2,Sb=Math.sqrt(p*(p-a)*(p-b)*(p-c));const V=Sb*H,Sl=(a+b+c)*H,St=2*Sb+Sl;return[st('三棱柱体积 V','V=S底×H',`${F(Sb)}×${F(H)}`,'',`V=${F(V)}`),st('侧面积 S侧','S侧=C底×H',`${F(a+b+c)}×${F(H)}`,'',`S侧=${F(Sl)}`),st('表面积 S表','S表=2S底+S侧',`2×${F(Sb)}+${F(Sl)}`,'',`S表=${F(St)}`)]}},
+{id:'isosceles',name:'等腰三角形',en:'Isosceles Triangle',keys:['等腰三角形','等腰','isosceles'],svg:SVGS.iso,params:[{k:'a',n:'底边 a',d:6},{k:'b',n:'腰 b',d:5},{k:'H',n:'立体高度 H',d:6}],calc(v){const {a,b}=v;if(a>=2*b)return[st('校验','a<2b','','','底边太长')];const h=Math.sqrt(b*b-(a/2)**2),S=a*h/2,al=Math.atan2(h,a/2)*180/Math.PI;return[st('高 h','√(b²−(a/2)²)','','',`h=${F(h)}`),st('面积 S','(a×h)/2',`(${F(a)}×${F(h)})/2`,'',`S=${F(S)}`),st('底角 α','tanα=h/(a/2)','','',`α≈${F(al)}°`),st('顶角 β','180°−2α','','',`β≈${F(180-2*al)}°`)]},model3d(v){const {a,b,H}=v;const h=Math.sqrt(Math.max(0.01,b*b-(a/2)**2));return prism3D([[-a/2,0],[a/2,0],[0,h]],H||5)},calc3d(v){const {a,b,H}=v;const h=Math.sqrt(Math.max(0.01,b*b-(a/2)**2)),Sb=a*h/2,V=Sb*H,Sl=(a+2*b)*H,St=2*Sb+Sl;return[st('三棱柱体积 V','S底×H',`${F(Sb)}×${F(H)}`,'',`V=${F(V)}`),st('侧面积','(a+2b)×H',`${F(a+2*b)}×${F(H)}`,'',`S侧=${F(Sl)}`),st('表面积','2S底+S侧','','',`S表=${F(St)}`)]}},
+{id:'equilateral',name:'等边三角形',en:'Equilateral Triangle',keys:['等边三角形','等边','正三角形','equilateral'],svg:SVGS.equi,params:[{k:'a',n:'边长 a',d:6},{k:'H',n:'立体高度 H',d:6}],calc(v){const a=v.a,h=Math.sqrt(3)/2*a,S=Math.sqrt(3)/4*a*a;return[st('高 h','√3/2×a',`0.866025×${F(a)}`,'',`h≈${F(h)}`),st('面积 S','√3/4×a²',`0.433013×${F(a*a)}`,'',`S≈${F(S)}`),st('内角','60°','','','60°')]},model3d(v){const a=v.a,H=v.H||5,h=Math.sqrt(3)/2*a;return prism3D([[-a/2,0],[a/2,0],[0,h]],H)},calc3d(v){const a=v.a,H=v.H||5,Sb=Math.sqrt(3)/4*a*a,V=Sb*H,Sl=3*a*H,St=2*Sb+Sl;return[st('三棱柱体积 V','S底×H',`${F(Sb)}×${F(H)}`,'',`V=${F(V)}`),st('侧面积','3a×H','','',`S侧=${F(Sl)}`),st('表面积','2S底+S侧','','',`S表=${F(St)}`)]}},
+{id:'right',name:'直角三角形',en:'Right Triangle',keys:['直角三角形','直角','right'],svg:SVGS.right,params:[{k:'a',n:'直角边 a',d:3},{k:'b',n:'直角边 b',d:4},{k:'H',n:'立体高度 H',d:5}],calc(v){const {a,b}=v,c=Math.sqrt(a*a+b*b);return[st('斜边 c','√(a²+b²)','','',`c=${F(c)}`),st('面积 S','(a×b)/2','','',`S=${F(a*b/2)}`)]},model3d(v){const {a,b,H}=v;return prism3D([[0,0],[a,0],[0,b]],H||5)},calc3d(v){const {a,b,H}=v,Sb=a*b/2,V=Sb*H,c=Math.sqrt(a*a+b*b),Sl=(a+b+c)*H,St=2*Sb+Sl;return[st('三棱柱体积','S底×H','','',`V=${F(V)}`),st('侧面积','C底×H','','',`S侧=${F(Sl)}`),st('表面积','2S底+S侧','','',`S表=${F(St)}`)]}},
+{id:'rect',name:'矩形',en:'Rectangle',keys:['矩形','长方形','rect','rectangle'],svg:SVGS.rect,params:[{k:'a',n:'长 a',d:8},{k:'b',n:'宽 b',d:5},{k:'H',n:'立体高度 H',d:6}],calc(v){const {a,b}=v;return[st('面积 S','a×b',`${F(a)}×${F(b)}`,'',`S=${F(a*b)}`),st('周长','2(a+b)','','',`C=${F(2*(a+b))}`)]},model3d(v){const {a,b,H}=v;return prism3D([[0,0],[a,0],[a,b],[0,b]],H||5)},calc3d(v){const {a,b,H}=v,Sb=a*b,V=Sb*H,Sl=2*(a+b)*H,St=2*Sb+Sl;return[st('长方体体积 V','a×b×H',`${F(a)}×${F(b)}×${F(H)}`,'',`V=${F(V)}`),st('侧面积','2(a+b)H','','',`S侧=${F(Sl)}`),st('表面积','2(ab+aH+bH)','','',`S表=${F(St)}`)]}},
+{id:'square',name:'正方形',en:'Square',keys:['正方形','square','sq'],svg:SVGS.square,params:[{k:'a',n:'边长 a',d:6},{k:'H',n:'立体高度 H',d:6}],calc(v){const a=v.a;return[st('面积 S','a²',`${F(a*a)}`,'',`S=${F(a*a)}`),st('周长','4a','','',`C=${F(4*a)}`),st('对角线','√2a','','',`d≈${F(Math.SQRT2*a)}`)]},model3d(v){const {a,H}=v;return prism3D([[0,0],[a,0],[a,a],[0,a]],H||5)},calc3d(v){const {a,H}=v,V=a*a*H,Sl=4*a*H,St=6*a*a;return[st('正四棱柱体积','a²×H','','',`V=${F(V)}`),st('侧面积','4aH','','',`S侧=${F(Sl)}`),st('表面积','2a²+4aH','','',`S表=${F(2*a*a+Sl)}`)]}},
+{id:'para',name:'平行四边形',en:'Parallelogram',keys:['平行四边形','平行','para'],svg:SVGS.para,params:[{k:'a',n:'底 a',d:8},{k:'h',n:'高 h',d:4},{k:'b',n:'斜边 b',d:5},{k:'H',n:'立体高度 H',d:6}],calc(v){const {a,h}=v;return[st('面积 S','a×h',`${F(a)}×${F(h)}`,'',`S=${F(a*h)}`)]},model3d(v){const {a,h,b,H}=v,off=Math.sqrt(Math.max(0,b*b-h*h));return prism3D([[0,0],[a,0],[a+off,h],[off,h]],H||5)},calc3d(v){const {a,h,b,H}=v,Sb=a*h,V=Sb*H,Sl=2*(a+b)*H,St=2*Sb+Sl;return[st('平行六面体体积','S底×H','','',`V=${F(V)}`),st('侧面积','2(a+b)H','','',`S侧=${F(Sl)}`),st('表面积','2S底+S侧','','',`S表=${F(St)}`)]}},
+{id:'trap',name:'梯形',en:'Trapezoid',keys:['梯形','trapezoid','trap'],svg:SVGS.trap,params:[{k:'a',n:'上底 a',d:4},{k:'b',n:'下底 b',d:8},{k:'h',n:'高 h',d:3},{k:'H',n:'立体高度 H',d:5}],calc(v){const {a,b,h}=v;if(b<=a)return[st('校验','b>a','','','下底需大于上底')];const S=(a+b)*h/2,l=Math.sqrt(((b-a)/2)**2+h*h);return[st('面积 S','(a+b)h/2','','',`S=${F(S)}`),st('腰长 l','√[((b−a)/2)²+h²]','','',`l=${F(l)}`)]},model3d(v){const {a,b,h,H}=v,off=(b-a)/2;return prism3D([[off,0],[off+a,0],[b,h],[0,h]],H||5)},calc3d(v){const {a,b,h,H}=v,Sb=(a+b)*h/2,V=Sb*H,Sl=(a+b+2*Math.sqrt(((b-a)/2)**2+h*h))*H,St=2*Sb+Sl;return[st('四棱柱体积','S底×H','','',`V=${F(V)}`),st('侧面积','C底×H','','',`S侧=${F(Sl)}`),st('表面积','2S底+S侧','','',`S表=${F(St)}`)]}},
+{id:'rhombus',name:'菱形',en:'Rhombus',keys:['菱形','rhombus'],svg:SVGS.rhombus,params:[{k:'p',n:'对角线 p',d:6},{k:'q',n:'对角线 q',d:8},{k:'H',n:'立体高度 H',d:5}],calc(v){const {p,q}=v,a=Math.sqrt((p/2)**2+(q/2)**2);return[st('边长 a','√[(p/2)²+(q/2)²]','','',`a=${F(a)}`),st('面积 S','p×q/2','','',`S=${F(p*q/2)}`)]},model3d(v){const {p,q,H}=v;return prism3D([[p/2,0],[0,q/2],[-p/2,0],[0,-q/2]],H||5)},calc3d(v){const {p,q,H}=v,Sb=p*q/2,V=Sb*H,a=Math.sqrt((p/2)**2+(q/2)**2),Sl=4*a*H,St=2*Sb+Sl;return[st('菱柱体积','S底×H','','',`V=${F(V)}`),st('侧面积','4aH','','',`S侧=${F(Sl)}`),st('表面积','2S底+S侧','','',`S表=${F(St)}`)]}},
+{id:'circle',name:'圆',en:'Circle',keys:['圆','圆形','circle'],svg:SVGS.circle,params:[{k:'r',n:'半径 r',d:5},{k:'H',n:'立体高度 H',d:6}],calc(v){const r=v.r;return[st('直径 D','2r','','',`D=${F(2*r)}`),st('周长 C','2πr','','',`C≈${F(2*Math.PI*r)}`),st('面积 S','πr²','','',`S≈${F(Math.PI*r*r)}`)]},model3d(v){return prism3D(circlePts(v.r||3,28),v.H||5)},calc3d(v){const {r,H}=v,Sb=Math.PI*r*r,V=Sb*H,Sl=2*Math.PI*r*H,St=2*Sb+Sl;return[st('圆柱体积 V','πr²H',`π×${F(r)}²×${F(H)}`,'',`V≈${F(V)}`),st('侧面积 S侧','2πrH','','',`S侧≈${F(Sl)}`),st('表面积 S表','2πr(r+H)','','',`S表≈${F(St)}`)]}},
+{id:'ellipse',name:'椭圆',en:'Ellipse',keys:['椭圆','ellipse'],svg:SVGS.ellipse,params:[{k:'a',n:'长半轴 a',d:6},{k:'b',n:'短半轴 b',d:4},{k:'H',n:'立体高度 H',d:5}],calc(v){const {a,b}=v;return[st('面积 S','πab','','',`S≈${F(Math.PI*a*b)}`),st('焦距 c','√(a²−b²)','','',`c≈${F(Math.sqrt(Math.max(0,a*a-b*b)))}`)]},model3d(v){return prism3D(ellipsePts(v.a||4,v.b||3,28),v.H||5)},calc3d(v){const {a,b,H}=v,Sb=Math.PI*a*b,V=Sb*H,L=Math.PI*(3*(a+b)-Math.sqrt((3*a+b)*(a+3*b))),Sl=L*H,St=2*Sb+Sl;return[st('椭圆柱体积','S底×H','','',`V≈${F(V)}`),st('侧面积','L周长×H','','',`S侧≈${F(Sl)}`),st('表面积','2S底+S侧','','',`S表≈${F(St)}`)]}},
+{id:'sector',name:'扇形',en:'Sector',keys:['扇形','sector'],svg:SVGS.sector,params:[{k:'r',n:'半径 r',d:5},{k:'deg',n:'圆心角 θ(°)',d:60},{k:'H',n:'立体高度 H',d:5}],calc(v){const rad=v.deg*Math.PI/180;return[st('弧长 L','πrθ/180','','',`L≈${F(v.r*rad)}`),st('面积 S','πr²θ/360','','',`S≈${F(0.5*v.r*v.r*rad)}`)]},model3d(v){return prism3D(sectorPts(v.r||4,v.deg||60,16),v.H||5)},calc3d(v){const {r,deg,H}=v,rad=deg*Math.PI/180,Sb=0.5*r*r*rad,V=Sb*H,Sl=(2*r+r*rad)*H,St=2*Sb+Sl;return[st('扇形柱体积','S底×H','','',`V≈${F(V)}`),st('侧面积','(2r+L)×H','','',`S侧≈${F(Sl)}`),st('表面积','2S底+S侧','','',`S表≈${F(St)}`)]}},
+{id:'polygon',name:'正多边形',en:'Regular Polygon',keys:['正多边形','多边形','polygon'],svg:SVGS.poly,params:[{k:'n',n:'边数 n',d:6},{k:'a',n:'边长 a',d:4},{k:'H',n:'立体高度 H',d:5}],calc(v){const n=Math.max(3,Math.round(v.n)),a=v.a;return[st('内角 α','(n−2)×180°/n','','',`α=${F((n-2)*180/n)}°`),st('面积 S','n·a²/(4tan(π/n))','','',`S≈${F(n*a*a/(4*Math.tan(Math.PI/n)))}`)]},model3d(v){const n=Math.max(3,Math.round(v.n)),a=v.a,R=a/(2*Math.sin(Math.PI/n)),pts=[];for(let i=0;i<n;i++){const t=i*2*Math.PI/n;pts.push([R*Math.cos(t),R*Math.sin(t)]);}return prism3D(pts,v.H||5)},calc3d(v){const n=Math.max(3,Math.round(v.n)),a=v.a,Sb=n*a*a/(4*Math.tan(Math.PI/n)),H=v.H||5,V=Sb*H,Sl=n*a*H,St=2*Sb+Sl;return[st('正棱柱体积','S底×H','','',`V≈${F(V)}`),st('侧面积','n·a·H','','',`S侧≈${F(Sl)}`),st('表面积','2S底+S侧','','',`S表≈${F(St)}`)]}},
+{id:'annulus',name:'圆环',en:'Annulus',keys:['圆环','环形','ring'],svg:SVGS.annulus,params:[{k:'R',n:'外半径 R',d:6},{k:'r',n:'内半径 r',d:3},{k:'H',n:'管截面半径',d:2}],calc(v){const {R,r}=v;return[st('环宽 w','R−r','','',`w=${F(R-r)}`),st('面积 S','π(R²−r²)','','',`S≈${F(Math.PI*(R*R-r*r))}`)]},model3d(v){return torus3D(v.R||5,v.r||2)},calc3d(v){const {R,r}=v,V=2*Math.PI*Math.PI*R*r*r,S=4*Math.PI*Math.PI*R*r;return[st('圆环体体积','2π²Rr²','','',`V≈${F(V)}`),st('表面积','4π²Rr','','',`S≈${F(S)}`)]}},
+{id:'cube',name:'正方体',en:'Cube',keys:['正方体','立方体','cube'],svg:SVGS.cube,params:[{k:'a',n:'棱长 a',d:4}],calc(v){const a=v.a;return[st('体积 V','a³',`${F(a)}³`,'',`V=${F(a**3)}`),st('表面积 S','6a²',`6×${F(a)}²`,'',`S=${F(6*a*a)}`)]},model3d(v){const a=v.a||4,h=a/2;return{verts:[[-h,-h,-h],[h,-h,-h],[h,-h,h],[-h,-h,h],[-h,h,-h],[h,h,-h],[h,h,h],[-h,h,h]],faces:[[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]],edges:[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]}},calc3d(v){const a=v.a;return[st('体对角线 d','√3a','','',`d≈${F(Math.sqrt(3)*a)}`),st('体积 V','a³','','',`V=${F(a**3)}`),st('表面积','6a²','','',`S=${F(6*a*a)}`)]}},
+{id:'cuboid',name:'长方体',en:'Cuboid',keys:['长方体','cuboid','box'],svg:SVGS.cuboid,params:[{k:'a',n:'长 a',d:5},{k:'b',n:'宽 b',d:3},{k:'c',n:'高 c',d:4}],calc(v){const {a,b,c}=v;return[st('体积 V','abc','','',`V=${F(a*b*c)}`),st('表面积 S','2(ab+bc+ca)','','',`S=${F(2*(a*b+b*c+c*a))}`)]},model3d(v){const {a,b,c}=v,ha=a/2,hb=b/2,hc=c/2;return{verts:[[-ha,-hc,-hb],[ha,-hc,-hb],[ha,-hc,hb],[-ha,-hc,hb],[-ha,hc,-hb],[ha,hc,-hb],[ha,hc,hb],[-ha,hc,hb]],faces:[[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]],edges:[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]}},calc3d(v){const {a,b,c}=v;return[st('体对角线','√(a²+b²+c²)','','',`d=${F(Math.sqrt(a*a+b*b+c*c))}`),st('体积','abc','','',`V=${F(a*b*c)}`),st('表面积','2(ab+bc+ca)','','',`S=${F(2*(a*b+b*c+c*a))}`)]}},
+{id:'cylinder',name:'圆柱',en:'Cylinder',keys:['圆柱','圆柱体','cylinder'],svg:SVGS.cylinder,params:[{k:'r',n:'半径 r',d:3},{k:'h',n:'高 h',d:5}],calc(v){const {r,h}=v;return[st('体积 V','πr²h','','',`V≈${F(Math.PI*r*r*h)}`),st('表面积 S','2πr(r+h)','','',`S≈${F(2*Math.PI*r*(r+h))}`)]},model3d(v){return prism3D(circlePts(v.r||3,28),v.h||5)},calc3d(v){const {r,h}=v,Sb=Math.PI*r*r,V=Sb*h,Sl=2*Math.PI*r*h,St=2*Sb+Sl;return[st('侧面积','2πrh','','',`S侧≈${F(Sl)}`),st('体积','πr²h','','',`V≈${F(V)}`),st('表面积','2πr(r+h)','','',`S表≈${F(St)}`)]}},
+{id:'cone',name:'圆锥',en:'Cone',keys:['圆锥','圆锥体','cone'],svg:SVGS.cone,params:[{k:'r',n:'半径 r',d:3},{k:'h',n:'高 h',d:4}],calc(v){const {r,h}=v,l=Math.sqrt(r*r+h*h);return[st('母线 l','√(r²+h²)','','',`l=${F(l)}`),st('体积 V','πr²h/3','','',`V≈${F(Math.PI*r*r*h/3)}`),st('表面积 S','πr(l+r)','','',`S≈${F(Math.PI*r*(l+r))}`)]},model3d(v){return cone3D(v.r||3,v.h||5)},calc3d(v){const {r,h}=v,l=Math.sqrt(r*r+h*h);return[st('母线 l','√(r²+h²)','','',`l=${F(l)}`),st('侧面积','πrl','','',`S侧≈${F(Math.PI*r*l)}`),st('体积','πr²h/3','','',`V≈${F(Math.PI*r*r*h/3)}`)]}},
+{id:'sphere',name:'球',en:'Sphere',keys:['球','球体','sphere'],svg:SVGS.sphere,params:[{k:'r',n:'半径 r',d:3}],calc(v){const r=v.r;return[st('体积 V','4/3πr³','','',`V≈${F(4/3*Math.PI*r**3)}`),st('表面积 S','4πr²','','',`S≈${F(4*Math.PI*r*r)}`)]},model3d(v){return sphere3D(v.r||3)},calc3d(v){const r=v.r;return[st('大圆周长','2πr','','',`C≈${F(2*Math.PI*r)}`),st('体积 V','4/3πr³','','',`V≈${F(4/3*Math.PI*r**3)}`),st('表面积','4πr²','','',`S≈${F(4*Math.PI*r*r)}`)]}}
 ];
 
 const v3d={canvas:null,ctx:null,rotX:-0.45,rotY:0.6,zoom:1,auto:true,model:null,anim:0,drag:false,lx:0,ly:0};
@@ -430,14 +337,12 @@ function init3DCanvas(canvas){
     canvas.addEventListener('mousedown',down);window.addEventListener('mousemove',move);window.addEventListener('mouseup',up);
     canvas.addEventListener('touchstart',down,{passive:false});window.addEventListener('touchmove',move,{passive:false});window.addEventListener('touchend',up);
   }
-  resize3D();
-  cancelAnimationFrame(v3d.anim);
-  const loop=()=>{if(v3d.auto&&!v3d.drag){v3d.rotY+=0.012;render3D();}v3d.anim=requestAnimationFrame(loop)};
-  loop();
+  requestAnimationFrame(()=>{resize3D();cancelAnimationFrame(v3d.anim);const loop=()=>{if(v3d.auto&&!v3d.drag){v3d.rotY+=0.012;render3D();}v3d.anim=requestAnimationFrame(loop)};loop();});
 }
 function resize3D(){
   if(!v3d.canvas)return;
   const r=v3d.canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  if(r.width<10||r.height<10)return;
   v3d.canvas.width=Math.max(1,Math.floor(r.width*dpr));
   v3d.canvas.height=Math.max(1,Math.floor(r.height*dpr));
   v3d.ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -459,8 +364,8 @@ function render3D(){
   const verts=model.verts.map(p=>{
     const x=p[0],y=p[1],z=p[2];
     const cy1=Math.cos(v3d.rotY),sy=Math.sin(v3d.rotY),cx1=Math.cos(v3d.rotX),sx=Math.sin(v3d.rotX);
-    const x1=x*cy1-z*sy, z1=x*sy+z*cy1;
-    const y2=y*cx1-z1*sx, z2=y*sx+z1*cx1;
+    const x1=x*cy1-z*sy,z1=x*sy+z*cy1;
+    const y2=y*cx1-z1*sx,z2=y*sx+z1*cx1;
     return {x:x1,y:y2,z:z2};
   });
   const faces=model.faces.map(f=>{
@@ -486,39 +391,16 @@ function render3D(){
 function proj(p,cx,cy){
   const rect=v3d.canvas.getBoundingClientRect(),dist=380;
   const scale=(dist/(dist+p[2]*22))*(Math.min(rect.width,rect.height)*0.085)*v3d.zoom;
-  return [cx+p[0]*scale, cy-p[1]*scale];
-}let curShape=null,curView='2d',lastSig='',lastTime=0;
+  return [cx+p[0]*scale,cy-p[1]*scale];
+}
+
+let curShape=null,curView='2d',lastSig='',lastTime=0,lookupTimer=null;
 function matchShape(q){q=q.trim().toLowerCase();return q?SHAPES.filter(s=>s.name.toLowerCase().includes(q)||s.en.toLowerCase().includes(q)||s.keys.some(k=>k.includes(q)||q.includes(k))):[]}
 
 function showShape(s,rec){
   curShape=s;curView='2d';
   const params=s.params.map(p=>`<label>${p.n}<input type="number" data-k="${p.k}" value="${p.d}" step="any"></label>`).join('');
-  $('#main').innerHTML=`<div class="result">
-    <div class="r-head">
-      <div class="r-svg" id="iconBox">${s.svg}</div>
-      <div class="r-info"><h2>${s.name}</h2><div class="en">${s.en}</div><div class="tags">${s.params.map(p=>`<span>${p.n}</span>`).join('')}</div></div>
-    </div>
-    <div class="params">
-      <div class="view-tabs">
-        <button data-v="2d" class="on">2D 平面视图</button>
-        <button data-v="3d">🧊 3D 立体视图</button>
-      </div>
-      <div id="v3dWrap" style="display:none">
-        <div class="viewer-stage"><canvas id="view3d"></canvas></div>
-        <div class="view3d-ctrl">
-          <button id="btn3dAuto" class="on">⏸ 自动旋转</button>
-          <button id="btn3dReset">↺ 重置视角</button>
-          <button id="btn3dZoomIn">＋ 放大</button>
-          <button id="btn3dZoomOut">－ 缩小</button>
-        </div>
-      </div>
-      <h3>输入参数（改数字自动重算 2D/3D）</h3>
-      <div class="pgrid">${params}</div>
-    </div>
-    <div class="steps-wrap"><h3 id="stepsTitle">2D 公式与计算过程</h3><div id="steps"></div></div>
-    <div class="concl" id="concl"></div>
-  </div>`;
-
+  $('#main').innerHTML=`<div class="result"><div class="r-head"><div class="r-svg" id="iconBox">${s.svg}</div><div class="r-info"><h2>${s.name}</h2><div class="en">${s.en}</div><div class="tags">${s.params.map(p=>`<span>${p.n}</span>`).join('')}</div></div></div><div class="params"><div class="view-tabs"><button data-v="2d" class="on">2D 平面视图</button><button data-v="3d">🧊 3D 立体视图</button></div><div id="v3dWrap" style="display:none"><div class="viewer-stage"><canvas id="view3d"></canvas></div><div class="view3d-ctrl"><button id="btn3dAuto" class="on">⏸ 自动旋转</button><button id="btn3dReset">↺ 重置视角</button><button id="btn3dZoomIn">＋ 放大</button><button id="btn3dZoomOut">－ 缩小</button></div></div><h3>输入参数（改数字自动重算 2D/3D）</h3><div class="pgrid">${params}</div></div><div class="steps-wrap"><h3 id="stepsTitle">2D 公式与计算过程</h3><div id="steps"></div></div><div class="concl" id="concl"></div></div>`;
   $$('#main input[data-k]').forEach(i=>i.oninput=()=>recalcLookup(false));
   $$('.view-tabs button').forEach(b=>b.onclick=()=>switchView(b.dataset.v));
   $('#btn3dAuto').onclick=()=>{v3d.auto=!v3d.auto;$('#btn3dAuto').classList.toggle('on',v3d.auto);$('#btn3dAuto').textContent=v3d.auto?'⏸ 自动旋转':'▶ 自动旋转'};
@@ -534,13 +416,8 @@ function switchView(v){
   $$('.view-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   $('#v3dWrap').style.display=v==='3d'?'':'none';
   $('#stepsTitle').textContent=v==='3d'?'3D 立体公式与计算过程':'2D 平面公式与计算过程';
-  if(v==='3d'){
-    init3DCanvas($('#view3d'));
-    recalcLookup(false,true);
-  } else {
-    cancelAnimationFrame(v3d.anim);
-    recalcLookup(false,true);
-  }
+  if(v==='3d'){init3DCanvas($('#view3d'));recalcLookup(false,true);}
+  else{cancelAnimationFrame(v3d.anim);recalcLookup(false,true);}
 }
 
 function recalcLookup(rec,imm){
@@ -549,18 +426,17 @@ function recalcLookup(rec,imm){
   const steps=(curView==='3d'&&curShape.calc3d)?curShape.calc3d(v):curShape.calc(v);
   $('#steps').innerHTML=steps.map((s,i)=>`<div class="step"><div class="st-h"><span class="num">${i+1}</span>${s.t}</div>${s.f?`<div class="ln"><span class="lb">公式</span><code>${s.f}</code></div>`:''}${s.s?`<div class="ln"><span class="lb">代入</span><code>${s.s}</code></div>`:''}<div class="ln res"><span class="lb">结果</span><code>${s.r}</code></div></div>`).join('');
   $('#concl').innerHTML=`<div class="concl-box"><h3>最终结论（${curView==='3d'?'3D 立体':'2D 平面'}）</h3>${steps.map(s=>`<div class="concl-row"><span>${s.t}</span><b>${s.r}</b></div>`).join('')}</div>`;
-  if(curView==='3d'&&curShape.model3d){
-    v3d.model=curShape.model3d(v);
-    render3D();
-  }
-  if(rec){
+  if(curView==='3d'&&curShape.model3d){v3d.model=curShape.model3d(v);render3D();}
+  const doRec=()=>{
     const ps=curShape.params.map(p=>`${p.n}=${F(v[p.k])}`).join('，');
     const rs=steps.map(s=>`${s.t}：${s.r}`).join('；');
     const sig=`${curShape.id}|${curView}|${ps}|${rs}`,now=Date.now();
     if(sig===lastSig&&now-lastTime<4000)return;
     lastSig=sig;lastTime=now;
     addLog('lookup',`${curShape.name} (${curShape.en}) [${curView.toUpperCase()}]`,`${ps} → ${rs}`,`图形：${curShape.name}\n视图：${curView.toUpperCase()}\n参数：${ps}\n结果：${rs}`,null);
-  }
+  };
+  if(rec)doRec();
+  else{clearTimeout(lookupTimer);lookupTimer=setTimeout(doRec,1200);}
 }
 
 function onSearch(rec){
@@ -569,15 +445,13 @@ function onSearch(rec){
   const hits=matchShape(q);
   if(!hits.length){hitsBox.innerHTML='';main.innerHTML=`<div class="empty">没找到「${esc(q)}」</div>`;return}
   const ex=hits.find(s=>s.name===q)||hits.find(s=>s.keys.includes(q));
-  if(hits.length===1||ex){hitsBox.innerHTML='';showShape(ex||hits[0],rec)}
+  if(hits.length===1||ex){hitsBox.innerHTML='';showShape(ex||hits[0],rec);}
   else{
     hitsBox.innerHTML=hits.map(s=>`<button data-id="${s.id}">${s.name}</button>`).join('');
     hitsBox.querySelectorAll('button').forEach(b=>b.onclick=()=>{hitsBox.innerHTML='';showShape(SHAPES.find(s=>s.id===b.dataset.id),true)});
     showShape(hits[0],rec);
   }
-}
-
-const MEASURE={
+}const MEASURE={
 rect:{name:'矩形（长方形）',params:[{k:'a',n:'长',d:15},{k:'b',n:'宽',d:8}],draw(v,W,H){const {a,b}=v,s=Math.min((W-120)/Math.max(a,1e-6),(H-120)/Math.max(b,1e-6)),w=a*s,h=b*s,x=(W-w)/2,y=(H-h)/2;return`<svg viewBox="0 0 ${W} ${H}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/><text x="${x+w/2}" y="${y+h+24}" text-anchor="middle" fill="#25d0a5" font-size="15">长 ${a}</text><text x="${x-10}" y="${y+h/2}" text-anchor="end" fill="#25d0a5" font-size="15">宽 ${b}</text></svg>`},calc(v){const S=v.a*v.b;return[{title:'面积 S',formula:'S=长×宽',steps:[`${v.a} × ${v.b}`,`${S}`],result:`S = ${S}`}]},dxf(v){return polylineDxf([[0,0],[v.a,0],[v.a,v.b],[0,v.b]])}},
 tri:{name:'三角形（三边）',params:[{k:'a',n:'边 a',d:6},{k:'b',n:'边 b',d:8},{k:'c',n:'边 c',d:10}],draw(v,W,H){const {a,b,c}=v;if(a+b<=c||a+c<=b||b+c<=a)return`<svg viewBox="0 0 ${W} ${H}"><text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#f5a623">不满足三角形不等式</text></svg>`;const xC=(c*c+a*a-b*b)/(2*a),yC=Math.sqrt(Math.max(0,c*c-xC*xC));return polySvg([[0,0],[a,0],[xC,yC]],W,H)},calc(v){const {a,b,c}=v;if(a+b<=c||a+c<=b||b+c<=a)return[{title:'校验',formula:'a+b>c',steps:[],result:'不能构成三角形'}];const p=(a+b+c)/2,inside=p*(p-a)*(p-b)*(p-c),S=Math.sqrt(inside);return[{title:'半周长 p',formula:'p=(a+b+c)÷2',steps:[`(${a}+${b}+${c})÷2`,`${p}`],result:`p = ${p}`},{title:'面积 S',formula:'S=√[p(p−a)(p−b)(p−c)]',steps:[`√[${p}×${p-a}×${p-b}×${p-c}]`,`√${inside}`,`${S}`],result:`S = ${S}`}]},dxf(v){const {a,b,c}=v;if(a+b<=c||a+c<=b||b+c<=a)return '';const xC=(c*c+a*a-b*b)/(2*a),yC=Math.sqrt(Math.max(0,c*c-xC*xC));return polylineDxf([[0,0],[a,0],[xC,yC]])}},
 trap:{name:'梯形',params:[{k:'a',n:'上底',d:10},{k:'b',n:'下底',d:20},{k:'h',n:'高',d:5}],draw(v,W,H){const {a,b,h}=v;if(b<=a)return`<svg viewBox="0 0 ${W} ${H}"><text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#f5a623">下底需大于上底</text></svg>`;return polySvg([[(b-a)/2,h],[(b-a)/2+a,h],[b,0],[0,0]],W,H)},calc(v){const {a,b,h}=v;if(b<=a)return[{title:'校验',formula:'b>a',steps:[],result:'下底需大于上底'}];const S=(a+b)*h/2;return[{title:'面积 S',formula:'S=(上底+下底)×高÷2',steps:[`(${a}+${b})×${h}÷2`,`${(a+b)*h}÷2`,`${S}`],result:`S = ${S}`}]},dxf(v){return polylineDxf([[(v.b-v.a)/2,v.h],[(v.b-v.a)/2+v.a,v.h],[v.b,0],[0,0]])}},
@@ -605,11 +479,12 @@ let canvasEl=null,ctx=null,measureShape='rect';
 let view={scale:1,ox:0,oy:0};
 
 function getCanvas(){if(!canvasEl){canvasEl=$('#sketchCanvas');ctx=canvasEl.getContext('2d')}return canvasEl}
-function resizeCanvas(){const c=getCanvas();if(!c)return;const r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;c.width=Math.max(1,Math.floor(r.width*dpr));c.height=Math.max(1,Math.floor(r.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);drawSketch(true)}
+function resizeCanvas(){const c=getCanvas();if(!c)return;const r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(r.width<10||r.height<10)return;c.width=Math.max(1,Math.floor(r.width*dpr));c.height=Math.max(1,Math.floor(r.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);drawSketch(true)}
 
 function autoFitView(){
   const c=getCanvas();if(!c)return;
   const r=c.getBoundingClientRect(),W=r.width,H=r.height;
+  if(W<10||H<10)return;
   if(!sketchPoints.length){view={scale:1,ox:W/2,oy:H/2};return}
   const xs=sketchPoints.map(p=>p[0]),ys=sketchPoints.map(p=>p[1]);
   const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
@@ -625,7 +500,7 @@ function w2c(x,y){return [view.ox+x*view.scale,view.oy-y*view.scale]}
 
 function pushUndo(){undoStack.push(sketchPoints.map(p=>[p[0],p[1]]));if(undoStack.length>50)undoStack.shift()}
 function undoSketch(){if(!undoStack.length){toast('没有可撤销的操作');return}sketchPoints=undoStack.pop();autoFitView();drawSketch(true);toast('已撤销上一步')}
-function clearSketch(){if(!sketchPoints.length){toast('画布已经是空的');return}pushUndo();sketchPoints=[];drawSketch(true);toast('已清空画布')}
+function clearSketch(){if(!sketchPoints.length){toast('画布已经是空的');return}pushUndo();sketchPoints=[];autoFitView();drawSketch(true);toast('已清空画布')}
 
 function drawSketch(fullSync=true){
   const c=getCanvas();if(!c)return;
@@ -634,14 +509,10 @@ function drawSketch(fullSync=true){
   ctx.strokeStyle='#132030';ctx.lineWidth=1;
   for(let x=0;x<W;x+=20){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
   for(let y=0;y<H;y+=20){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
-
   if(freeRaw.length>1){
     ctx.strokeStyle='rgba(245,166,35,.85)';ctx.lineWidth=2.2;
-    ctx.beginPath();
-    freeRaw.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
-    ctx.stroke();
+    ctx.beginPath();freeRaw.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
   }
-
   if(!sketchPoints.length){
     if(fullSync){
       $('#sketchHint').textContent='顶点数：0 ｜ 点击画布添加顶点';
@@ -650,14 +521,10 @@ function drawSketch(fullSync=true){
     }
     return;
   }
-
   const ps=sketchPoints.map(p=>w2c(p[0],p[1]));
-  ctx.beginPath();
-  ps.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
-  ctx.closePath();
+  ctx.beginPath();ps.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();
   ctx.fillStyle='rgba(63,169,255,.12)';ctx.fill();
   ctx.strokeStyle='#3fa9ff';ctx.lineWidth=2.5;ctx.stroke();
-
   const n=sketchPoints.length;
   for(let i=0;i<n;i++){
     const p=sketchPoints[i],p2=sketchPoints[(i+1)%n];
@@ -665,13 +532,11 @@ function drawSketch(fullSync=true){
     const len=Math.hypot(p2[0]-p[0],p2[1]-p[1]);
     ctx.fillStyle='#25d0a5';ctx.font='11px monospace';
     ctx.fillText(F(len),(px+p2x)/2+4,(py+p2y)/2-4);
-
     ctx.beginPath();ctx.arc(px,py,5,0,Math.PI*2);
     ctx.fillStyle=i===dragIdx?'#f5a623':'#3fa9ff';ctx.fill();
     ctx.fillStyle='#cfe0f0';ctx.font='12px sans-serif';
     ctx.fillText(`${i+1}`,px+8,py-8);
   }
-
   if(fullSync){
     $('#sketchHint').textContent=`顶点数：${n} ｜ 点击加点 / 拖动圆点调整`;
     syncPts();updateEdgeSel();
@@ -701,30 +566,17 @@ function initSketchEvents(){
   const start=e=>{
     if(e.cancelable)e.preventDefault();
     const [px,py]=getPos(e);
-    if(sketchMode==='free'){
-      freeDrawing=true;freeRaw=[[px,py]];drawSketch(false);return;
-    }
+    if(sketchMode==='free'){freeDrawing=true;freeRaw=[[px,py]];drawSketch(false);return;}
     const idx=findV(px,py);
     if(idx>=0){dragIdx=idx;pushUndo()}
-    else{
-      pushUndo();
-      const [wx,wy]=c2w(px,py);
-      sketchPoints.push([wx,wy]);
-      dragIdx=sketchPoints.length-1;
-    }
+    else{pushUndo();const [wx,wy]=c2w(px,py);sketchPoints.push([wx,wy]);dragIdx=sketchPoints.length-1;}
     drawSketch(false);
   };
   const move=e=>{
     if(e.cancelable)e.preventDefault();
     const [px,py]=getPos(e);
-    if(sketchMode==='free'&&freeDrawing){
-      freeRaw.push([px,py]);drawSketch(false);return;
-    }
-    if(dragIdx>=0){
-      const [wx,wy]=c2w(px,py);
-      sketchPoints[dragIdx]=[wx,wy];
-      drawSketch(false);
-    }
+    if(sketchMode==='free'&&freeDrawing){freeRaw.push([px,py]);drawSketch(false);return;}
+    if(dragIdx>=0){const [wx,wy]=c2w(px,py);sketchPoints[dragIdx]=[wx,wy];drawSketch(false);}
   };
   const end=e=>{
     if(e.cancelable)e.preventDefault();
@@ -732,68 +584,38 @@ function initSketchEvents(){
       freeDrawing=false;
       if(freeRaw.length>=6){
         const sp=simplifyFree(freeRaw,18);
-        if(sp.length>=3){
-          pushUndo();
-          sketchPoints=sp.map(p=>c2w(p[0],p[1]));
-          autoFitView();
-        }
+        if(sp.length>=3){pushUndo();sketchPoints=sp.map(p=>c2w(p[0],p[1]));autoFitView();}
       }
       freeRaw=[];drawSketch(true);return;
     }
-    if(dragIdx>=0){
-      dragIdx=-1;
-      autoFitView();
-      drawSketch(true);
-    }
+    if(dragIdx>=0){dragIdx=-1;autoFitView();drawSketch(true);}
   };
-  c.addEventListener('mousedown',start);
-  c.addEventListener('mousemove',move);
-  window.addEventListener('mouseup',end);
-  c.addEventListener('touchstart',start,{passive:false});
-  c.addEventListener('touchmove',move,{passive:false});
-  window.addEventListener('touchend',end,{passive:false});
-  window.addEventListener('touchcancel',end,{passive:false});
+  c.addEventListener('mousedown',start);c.addEventListener('mousemove',move);window.addEventListener('mouseup',end);
+  c.addEventListener('touchstart',start,{passive:false});c.addEventListener('touchmove',move,{passive:false});
+  window.addEventListener('touchend',end,{passive:false});window.addEventListener('touchcancel',end,{passive:false});
 }
 
 function simplifyFree(pts,eps){
   if(pts.length<=2)return pts;
   let md=0,idx=0,f=pts[0],l=pts[pts.length-1],dx=l[0]-f[0],dy=l[1]-f[1],len=Math.hypot(dx,dy)||1;
-  for(let i=1;i<pts.length-1;i++){
-    const d=Math.abs(dy*pts[i][0]-dx*pts[i][1]+l[0]*f[1]-l[1]*f[0])/len;
-    if(d>md){md=d;idx=i}
-  }
-  if(md>eps){
-    return simplifyFree(pts.slice(0,idx+1),eps).slice(0,-1).concat(simplifyFree(pts.slice(idx),eps));
-  }
+  for(let i=1;i<pts.length-1;i++){const d=Math.abs(dy*pts[i][0]-dx*pts[i][1]+l[0]*f[1]-l[1]*f[0])/len;if(d>md){md=d;idx=i}}
+  if(md>eps)return simplifyFree(pts.slice(0,idx+1),eps).slice(0,-1).concat(simplifyFree(pts.slice(idx),eps));
   return [f,l];
 }
 
 function applyAdjust(){
   if(measureShape!=='free'){toast('精确参数调整仅用于「任意多边形」模式');return}
-  const raw=$('#inpEdgeVal').value.trim();
-  const val=parseFloat(raw);
-  const type=$('#selParamType').value;
-  const n=sketchPoints.length;
+  const val=parseFloat($('#inpEdgeVal').value.trim()),type=$('#selParamType').value,n=sketchPoints.length;
   if(n<3){toast('至少需要 3 个顶点才能调整');return}
   if(isNaN(val)||(type==='length'&&val<=0)){toast('请输入有效数值');return}
   const i=parseInt($('#selEdge').value),j=(i+1)%n;
   if(isNaN(i)||!sketchPoints[i]||!sketchPoints[j]){toast('请选择有效的边');return}
   pushUndo();
-  const p1=sketchPoints[i],p2=sketchPoints[j];
-  const dx=p2[0]-p1[0],dy=p2[1]-p1[1],len=Math.hypot(dx,dy)||1;
-  if(type==='length'){
-    sketchPoints[j]=[p1[0]+dx/len*val,p1[1]+dy/len*val];
-    toast(`已把边 ${i+1}→${j+1} 长度改为 ${F(val)} mm`);
-  }else{
-    const prev=(i-1+n)%n,p0=sketchPoints[prev];
-    const a1=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]);
-    const a2=a1+val*Math.PI/180;
-    sketchPoints[j]=[p1[0]+Math.cos(a2)*len,p1[1]+Math.sin(a2)*len];
-    toast(`已把边 ${i+1}→${j+1} 转角改为 ${F(val)}°`);
-  }
+  const p1=sketchPoints[i],p2=sketchPoints[j],dx=p2[0]-p1[0],dy=p2[1]-p1[1],len=Math.hypot(dx,dy)||1;
+  if(type==='length'){sketchPoints[j]=[p1[0]+dx/len*val,p1[1]+dy/len*val];toast(`已把边 ${i+1}→${j+1} 长度改为 ${F(val)} mm`);}
+  else{const prev=(i-1+n)%n,p0=sketchPoints[prev],a1=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]),a2=a1+val*Math.PI/180;sketchPoints[j]=[p1[0]+Math.cos(a2)*len,p1[1]+Math.sin(a2)*len];toast(`已把边 ${i+1}→${j+1} 转角改为 ${F(val)}°`);}
   $('#inpEdgeVal').value='';
-  autoFitView();
-  drawSketch(true);
+  autoFitView();drawSketch(true);
 }
 
 function renderMeasureTypes(){
@@ -811,18 +633,9 @@ function renderMeasureInputs(){
     const ta=$('#freePts');
     ta.addEventListener('input',e=>{
       const pts=parsePts(e.target.value);
-      if(pts.length>=3){
-        sketchPoints=pts;
-        autoFitView();
-        drawSketch(false);
-        $('#sketchHint').textContent=`顶点数：${sketchPoints.length} ｜ 点击加点 / 拖动调整`;
-        updateEdgeSel();
-      }
+      if(pts.length>=3){sketchPoints=pts;autoFitView();drawSketch(false);$('#sketchHint').textContent=`顶点数：${sketchPoints.length} ｜ 点击加点 / 拖动调整`;updateEdgeSel();}
     });
-    resizeCanvas();
-    initSketchEvents();
-    autoFitView();
-    drawSketch(true);
+    requestAnimationFrame(()=>{resizeCanvas();initSketchEvents();autoFitView();drawSketch(true);});
   }else{
     sb.style.display='none';
     const s=MEASURE[measureShape];
@@ -840,7 +653,7 @@ function runMeasure(){
   if(measureShape==='free'&&v.points.length<3){toast('至少需要 3 个顶点');return}
   const svg=s.draw(v,480,360),steps=s.calc(v);
   $('#main').innerHTML=`<div class="result"><div class="r-head"><div class="r-svg wide">${svg}</div><div class="r-info"><h2>${s.name}</h2><div class="en">实测图形 · 面积计算</div></div></div><div class="steps-wrap"><h3>计算过程</h3>${renderCalcSteps(steps)}</div></div>`;
-  setTimeout(()=>{const m=$('#main');if(m)window.scrollTo({top:m.offsetTop-10,behavior:'smooth'})},60);
+  setTimeout(()=>{const m=$('#main');if(m)window.scrollTo({top:Math.max(0,m.offsetTop-10),behavior:'smooth'})},60);
   toast(`✅ 计算完成：${steps.map(x=>x.result).join('；')}`);
   const ps=measureShape==='free'?`顶点数=${v.points.length}`:s.params.map(p=>`${p.n}=${F(v[p.k])}`).join('，');
   addLog('measure',s.name,`${ps} → ${steps.map(x=>x.result).join('；')}`,`图形：${s.name}\n参数：${ps}\n${steps.map(x=>x.result).join('\n')}`,null);
@@ -853,10 +666,7 @@ function renderCalcSteps(steps){
 let pendingExport=null;
 function openExportModal(title,info,content,filename,mime){
   pendingExport={title,info,content,filename,mime};
-  $('#exportTitle').textContent=title;
-  $('#exportInfo').textContent=info;
-  $('#exportPreview').textContent=content.slice(0,800);
-  $('#exportModalMask').classList.add('open');
+  $('#exportTitle').textContent=title;$('#exportInfo').textContent=info;$('#exportPreview').textContent=content.slice(0,800);$('#exportModalMask').classList.add('open');
 }
 function closeExportModal(){$('#exportModalMask').classList.remove('open');pendingExport=null}
 function fallbackDownload(filename,content,mime){
@@ -871,40 +681,21 @@ async function shareOrSavePending(){
   const Cap=window.Capacitor;
   if(Cap&&Cap.Plugins&&Cap.Plugins.Filesystem){
     try{
-      const res=await Cap.Plugins.Filesystem.writeFile({
-        path:filename,data:content,directory:'CACHE',encoding:'utf8'
-      });
+      const res=await Cap.Plugins.Filesystem.writeFile({path:filename,data:content,directory:'CACHE',encoding:'utf8'});
       if(Cap.Plugins.Share){
-        try{
-          await Cap.Plugins.Share.share({
-            title,text:info,files:[res.uri],dialogTitle:'保存或发送 CAD 图纸'
-          });
-          return;
-        }catch(e1){
-          try{
-            await Cap.Plugins.Share.share({title,url:res.uri,dialogTitle:'保存或发送 CAD 图纸'});
-            return;
-          }catch(e2){}
-        }
+        try{await Cap.Plugins.Share.share({title,text:info,files:[res.uri],dialogTitle:'保存或发送 CAD 图纸'});return;}
+        catch(e1){try{await Cap.Plugins.Share.share({title,url:res.uri,dialogTitle:'保存或发送 CAD 图纸'});return;}catch(e2){}}
       }
       for(const dir of ['DOCUMENTS','EXTERNAL']){
-        try{
-          await Cap.Plugins.Filesystem.writeFile({path:filename,data:content,directory:dir,encoding:'utf8'});
-          toast(`已保存到 ${dir}：${filename}`);
-          return;
-        }catch(e){}
+        try{await Cap.Plugins.Filesystem.writeFile({path:filename,data:content,directory:dir,encoding:'utf8'});toast(`已保存到 ${dir}：${filename}`);return;}catch(e){}
       }
     }catch(err){}
   }
   try{
     if(navigator.share){
       const file=new File([content],filename,{type:mime});
-      if(navigator.canShare&&navigator.canShare({files:[file]})){
-        await navigator.share({files:[file],title});
-        return;
-      }
-      await navigator.share({title,text:info});
-      return;
+      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title});return;}
+      await navigator.share({title,text:info});return;
     }
   }catch(e){}
   try{fallbackDownload(filename,content,mime);toast('当前环境下载受限，请用「复制图纸源码」保存')}
@@ -921,9 +712,7 @@ async function saveFileDirect(){
       try{
         const res=await FS.writeFile({path:filename,data:content,directory:dir,encoding:'utf8'});
         toast(`已保存到 ${dir}：${filename}`);
-        if(Cap.Plugins.Share){
-          try{await Cap.Plugins.Share.share({title:filename,files:[res.uri],dialogTitle:'文件已保存，可发送或打开'})}catch(e){}
-        }
+        if(Cap.Plugins.Share){try{await Cap.Plugins.Share.share({title:filename,files:[res.uri],dialogTitle:'文件已保存，可发送或打开'})}catch(e){}}
         return;
       }catch(e){}
     }
@@ -953,19 +742,13 @@ function toast(msg){
   el.style.cssText='position:fixed;left:50%;bottom:36px;transform:translateX(-50%);background:#1e6fd9;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;z-index:3000;max-width:86vw;text-align:center';
   document.body.appendChild(el);
   setTimeout(()=>{el.style.transition='opacity .3s';el.style.opacity='0';setTimeout(()=>el.remove(),300)},1800);
-}
-
-let calcDeg=true;
+}let calcDeg=true;
 function fact(n){if(n<0||!Number.isInteger(n))return NaN;let r=1;for(let i=2;i<=n;i++)r*=i;return r}
 function evalMathExpr(expr,xVal){
   let s=expr.trim();if(!s)return NaN;
   s=s.replace(/×/g,'*').replace(/÷/g,'/').replace(/π/g,'PI').replace(/√/g,'sqrt');
   if(!/^[0-9+\-*/().,%^a-zA-Z_\s!]+$/.test(s))throw new Error('bad');
-  s=s.replace(/\bsin\s*\(/g,'__SIN(').replace(/\bcos\s*\(/g,'__COS(').replace(/\btan\s*\(/g,'__TAN(')
-     .replace(/\basin\s*\(/g,'__ASIN(').replace(/\bacos\s*\(/g,'__ACOS(').replace(/\batan\s*\(/g,'__ATAN(')
-     .replace(/\bsqrt\s*\(/g,'Math.sqrt(').replace(/\bln\s*\(/g,'Math.log(').replace(/\blog\s*\(/g,'Math.log10(')
-     .replace(/\bPI\b/g,'Math.PI').replace(/\be\b/g,'Math.E').replace(/\^/g,'**')
-     .replace(/(\d+(?:\.\d+)?)!/g,'factorial($1)').replace(/(\d+(?:\.\d+)?)%/g,'($1/100)');
+  s=s.replace(/\bsin\s*\(/g,'__SIN(').replace(/\bcos\s*\(/g,'__COS(').replace(/\btan\s*\(/g,'__TAN(').replace(/\basin\s*\(/g,'__ASIN(').replace(/\bacos\s*\(/g,'__ACOS(').replace(/\batan\s*\(/g,'__ATAN(').replace(/\bsqrt\s*\(/g,'Math.sqrt(').replace(/\bln\s*\(/g,'Math.log(').replace(/\blog\s*\(/g,'Math.log10(').replace(/\bPI\b/g,'Math.PI').replace(/\be\b/g,'Math.E').replace(/\^/g,'**').replace(/(\d+(?:\.\d+)?)!/g,'factorial($1)').replace(/(\d+(?:\.\d+)?)%/g,'($1/100)');
   const xSub=(typeof xVal==='number'&&!isNaN(xVal))?xVal:0;
   const fn=new Function('x','factorial','__SIN','__COS','__TAN','__ASIN','__ACOS','__ATAN','Math',`
     const DEG=${calcDeg};
@@ -1005,7 +788,7 @@ let usageLogs=[],logFilterType='all';
 function fmtTime(ts){const d=new Date(ts),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`}
 function loadLogs(){try{usageLogs=JSON.parse(localStorage.getItem(LOG_KEY)||'[]')||[]}catch(e){usageLogs=[]}updBadge()}
 function saveLogs(){try{localStorage.setItem(LOG_KEY,JSON.stringify(usageLogs))}catch(e){}updBadge()}
-function updBadge(){const b=$('#historyBadge');b.textContent=usageLogs.length>99?'99+':String(usageLogs.length);b.style.display=usageLogs.length?'inline-flex':'none'}
+function updBadge(){const b=$('#historyBadge');if(!b)return;b.textContent=usageLogs.length>99?'99+':String(usageLogs.length);b.style.display=usageLogs.length?'inline-flex':'none'}
 function addLog(type,title,summary,detail){
   const ts=Date.now(),log={id:ts+'_'+Math.random().toString(36).slice(2,7),time:fmtTime(ts),type,typeLabel:LOG_LABEL[type]||type,title,summary,detail};
   usageLogs.unshift(log);if(usageLogs.length>500)usageLogs.length=500;saveLogs();
@@ -1045,8 +828,6 @@ $$('.mode-tab').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 $('#measureGo').onclick=runMeasure;$('#btnExportDXF').onclick=exportDXF;$('#btnExportSVG').onclick=exportSVG;
 $('#modeVertex').onclick=()=>{sketchMode='vertex';$('#modeVertex').classList.add('on');$('#modeFree').classList.remove('on')};
 $('#modeFree').onclick=()=>{sketchMode='free';$('#modeFree').classList.add('on');$('#modeVertex').classList.remove('on')};
-$('#btnUndo').onclick=undoSketch;
-$('#btnClear').onclick=clearSketch; 
 $('#btnUndo').onclick=undoSketch;
 $('#btnClear').onclick=clearSketch;
 $('#btnApplyAdjust').onclick=applyAdjust;
