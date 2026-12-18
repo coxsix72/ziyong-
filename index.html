@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="application-version" content="2.7.0">
+<meta name="application-version" content="4.4.0">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>几何公式与 CAD 助手 v2.7.0</title>
+<title>GeoCAD Studio v4.5.0 · Targeted Display Fixes</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{--bg:#070b12;--bg2:#0b121c;--panel:#101a27;--card:#152131;--card2:#1b2a3c;--line:#26384c;--line2:#33506b;--txt:#eaf1f9;--mut:#8299b1;--mut2:#62798f;--acc:#38bdf8;--acc2:#34d399;--warn:#fbbf24;--danger:#fb7185;--c-lookup:#22d3ee;--c-measure:#f5b544;--c-calc:#a78bfa;--c-cad:#34d399;--c-sw:#fb7185;--glow:0 10px 30px rgba(0,0,0,.45)}
@@ -163,6 +163,20 @@ main{max-width:900px;margin:0 auto;padding:16px}
 #polyFs .pf-body canvas{position:absolute;inset:0;width:100%!important;height:100%!important;border:0!important;border-radius:0!important;background:#08101a}
 #pfBody.show3d #sketchCanvas{display:none!important}
 #pfBody.show3d #pf3dCanvas{display:block!important}
+
+/* SW 专业装配工作台 v2.8 */
+.sw-workbench{display:grid;grid-template-columns:minmax(170px, .82fr) minmax(220px,1.18fr);gap:10px;padding:10px}
+.sw-browser,.sw-inspector{min-width:0;border:1px solid var(--line2);border-radius:12px;background:linear-gradient(180deg,#111e2d,#0c1520);padding:10px}
+.sw-browser-head,.sw-inspector-head{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#dceafa;font-size:13px;margin-bottom:9px}
+.sw-browser-head span,.sw-inspector-head span{font-size:11px;color:var(--mut)}
+.sw-search{box-sizing:border-box;width:100%;height:36px;border-radius:8px;border:1px solid var(--line2);background:#08121e;color:var(--txt);padding:0 10px;margin-bottom:8px;outline:none}
+.sw-tree{display:flex;flex-direction:column;gap:5px;max-height:270px;overflow:auto}
+.sw-tree button{display:flex;align-items:center;gap:8px;text-align:left;width:100%;min-height:38px;padding:6px 9px;border-radius:8px;border:1px solid transparent;background:#152335;color:#c9d9e9;font:inherit;font-size:12px;cursor:pointer}
+.sw-tree button.on{border-color:#38bdf8;background:#15334a;color:#bceaff}.sw-tree button .sw-dot{width:9px;height:9px;border-radius:3px;flex:none}.sw-tree button .sw-eye{margin-left:auto;color:#8ba4bc}
+.sw-inspector .sw-param{padding:0;border:0;background:transparent}.sw-param h4{font-size:16px;margin:0 0 8px}.sw-param .sw-meta{color:var(--mut);font-size:11px;margin-bottom:8px}.sw-param .row{display:grid;grid-template-columns:72px 1fr;gap:8px}.sw-param .row span{text-align:left;overflow-wrap:anywhere}
+.sw-empty{padding:18px 8px;text-align:center;color:var(--mut);font-size:12px;line-height:1.7}
+@media(max-width:520px){.sw-workbench{grid-template-columns:1fr}.sw-tree{max-height:190px}.sw-stage{height:40vh;min-height:240px}}
+
 /* SW 仿真 */
 .sw-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 10px}
 .sw-bar select{min-height:36px;border-radius:8px;border:1px solid var(--line);background:#0a121c;color:var(--txt);font-size:13px;padding:0 8px;font-family:inherit;flex:1 1 120px;min-width:0}
@@ -183,7 +197,7 @@ main{max-width:900px;margin:0 auto;padding:16px}
 #polyFs .pf-foot{flex:0 0 auto;padding:6px 10px calc(6px + env(safe-area-inset-bottom));font-size:11px;color:#6d8399;text-align:center;background:#0d1622;border-top:1px solid var(--line)}
 .calc-box{max-width:520px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
 .calc-display{background:#0a121c;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
-.calc-expr{width:100%;background:transparent;border:0;color:var(--txt);font-size:20px;text-align:right;outline:none;font-family:monospace}
+.calc-expr{box-sizing:border-box;width:100%;min-height:48px;padding:10px 12px;background:#f8fafc!important;border:1px solid #a8b6c8!important;border-radius:8px;color:#111827!important;-webkit-text-fill-color:#111827!important;font-size:20px;text-align:right;outline:none;font-family:monospace}.calc-expr::placeholder{color:#64748b!important;-webkit-text-fill-color:#64748b!important;opacity:1}.fx-row input{background:#f8fafc!important;color:#111827!important;-webkit-text-fill-color:#111827!important;border-color:#a8b6c8!important}.fx-row input::placeholder{color:#64748b!important;-webkit-text-fill-color:#64748b!important;opacity:1}
 .calc-res{text-align:right;font-size:15px;color:var(--acc2);min-height:24px;margin-top:6px;font-family:monospace}
 .fx-row{display:grid;grid-template-columns:74px 1fr 60px 58px;gap:6px;margin-bottom:10px;align-items:center;font-size:12px;color:var(--mut)}
 .fx-row input{padding:7px 8px;border-radius:6px;border:1px solid var(--line);background:#0a121c;color:var(--txt);font-size:13px;outline:none}
@@ -339,14 +353,282 @@ header p{color:var(--mut);letter-spacing:.3px}
 ::-webkit-scrollbar{width:8px;height:8px}
 ::-webkit-scrollbar-thumb{background:#2a3f56;border-radius:8px}
 ::-webkit-scrollbar-track{background:transparent}
+
+/* SW 参数化零件工作台 v2.9 */
+.sw-sketch{margin:10px;border:1px solid var(--line2);border-radius:14px;background:linear-gradient(180deg,#101d2b,#0a1420);padding:12px;color:var(--txt)}
+.sw-sketch-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}.sw-sketch-head b{color:#9bdcff;font-size:14px}
+.sw-sketch-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.sw-field{display:flex;flex-direction:column;gap:4px;min-width:0}.sw-field label{font-size:11px;color:#91a9bf}.sw-field input,.sw-field select{box-sizing:border-box;width:100%;height:36px;border:1px solid var(--line2);border-radius:8px;background:#08121e;color:var(--txt);padding:0 9px;min-width:0}
+.sw-sketch-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.sw-sketch button{min-height:36px;border:1px solid var(--line2);border-radius:8px;padding:0 11px;background:linear-gradient(180deg,var(--card2),var(--card));color:#d5e8f7;font:inherit;font-size:12px;cursor:pointer}.sw-sketch button.primary{background:#164c6d;border-color:#38bdf8;color:#e5f7ff}.sw-sketch-note{font-size:11px;color:#819bb3;line-height:1.6;margin-top:8px}.sw-sketch-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.sw-sketch-list button{min-height:30px;font-size:11px}.sw-fullscreen{position:fixed!important;inset:8px!important;z-index:9999!important;overflow:auto!important;background:#07111c!important;margin:0!important;border-radius:12px!important}.sw-fullscreen .sw-stage{height:56vh;min-height:320px}.sw-fullscreen .sw-workbench{grid-template-columns:minmax(200px,.8fr) minmax(240px,1.2fr)}
+@media(max-width:650px){.sw-sketch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sw-fullscreen{inset:0!important;border-radius:0!important}.sw-fullscreen .sw-stage{height:48vh}.sw-fullscreen .sw-workbench{grid-template-columns:1fr}}
+
+
+/* ===== GeoCAD v4.0 professional visual system ===== */
+:root{--accent:#67e8f9;--accent2:#0ea5e9;--glow:rgba(34,211,238,.18)}
+body{background:radial-gradient(1100px 540px at 12% -12%,rgba(14,165,233,.16),transparent 62%),radial-gradient(900px 500px at 100% 4%,rgba(139,92,246,.12),transparent 58%),#070b12}
+header{position:relative;overflow:hidden;border-bottom:1px solid rgba(103,232,249,.2);background:linear-gradient(145deg,rgba(10,23,38,.98),rgba(7,12,22,.98));box-shadow:0 18px 55px rgba(0,0,0,.28)}
+header:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 0 62%,rgba(103,232,249,.045) 62.2%,transparent 62.7%),repeating-linear-gradient(90deg,transparent 0 59px,rgba(148,163,184,.025) 60px)}
+header h1{letter-spacing:.08em;font-weight:900;text-transform:uppercase;text-shadow:0 0 28px rgba(34,211,238,.18)}
+.mode-tabs{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:20px;padding:7px;border:1px solid #263d54;border-radius:16px;background:rgba(3,10,20,.72);backdrop-filter:blur(14px)}
+.mode-tab{min-height:46px;border-radius:11px!important;font-weight:800;letter-spacing:.01em;transition:transform .2s,box-shadow .2s}
+.mode-tab:hover{transform:translateY(-2px)}
+.mode-tab.on{box-shadow:0 8px 24px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.18)}
+body[data-mode="lookup"]{--accent:#67e8f9;--accent2:#0891b2;--glow:rgba(34,211,238,.17)}
+body[data-mode="measure"]{--accent:#fbbf24;--accent2:#d97706;--glow:rgba(245,158,11,.16)}
+body[data-mode="calc"]{--accent:#c4b5fd;--accent2:#7c3aed;--glow:rgba(167,139,250,.18)}
+body[data-mode="cad"]{--accent:#6ee7b7;--accent2:#059669;--glow:rgba(52,211,153,.16)}
+body[data-mode="sw"]{--accent:#fda4af;--accent2:#e11d48;--glow:rgba(251,113,133,.17)}
+.domain-dock{margin:14px auto 0;max-width:1200px;padding:0 16px}
+.domain-dock-inner{display:flex;align-items:center;gap:12px;padding:12px 15px;border:1px solid color-mix(in srgb,var(--accent) 32%,#26384c);border-radius:14px;background:linear-gradient(105deg,var(--glow),rgba(12,22,36,.82) 42%);box-shadow:0 8px 26px rgba(0,0,0,.14)}
+.domain-dock-mark{width:4px;align-self:stretch;border-radius:9px;background:var(--accent);box-shadow:0 0 16px var(--accent)}
+.domain-dock-copy{min-width:0;flex:1}.domain-dock-copy b{display:block;color:var(--accent);font-size:12px;letter-spacing:.1em}.domain-dock-copy span{display:block;color:#a9bbcd;font-size:12px;margin-top:3px}
+.domain-dock-actions{display:flex;flex-wrap:wrap;gap:6px}.domain-dock-actions button{padding:7px 10px;border:1px solid color-mix(in srgb,var(--accent) 35%,#34475d);border-radius:9px;background:#101d2c;color:#e8f2fb;font-size:11px;font-weight:700}
+#main{max-width:1200px;margin:16px auto 48px;padding:0 16px}
+#lookupPanel,#measurePanel,#calcPanel,#cadPanel,#swPanel{position:relative}
+#lookupPanel .bar,#measurePanel .measure-types,#calcPanel .calc-box,#cadPanel .cad-wrap,#swPanel .sw-stage{box-shadow:0 16px 40px rgba(0,0,0,.22)}
+.calc-box{border:1px solid rgba(196,181,253,.28)!important;background:linear-gradient(145deg,#17142b,#0d1423)!important}
+.calc-display{border-color:#51427a!important;background:linear-gradient(135deg,#090d19,#17132b)!important}
+.calc-res{color:#c4b5fd!important;text-shadow:0 0 18px rgba(167,139,250,.2)}
+.sketch-wrap{border:1px solid rgba(251,191,36,.28)!important;background:linear-gradient(145deg,#1d1a12,#0c1420)!important}
+.param-adjust,.pro-panel{border-color:rgba(251,191,36,.24)!important;background:linear-gradient(145deg,rgba(120,72,12,.12),#101a27)!important}
+.cad-wrap{border:1px solid rgba(110,231,183,.26)!important;background:linear-gradient(145deg,#0b201c,#0c1420)!important}
+.sw-stage{border:1px solid rgba(253,164,175,.3)!important;background:radial-gradient(ellipse at 50% 45%,#1d293b,#080e18 72%)!important}
+.sw-sketch,.sw-browser,.sw-inspector{border-color:rgba(253,164,175,.22)!important;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.sw-sketch-head b,.sw-browser-head b,.sw-inspector-head b{color:#fda4af!important}
+.eng-suite{display:none;max-width:1100px;margin:18px auto;padding:18px;border:1px solid rgba(167,139,250,.32);border-radius:18px;background:radial-gradient(700px 250px at 0 0,rgba(124,58,237,.18),transparent 68%),linear-gradient(145deg,#17152a,#0c1421);box-shadow:0 18px 42px rgba(0,0,0,.24)}
+.eng-suite-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.eng-suite-head h3{font-size:19px;color:#ede9fe;margin:3px 0}.eng-suite-head p{font-size:12px;color:#9ba8c4}.eyebrow{font-size:9px;letter-spacing:.2em;color:#c4b5fd;font-weight:900}.eng-chip{font-size:10px;color:#ddd6fe;border:1px solid #6d5a9d;border-radius:30px;padding:6px 10px;background:#251d3d}
+.eng-calc-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.eng-field{display:flex;flex-direction:column;gap:6px;color:#b9b5d4;font-size:11px;font-weight:700}.eng-field input,.eng-field select{width:100%;min-width:0;padding:10px;border-radius:9px;border:1px solid #3b3558;background:#0b1020;color:#f2efff;outline:none}.eng-field input:focus,.eng-field select:focus{border-color:#a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.12)}
+.eng-actions{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0}.eng-actions button{padding:9px 13px;border:1px solid #514477;border-radius:9px;background:#201a35;color:#e9e4ff;font-size:11px;font-weight:800}.eng-actions .eng-primary{background:linear-gradient(120deg,#7c3aed,#5b21b6);border-color:#a78bfa;color:white}.eng-result{min-height:54px;padding:12px;border:1px solid #514477;border-radius:10px;background:#090f1e;color:#ddd6fe;font-size:13px;line-height:1.7;white-space:pre-wrap}.eng-reference{margin-top:10px;color:#9e9ab7;font-size:10px;line-height:1.6}
+body[data-mode="calc"] .eng-suite{display:block}
+@media(max-width:760px){.mode-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.mode-tab:last-child{grid-column:span 2}.domain-dock-inner{align-items:flex-start}.domain-dock-actions{max-width:42%}.eng-calc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.eng-suite-head{align-items:flex-start;flex-direction:column}}
+@media(max-width:420px){.domain-dock-inner{flex-wrap:wrap}.domain-dock-actions{max-width:100%;width:100%}.eng-calc-grid{grid-template-columns:1fr 1fr}}
+
+/* GeoCAD 4.1 — Aurora / Apple-inspired editorial engineering interface */
+:root{--bg:#f4f3ef;--bg2:#eeece6;--panel:rgba(255,255,255,.88);--card:#fff;--card2:#f5f4f0;--line:#e4e1da;--line2:#d2cec4;--txt:#20232b;--mut:#777b84;--mut2:#9699a0;--acc:#5b65d8;--acc2:#168b78;--warn:#bd7b28;--danger:#d35b68;--glow:0 18px 55px rgba(42,39,31,.09)}
+body{background:radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.96),transparent 38%),linear-gradient(135deg,#f4f3ef 0%,#eeece6 52%,#f6f5f2 100%);color:var(--txt);font-size:14px;line-height:1.55;padding-bottom:48px}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background-image:radial-gradient(rgba(60,55,45,.08) .55px,transparent .55px);background-size:7px 7px;opacity:.16}
+body[data-mode="lookup"]{--acc:#4d78c8;--acc2:#269b9b;--mode-bg:#eaf1fb;--mode-ink:#315d9e;--mode-glow:rgba(80,126,199,.16)}
+body[data-mode="measure"]{--acc:#bd8240;--acc2:#328c76;--mode-bg:#f8f0e4;--mode-ink:#95642c;--mode-glow:rgba(189,130,64,.16)}
+body[data-mode="calc"]{--acc:#7760bd;--acc2:#258a85;--mode-bg:#f0edfa;--mode-ink:#654da9;--mode-glow:rgba(119,96,189,.16)}
+body[data-mode="cad"]{--acc:#318b72;--acc2:#347db3;--mode-bg:#e9f3ef;--mode-ink:#26745e;--mode-glow:rgba(49,139,114,.16)}
+body[data-mode="sw"]{--acc:#c15f76;--acc2:#6979ba;--mode-bg:#f8ebef;--mode-ink:#a74d65;--mode-glow:rgba(193,95,118,.16)}
+header{max-width:1440px;margin:18px auto 0;padding:25px 30px 20px;text-align:left;border:1px solid rgba(255,255,255,.92);border-radius:27px;background:rgba(255,255,255,.76);backdrop-filter:blur(24px) saturate(1.35);-webkit-backdrop-filter:blur(24px) saturate(1.35);box-shadow:0 16px 50px rgba(42,39,31,.07);position:relative;overflow:hidden}
+header:after{content:"";position:absolute;right:-90px;top:-155px;width:390px;height:300px;border-radius:50%;background:radial-gradient(circle,var(--mode-glow),transparent 68%);pointer-events:none;transition:background .35s}
+header h1{font-size:28px;letter-spacing:-1.35px;font-weight:780;color:#20232b;margin:0 0 3px;padding:0;position:relative;z-index:1}
+header h1 span{color:var(--mode-ink)!important;letter-spacing:2.5px;font-size:.72em;font-weight:850}
+header>p{font-size:12px;color:#85858a;margin:0 0 13px;letter-spacing:.025em}
+.ver-badge{margin:0 0 17px;padding:5px 10px;border-radius:7px;background:var(--mode-bg);border:1px solid color-mix(in srgb,var(--acc) 22%,white);color:var(--mode-ink);font-size:10px;letter-spacing:.08em;font-weight:750}
+.nav-back,.history-btn{top:24px;padding:8px 12px;border-radius:12px;border:1px solid #e8e5df;background:rgba(255,255,255,.8);color:#575a62;box-shadow:0 3px 12px rgba(30,30,30,.035);font-weight:650}
+.nav-back{left:auto;right:130px}.history-btn{right:25px}.history-btn .badge{background:var(--mode-ink)}
+#btnSelfTest{border-radius:10px!important;border:1px solid #e5e1d9!important;background:#f7f6f2!important;color:#676a72!important;padding:7px 11px!important}
+.mode-tabs{justify-content:flex-start;gap:8px;flex-wrap:nowrap;overflow-x:auto;margin:8px 0 18px;padding:5px 2px 9px;scrollbar-width:none;position:relative;z-index:2}
+.mode-tabs::-webkit-scrollbar{display:none}
+.mode-tab{flex:0 0 auto;padding:10px 17px;border-radius:13px;border:1px solid #e8e5df;background:#f7f6f2;color:#777982;font-size:12.5px;font-weight:680;letter-spacing:.01em;box-shadow:0 2px 5px rgba(30,30,30,.025);transition:all .2s ease}
+.mode-tab:hover{transform:translateY(-1px);background:#fff;border-color:#d7d3cb}
+.mode-tab.on{background:var(--mode-bg);color:var(--mode-ink);border-color:color-mix(in srgb,var(--acc) 30%,white);box-shadow:0 5px 16px var(--mode-glow),inset 0 0 0 1px rgba(255,255,255,.7)}
+#lookupPanel,.measure-types,.measure-inputs{position:relative;z-index:1}
+.bar{max-width:780px;margin:0;gap:9px}.bar input{padding:13px 16px;border-radius:13px;border:1px solid #e3e0d9;background:#fbfaf8;color:#242630;font-size:14px;box-shadow:inset 0 1px 2px rgba(30,30,30,.025)}.bar input:focus{border-color:var(--acc);box-shadow:0 0 0 4px var(--mode-glow)}.bar button,.measure-go{padding:0 23px;border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 92%,white),var(--mode-ink));box-shadow:0 7px 17px var(--mode-glow);font-weight:750}
+.quick{justify-content:flex-start;margin:12px 0 0;gap:7px}.quick button,.measure-types button{padding:6px 12px;border-radius:9px;border:1px solid #e8e5df;background:#faf9f6;color:#777982;font-weight:600}.quick button:hover,.measure-types button:hover{border-color:var(--acc);color:var(--mode-ink)}
+main{max-width:1440px;margin:0 auto;padding:20px 24px}
+#domainDock{max-width:1440px;margin:14px auto 0;padding:0 24px}
+.domain-dock-inner{border:1px solid rgba(255,255,255,.9)!important;border-radius:22px!important;background:linear-gradient(110deg,rgba(255,255,255,.94),rgba(255,255,255,.72))!important;box-shadow:0 10px 34px rgba(42,39,31,.055)!important;padding:18px 21px!important;gap:18px!important;backdrop-filter:blur(18px)}
+.domain-dock-mark{width:5px!important;height:50px!important;border-radius:8px!important;background:linear-gradient(180deg,var(--acc),var(--acc2))!important;box-shadow:0 0 20px var(--mode-glow)}
+.domain-dock-copy b{font-size:9px!important;letter-spacing:.19em!important;color:var(--mode-ink)!important;font-weight:850!important}.domain-dock-copy strong{font-size:17px!important;letter-spacing:-.35px;color:#292b32!important}.domain-dock-copy span{color:#85858b!important;font-size:11.5px!important}
+.domain-dock-actions button{border:1px solid #e8e5df!important;background:#faf9f6!important;color:#62656d!important;border-radius:10px!important;padding:8px 12px!important;font-weight:650!important;transition:.2s}.domain-dock-actions button:hover{background:var(--mode-bg)!important;color:var(--mode-ink)!important;border-color:var(--acc)!important;transform:translateY(-1px)}
+.result,.sw-card,.sw-panel,.cad-panel,.measure-card,.calc-card{background:rgba(255,255,255,.88)!important;border:1px solid rgba(255,255,255,.95)!important;border-radius:20px!important;box-shadow:0 12px 38px rgba(42,39,31,.065)!important;color:var(--txt)}
+.r-head{background:linear-gradient(135deg,#fff,#f6f5f1)!important;border-color:#ebe8e1!important}.r-svg{background:linear-gradient(145deg,#eef1f5,#e4e8ee)!important;border:1px solid #dfe3e8!important}.r-info h2{color:#242630}.r-info .en{color:#8a8c93}.tags span{background:#f3f2ee;border:1px solid #e7e4dd;color:#777982;border-radius:6px}
+.params,.steps-wrap{border-color:#ebe8e1!important}.params h3,.steps-wrap h3{color:var(--mode-ink);font-weight:800;letter-spacing:.13em}.pgrid label,.measure-inputs label{color:#7d7f86}.pgrid input,.measure-inputs input,.measure-inputs textarea{background:#fbfaf8;border:1px solid #e5e2db;color:#272a32;border-radius:9px}.pgrid input:focus,.measure-inputs input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--mode-glow)}
+.step,.calc-step{background:#faf9f6;border:1px solid #eae7e0;border-radius:13px}.st-h,.cs-title{color:#353841}.num{background:var(--mode-bg);color:var(--mode-ink)}.ln code,.cs-line{color:#555a65}.lb{color:#92939a}.ln.res code,.cs-result{color:#21816f}.concl-box{background:#edf6f1;border:1px solid #d5e9dd;border-radius:13px}.concl-row{border-color:#d7e8dd}.concl-row span{color:#648777}.concl-row b{color:#20795f}
+.viewer-stage,#sketchCanvas{background:#171d29!important;border:1px solid #303847!important;border-radius:14px!important;box-shadow:inset 0 1px 8px rgba(0,0,0,.2)}
+.view-tabs button,.view3d-ctrl button,.sketch-toolbar button,.adj-nudge button{background:#f8f7f3;border:1px solid #e5e2db;color:#666a73;border-radius:9px}.view-tabs button.on,.view3d-ctrl button.on,.sketch-toolbar button.on{background:var(--mode-bg);color:var(--mode-ink);border-color:var(--acc)}
+.sketch-wrap,.param-adjust,.pro-panel{background:rgba(255,255,255,.88)!important;border:1px solid #e8e5de!important;border-radius:17px!important;box-shadow:0 8px 25px rgba(42,39,31,.04)}.param-adjust h4,.pro-panel h4{color:#30333b}.adj-field,.pro-field{color:#777a82}.adj-field select,.pro-field select,.pro-field input,.adj-value-row input{background:#fbfaf8;border:1px solid #e3e0d9;color:#292c34;border-radius:9px}.adj-apply{background:linear-gradient(135deg,var(--acc),var(--mode-ink));border-radius:10px;box-shadow:0 6px 15px var(--mode-glow)}.adj-res{background:#f7f6f2;border-color:#e7e4dd;color:#626670}.adj-res b{color:#237e6c}
+.eng-suite{background:radial-gradient(650px 250px at 0 0,var(--mode-glow),transparent 68%),linear-gradient(145deg,#fff,#f4f2ed)!important;border:1px solid #e8e4dc!important;box-shadow:0 14px 40px rgba(42,39,31,.07)!important;border-radius:22px!important}.eng-suite-head h3{color:#282a33}.eng-suite-head p{color:#81838b}.eyebrow{color:var(--mode-ink)}.eng-chip{color:var(--mode-ink);border:1px solid color-mix(in srgb,var(--acc) 28%,white);background:var(--mode-bg);border-radius:9px}
+input,select,textarea,button{font-family:inherit}button{transition:filter .18s,transform .18s,box-shadow .18s}button:active{transform:scale(.985)}
+/* SW workspace retains dark viewport as a deliberate contrast surface */
+.sw-stage,.sw-viewport,.sw-canvas-wrap{background:#171d29!important}
+@media(min-width:1000px){header{padding:28px 34px 23px}main{padding:24px 28px}#domainDock{padding:0 28px}.mode-tab{padding:11px 19px}}
+@media(max-width:760px){header{margin:8px 9px 0;padding:21px 15px 16px;border-radius:21px}header h1{font-size:24px;padding:0 0 0 2px}header>p{max-width:80%;font-size:11px}.nav-back{top:17px;right:104px;left:auto;padding:7px 9px}.history-btn{top:17px;right:12px;padding:7px 9px}.mode-tabs{justify-content:flex-start;margin:12px 0 14px}.mode-tab{font-size:11.5px;padding:9px 12px}.bar{max-width:none}.bar input{min-width:0}.bar button{padding:0 16px}main{padding:13px 10px}#domainDock{padding:0 10px;margin-top:10px}.domain-dock-inner{align-items:flex-start!important;padding:14px!important;gap:12px!important}.domain-dock-copy strong{font-size:15px!important}.domain-dock-actions{max-width:100%!important;width:100%;display:flex;flex-wrap:wrap}.domain-dock-actions button{flex:1 1 auto}.eng-suite{margin:12px 0;padding:14px}}
+@media(max-width:390px){header h1{font-size:21px}.nav-back{right:94px;font-size:11px}.history-btn{font-size:11px}.mode-tab{padding:8px 10px}}
+
+
+/* ===== GeoCAD 4.2 Crystal Glass: contrast-first visual system ===== */
+:root{
+ color-scheme:light;
+ --bg:#edf1f6;--bg2:#e7edf4;--panel:rgba(255,255,255,.82);--card:rgba(255,255,255,.78);--card2:#f4f7fb;
+ --line:rgba(91,108,132,.19);--line2:rgba(91,108,132,.30);--txt:#172235;--mut:#59677b;--mut2:#748196;
+ --acc:#3867d6;--acc2:#087f78;--glow:0 18px 55px rgba(31,48,75,.12);
+ --glass-edge:rgba(255,255,255,.92);--glass-shadow:0 18px 55px rgba(36,53,78,.10),inset 0 1px 0 rgba(255,255,255,.96)
+}
+body{color:#172235!important;background:radial-gradient(ellipse at 12% 0%,#fff 0%,transparent 43%),radial-gradient(ellipse at 88% 18%,#e5ecfa 0%,transparent 42%),linear-gradient(145deg,#edf1f6,#e8edf3 55%,#f4f5f7)!important}
+body[data-mode="lookup"]{--acc:#3268c9;--acc2:#087f91;--mode-bg:#e8f0fc;--mode-ink:#244f98;--mode-glow:rgba(50,104,201,.16)}
+body[data-mode="measure"]{--acc:#b66b25;--acc2:#247b68;--mode-bg:#fbf0e3;--mode-ink:#8c4f1c;--mode-glow:rgba(182,107,37,.16)}
+body[data-mode="calc"]{--acc:#7052b8;--acc2:#167c83;--mode-bg:#f0ebfb;--mode-ink:#543b98;--mode-glow:rgba(112,82,184,.16)}
+body[data-mode="cad"]{--acc:#187d68;--acc2:#2e6eaa;--mode-bg:#e6f3ee;--mode-ink:#145f50;--mode-glow:rgba(24,125,104,.16)}
+body[data-mode="sw"]{--acc:#b84f70;--acc2:#596bb1;--mode-bg:#faeaf0;--mode-ink:#963b59;--mode-glow:rgba(184,79,112,.16)}
+/* Glass panels: translucent but with opaque-enough text surfaces */
+header,.domain-dock-inner,.result,.sw-card,.sw-panel,.cad-panel,.measure-card,.calc-card,
+.sketch-wrap,.param-adjust,.pro-panel,.eng-suite,.sw-browser,.sw-inspector,
+#stBox,.ang-panel,.sw-workbench,.sw-feature-panel{
+ background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(247,249,252,.84))!important;
+ border:1px solid var(--glass-edge)!important;box-shadow:var(--glass-shadow)!important;
+ backdrop-filter:blur(22px) saturate(1.35);-webkit-backdrop-filter:blur(22px) saturate(1.35);
+ color:#172235!important
+}
+header{background:linear-gradient(130deg,rgba(255,255,255,.91),rgba(245,248,253,.78))!important}
+header h1,header h1 span{color:#172235!important}header h1 span{background:linear-gradient(90deg,var(--mode-ink),var(--acc2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+header>p,.eng-suite-head p,.domain-dock-copy span{color:#59677b!important}
+.nav-back,.history-btn,.mode-tab,.quick button,.measure-types button,.domain-dock-actions button,
+.view-tabs button,.view3d-ctrl button,.sketch-toolbar button,.adj-nudge button,.sw-toolbar button,
+.sw-controls button,.sw-tree button,.sw-action button{
+ color:#26364d!important;background:rgba(255,255,255,.82)!important;border:1px solid rgba(99,117,144,.24)!important;
+}
+.mode-tab.on,.view-tabs button.on,.view3d-ctrl button.on,.sketch-toolbar button.on,.measure-types button.on{
+ color:var(--mode-ink)!important;background:var(--mode-bg)!important;border-color:color-mix(in srgb,var(--acc) 52%,white)!important;
+ box-shadow:0 5px 18px var(--mode-glow),inset 0 1px 0 #fff!important
+}
+.r-head{background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(243,246,250,.94))!important}
+.r-info h2,.st-h,.cs-title,.param-adjust h4,.pro-panel h4,.eng-suite-head h3,.sw-browser-head,.sw-inspector-head{color:#172235!important}
+.r-info .en,.pgrid label,.measure-inputs label,.adj-field,.pro-field,.eng-field,.params h3,.steps-wrap h3{color:#526176!important}
+.tags span,.quick button{color:#425168!important;background:#f2f5f9!important;border-color:#dce3ec!important}
+.pgrid input,.measure-inputs input,.measure-inputs textarea,.adj-field select,.pro-field select,.pro-field input,.adj-value-row input,
+.ang-step select,#pfAngle select,#pfAngle input,.sw-search,.eng-field input,.eng-field select,
+input:not([type="checkbox"]):not([type="radio"]),select,textarea{
+ color:#172235!important;background:rgba(255,255,255,.96)!important;border:1px solid #cbd5e2!important;
+}
+input::placeholder,textarea::placeholder{color:#8491a3!important;opacity:1!important}
+input:focus,select:focus,textarea:focus{outline:none!important;border-color:var(--acc)!important;box-shadow:0 0 0 3px var(--mode-glow)!important}
+.step,.calc-step,.adj-res,.pro-out,.eng-result,#stSum,.ang-chip,.sw-tree,.sw-part-row,.sw-inspector-section{
+ background:rgba(248,250,253,.94)!important;border:1px solid #dce3ec!important;color:#26364d!important
+}
+.st-h,.cs-title,.ln,.ln code,.cs-line,.lb,.adj-res,.pro-out,.eng-reference,.eng-field,.concl-row span{color:#45546a!important}
+.ln.res code,.cs-result,.concl-row b,.adj-res b,.pro-out b{color:#087b67!important}
+.concl-box{background:#eaf5ef!important;border-color:#c8e5d5!important}.concl-row{border-color:#d1e6d9!important}
+.num{background:var(--mode-bg)!important;color:var(--mode-ink)!important}
+.bar input{color:#172235!important;background:rgba(255,255,255,.96)!important}
+.bar button,.measure-go,.adj-apply,.pro-btn.pri,.eng-actions .eng-primary{background:linear-gradient(120deg,var(--acc),var(--mode-ink))!important;color:#fff!important;border:1px solid color-mix(in srgb,var(--acc) 70%,#fff)!important;text-shadow:0 1px 1px rgba(0,0,0,.16);box-shadow:0 7px 18px var(--mode-glow)!important}
+.measure-go.alt,.pro-btn.gr{background:linear-gradient(120deg,#238b70,#176b5b)!important;color:#fff!important}
+.measure-go.gray{background:linear-gradient(120deg,#64748b,#475569)!important;color:#fff!important}
+.eng-suite{background:radial-gradient(650px 250px at 0 0,var(--mode-glow),transparent 68%),linear-gradient(145deg,rgba(255,255,255,.97),rgba(245,247,251,.91))!important}
+.eng-chip{color:var(--mode-ink)!important;background:var(--mode-bg)!important;border-color:color-mix(in srgb,var(--acc) 35%,white)!important}
+.eng-result{color:#25344b!important;background:#f4f6fa!important;border-color:#d9e1eb!important}
+.eng-reference{color:#5d6b80!important}
+/* Keep technical viewports dark by design; labels and surrounding controls remain legible */
+.viewer-stage,#sketchCanvas,.sw-stage,.sw-viewport,.sw-canvas-wrap,#polyFs,.pf-body{background:#151d2b!important;border:1px solid #354258!important}
+.viewer-stage canvas,#sketchCanvas,.sw-viewport canvas,.sw-canvas-wrap canvas{color-scheme:dark}
+#polyFs .pf-bar{background:rgba(28,38,54,.96)!important;border-color:#3b4960!important}
+#polyFs .pf-bar button{background:#26354b!important;color:#f3f6fb!important;border-color:#53647d!important}
+#polyFs .pf-bar .pf-t{color:#f5f7fb!important}
+.sw-browser-head span,.sw-inspector-head span{color:#637187!important}
+.sw-tree button,.sw-part-row{color:#26364d!important}
+button:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 60%,white)!important;outline-offset:2px}
+/* Ensure small captions and secondary labels never fall below accessible contrast */
+.caption,.hint,.subtle,.muted,.field-hint{color:#59677b!important}
+#main button:is(.view-tabs button.on,.view3d-ctrl button.on,.sketch-toolbar button.on,.measure-types button.on,.sw-toolbar button.on,.sw-controls button.on,.sw-tree button.on,.adj-nudge button:active){background:linear-gradient(135deg,#e6eefb,#dce8f8)!important;color:#174b91!important;border-color:#8daedc!important}
+#main .sw-stage button,#main .sw-viewport button,#main .sw-canvas-wrap button,#main .viewer-stage button,#main #cadStage button,#main .cad-stage button{background:rgba(29,43,62,.96)!important;border-color:#60728a!important;color:#fff!important}
+.modal-mask .log-modal,.modal-mask .export-modal,.log-modal,.export-modal{background:rgba(255,255,255,.98)!important;color:#26364b!important;border:1px solid #d8e0ea!important;box-shadow:0 20px 60px rgba(20,35,55,.22)!important}
+.modal-mask .log-modal :where(h1,h2,h3,h4,p,span,label,small,b,strong,li,div),.modal-mask .export-modal :where(h1,h2,h3,h4,p,span,label,small,b,strong,li,div){color:#26364b!important}
+@media(prefers-reduced-transparency:reduce){header,.domain-dock-inner,.result,.sw-card,.sw-panel,.cad-panel,.measure-card,.calc-card,.sketch-wrap,.param-adjust,.pro-panel,.eng-suite{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff!important}}
+@media(max-width:760px){header{background:rgba(255,255,255,.96)!important}.domain-dock-inner{background:rgba(255,255,255,.96)!important}.sw-workbench{grid-template-columns:1fr!important}.r-head{gap:10px}.r-info h2{font-size:17px}}
+
+
+/* ===== GeoCAD 4.3: Readability-first glass system (complete workspace pass) ===== */
+:root{
+  color-scheme:light;
+  --bg:#e9edf3;--bg2:#e2e8f0;--panel:rgba(255,255,255,.94);--card:#fff;--card2:#f5f7fa;
+  --line:#d8e0ea;--line2:#bdc9d8;--txt:#172235;--mut:#536278;--mut2:#66758a;
+  --glass-edge:rgba(255,255,255,.96);--glass-shadow:0 14px 38px rgba(31,45,66,.10);
+}
+body{background:radial-gradient(ellipse at 12% 0%,#fff 0%,transparent 40%),radial-gradient(ellipse at 90% 8%,#dce7f5 0%,transparent 38%),linear-gradient(145deg,#eef2f7,#e5eaf1 58%,#f4f6f9)!important;color:#172235!important}
+/* All workspace text gets a guaranteed dark foreground. This intentionally overrides legacy inline/theme colors. */
+body{color:#243247!important}
+body :not(#geocad-never-match) :is(h1,h2,h3,h4,h5,h6,p,span,label,small,strong,b,em,i,li,dt,dd,legend,summary,output,div){color:#26364b!important}
+body :where(.muted,.hint,.help,.sub,.desc,.secondary,.caption,.sw-sketch-note,.cad-hint,.eng-reference){color:#596a80!important}
+body :where(code,pre,.mono,.formula,.calc-display,.calc-res,.pro-out,.eng-result){color:#26364b!important}
+body :where(header,h1,h2,h3,h4){color:#172235!important}
+/* Glass panels: high opacity so blur never washes out labels. */
+body :where(.result,.r-head,.params,.steps-wrap,.step,.calc-step,.concl-box,.sketch-wrap,.param-adjust,.pro-panel,.ang-panel,.calc-box,.eng-suite,.measure-card,.calc-card,.cad-panel,.sw-card,.sw-panel,.sw-browser,.sw-inspector,.sw-workbench,.sw-bool-panel,.sw-pro-toolbox,.sw-sketch,.sw-feature-panel,#stBox,.pf-bar,.pf-body,.export-body,.export-preview,.log-modal){
+ background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(246,249,253,.94))!important;
+ border-color:#d8e0ea!important;box-shadow:0 12px 32px rgba(34,49,70,.08)!important;
+ color:#26364b!important;backdrop-filter:blur(20px) saturate(1.22);-webkit-backdrop-filter:blur(20px) saturate(1.22)
+}
+body :where(.step,.calc-step,.concl-box,.adj-res,.eng-result,.pro-out){background:#f4f7fb!important;border:1px solid #dce4ee!important}
+body :where(.r-head){background:linear-gradient(120deg,rgba(255,255,255,.99),rgba(239,244,250,.96))!important}
+body :where(.params h3,.steps-wrap h3,.eng-field,.pgrid label,.measure-inputs label,.adj-field,.pro-field,.sw-field,.sw-param,.sw-sketch-head,.sw-browser-head,.sw-inspector-head){color:#40516a!important}
+/* Inputs and selects: never use light text on a light control. */
+body :where(input,select,textarea){background:#fff!important;color:#172235!important;border:1px solid #c7d2df!important;box-shadow:inset 0 1px 2px rgba(22,34,51,.035)!important;caret-color:#245db5}
+body :where(input,select,textarea)::placeholder{color:#77869a!important;opacity:1}
+body :where(input,select,textarea):focus{border-color:#477bd0!important;outline:3px solid rgba(71,123,208,.14)!important}
+body select option{background:#fff!important;color:#172235!important}
+/* Every ordinary workspace button: legible dark type on a bright glass surface. */
+body button{color:#24364d!important;background:linear-gradient(180deg,#fff,#f2f5f9)!important;border:1px solid #cbd6e3!important;text-shadow:none!important;box-shadow:0 2px 5px rgba(27,42,62,.055)!important;font-weight:650}
+body button:hover{filter:brightness(.985);border-color:#9cacc0!important;box-shadow:0 5px 13px rgba(27,42,62,.10)!important}
+body button:focus-visible{outline:3px solid rgba(48,105,194,.28)!important;outline-offset:2px}
+body button:is(.mode-tab.on,.on){background:linear-gradient(135deg,#e6eefb,#dce8f8)!important;color:#174b91!important;border-color:#8daedc!important}
+/* Primary actions use saturated accent with white text; secondary actions remain neutral. */
+body button:is(.measure-go,.pro-btn.pri,.eng-primary,.primary,.eq,.adj-apply,.btn-primary,.pri){background:linear-gradient(135deg,#2868c7,#174f9f)!important;color:#fff!important;border:1px solid #1d58a8!important;text-shadow:0 1px 1px rgba(0,0,0,.16)!important}
+body button.measure-go.alt{background:linear-gradient(135deg,#16866e,#116653)!important;color:#fff!important;border-color:#116653!important}
+body button.measure-go.gray{background:linear-gradient(135deg,#65758a,#48596f)!important;color:#fff!important;border-color:#48596f!important}
+body :where(.eng-chip,.tags span,.ver-badge,.badge){color:#29415f!important;background:#edf3fb!important;border-color:#d2deed!important}
+/* Distinct functional identity without flooding the work surface. */
+body[data-mode="lookup"] :where(.result,.domain-dock-inner){border-top:3px solid #477bc8!important}
+body[data-mode="measure"] :where(.sketch-wrap,.param-adjust,.pro-panel,.ang-panel){border-top:3px solid #bd813b!important}
+body[data-mode="calc"] :where(.calc-box,.eng-suite){border-top:3px solid #8067c4!important}
+body[data-mode="cad"] :where(.cad-panel,#cadWrap){border-top:3px solid #258b76!important}
+body[data-mode="sw"] :where(.sw-workbench,.sw-browser,.sw-inspector,.sw-pro-toolbox){border-top:3px solid #bd627b!important}
+/* Technical viewports intentionally stay dark; keep their overlay labels bright. */
+body :where(.sw-stage,.sw-viewport,.sw-canvas-wrap,.viewer-stage,#cadStage,.cad-stage,#sketchCanvas){background:#141d2b!important;color:#f8fbff!important;border-color:#33445a!important}
+body :not(#geocad-never-match) :is(.sw-stage,.sw-viewport,.sw-canvas-wrap,.viewer-stage,#cadStage,.cad-stage) :is(span,p,label,small,b,strong,button,div){color:#f4f7fc!important}
+body :where(.sw-stage,.sw-viewport,.sw-canvas-wrap,.viewer-stage,#cadStage,.cad-stage) button{background:rgba(29,43,62,.94)!important;border-color:#60728a!important;color:#fff!important}
+/* The scientific calculator is intentionally a dark instrument panel; its labels and status text must be light. */
+body :not(#geocad-never-match) .calc-box :is(h1,h2,h3,h4,p,span,label,small,strong,b,div,output){color:#eef3ff!important}
+body :not(#geocad-never-match) .calc-box :is(.calc-res,.calc-display,.fx-row){color:#dbe7ff!important}
+body .calc-box :is(input,textarea,select){background:#fff!important;color:#172235!important}
+/* Modal surfaces also follow the same contrast rules. */
+:where(.modal-mask,.log-modal,.export-modal) :where(h1,h2,h3,h4,p,span,label,small,b,strong,li,div){color:#26364b!important}
+:where(.modal-mask,.log-modal,.export-modal) :where(input,select,textarea){background:#fff!important;color:#172235!important;border:1px solid #c7d2df!important}
+:where(.modal-mask,.log-modal,.export-modal) button{color:#24364d!important;background:#f4f7fb!important;border:1px solid #cbd6e3!important}
+@media(prefers-reduced-transparency:reduce){body :where(.result,.r-head,.params,.steps-wrap,.step,.calc-step,.concl-box,.sketch-wrap,.param-adjust,.pro-panel,.ang-panel,.calc-box,.eng-suite,.measure-card,.calc-card,.cad-panel,.sw-card,.sw-panel,.sw-browser,.sw-inspector,.sw-workbench,.sw-bool-panel,.sw-pro-toolbox,.sw-sketch,.sw-feature-panel){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#fff!important}}
+
+
+/* v4.5 retained targeted fixes: calculator input contrast, CAD drawing light/dark stage, SW canvas preview */
+.calc-box .calc-display{background:linear-gradient(145deg,#1b2440,#242044)!important;border:1px solid #665c91!important;padding:12px!important}
+.calc-box .calc-display .calc-expr{background:#f8fafc!important;color:#111827!important;-webkit-text-fill-color:#111827!important;caret-color:#111827!important}
+.calc-box .fx-row input{background:#f8fafc!important;color:#111827!important;-webkit-text-fill-color:#111827!important}
+#cadStage{--cad-stage-bg:#101b2a;--cad-grid:rgba(148,163,184,.14);background-color:var(--cad-stage-bg)!important;background-image:linear-gradient(var(--cad-grid) 1px,transparent 1px),linear-gradient(90deg,var(--cad-grid) 1px,transparent 1px),radial-gradient(ellipse at 50% 35%,#1c3048,#0c1522 78%)!important;background-size:24px 24px,24px 24px,100% 100%!important;transition:background .2s ease}
+#cadStage[data-theme="light"]{--cad-stage-bg:#edf2f8;--cad-grid:rgba(71,85,105,.16);background-color:#edf2f8!important;background-image:linear-gradient(var(--cad-grid) 1px,transparent 1px),linear-gradient(90deg,var(--cad-grid) 1px,transparent 1px),linear-gradient(145deg,#f8fbff,#dfe7f1)!important}
+#cadStage[data-theme="light"] .cad-hud,#cadStage[data-theme="light"] .cad-badge{background:rgba(255,255,255,.9)!important;color:#172235!important;border-color:#aebed0!important}
+#cadStage[data-theme="dark"] .cad-hud,#cadStage[data-theme="dark"] .cad-badge{background:rgba(13,24,39,.88)!important;color:#eaf2fc!important;border-color:#465a72!important}
+#cadStage .cad-drop{color:#172235!important;background:rgba(255,255,255,.88)!important}
+#cadStage[data-theme="dark"] .cad-drop{color:#eaf2fc!important;background:rgba(13,24,39,.9)!important}
+.cad-ctrl button[data-cad-theme]{font-weight:700}
+.sw-stage{background:radial-gradient(ellipse at 50% 38%,#263b55 0%,#142337 58%,#0b1421 100%)!important}
+.sw-stage canvas{background:transparent!important}
+.sw-bool-panel{background:linear-gradient(145deg,#f8fafc,#e9eff7)!important;border:1px solid #bdc9d8!important;color:#172235!important;box-shadow:0 10px 24px rgba(15,23,42,.08)}
+.sw-bool-panel b{color:#243b59!important}
+.sw-bool-panel .sw-field,.sw-bool-panel .sw-field label{color:#334155!important}
+.sw-bool-panel .sw-field input,.sw-bool-panel .sw-field select{background:#fff!important;color:#111827!important;-webkit-text-fill-color:#111827!important;border:1px solid #aebdce!important}
+.sw-bool-panel .sw-sketch-note{color:#475569!important}
+.sw-bool-panel button{color:#18324f!important;background:linear-gradient(180deg,#fff,#e8eef6)!important;border:1px solid #aebdce!important}
+.sw-bool-panel button.primary{background:linear-gradient(135deg,#2563eb,#1d4ed8)!important;color:#fff!important;border-color:#1d4ed8!important}
+
+
+/* v4.5 CAD lower control / view panel contrast repair: the bottom panel is themed with the viewport, never left white by legacy global rules. */
+#cadWrap .cad-ctrl,#cadWrap .cad-tips{background:linear-gradient(145deg,#172638,#101b2a)!important;color:#edf4fc!important;border:1px solid #43566d!important;border-radius:12px!important;box-shadow:0 8px 22px rgba(8,18,32,.18)!important;padding:12px!important}
+#cadWrap .cad-ctrl button{background:linear-gradient(180deg,#2b4058,#1c2d42)!important;color:#f7fbff!important;-webkit-text-fill-color:#f7fbff!important;border:1px solid #60758e!important;border-radius:9px!important;min-height:40px}
+#cadWrap .cad-tips{font-size:12px!important;line-height:1.65!important;letter-spacing:.01em}
+#cadStage[data-theme="light"] ~ .cad-ctrl,#cadStage[data-theme="light"] ~ .cad-tips{background:linear-gradient(145deg,#f8fbff,#e7eef7)!important;color:#172235!important;border-color:#b8c7d8!important;box-shadow:0 8px 22px rgba(34,49,70,.08)!important}
+#cadStage[data-theme="light"] ~ .cad-ctrl button{background:linear-gradient(180deg,#fff,#eaf0f7)!important;color:#24364d!important;-webkit-text-fill-color:#24364d!important;border-color:#b8c7d8!important}
+#cadStage[data-theme="dark"] ~ .cad-ctrl,#cadStage[data-theme="dark"] ~ .cad-tips{background:linear-gradient(145deg,#172638,#101b2a)!important;color:#edf4fc!important;border-color:#43566d!important}
+#cadStage[data-theme="dark"] ~ .cad-ctrl button{background:linear-gradient(180deg,#2b4058,#1c2d42)!important;color:#f7fbff!important;-webkit-text-fill-color:#f7fbff!important;border-color:#60758e!important}
+#cadWrap .cad-ctrl button:focus-visible{outline:3px solid #60a5fa!important;outline-offset:2px}
+
 </style>
 </head><body>
 <header>
   <button class="nav-back" id="btnBack">← 返回</button>
   <button class="history-btn" id="btnHistory"><span>🕘</span><span>记录</span><span class="badge" id="historyBadge">0</span></button>
-  <h1>几何公式与 CAD 助手</h1>
-  <p>公式查询 · 实测绘图与面积 · 函数计算器 · 全格式 CAD / 3D 图纸查看</p>
-  <div class="ver-badge" id="verBadge">v2.7.0 · 计算器安全升级 · 解析与自检增强 · 构建 20261218-升级版</div>
+  <h1>GeoCAD <span style="color:#67e8f9">STUDIO</span></h1>
+  <p>工程几何 · 参数化测绘 · 科学计算 · CAD 图纸 · 机械设计与仿真</p>
+  <div class="ver-badge" id="verBadge">v4.5.0 · CALC / CAD / SW FIX</div>
   <button id="btnSelfTest" class="self-test" title="运行自检">🧪 自检</button>
   <div class="mode-tabs">
     <button class="mode-tab on" data-mode="lookup">📖 公式查询 (2D/3D)</button>
@@ -529,23 +811,89 @@ header p{color:var(--mut);letter-spacing:.3px}
       </div>
     </div>
   </div>
+  <section id="engCalcSuite" class="eng-suite" aria-label="专业工程计算工具">
+    <div class="eng-suite-head"><div><span class="eyebrow">ENGINEERING TOOLKIT</span><h3>专业工程计算台</h3><p>机械设计常用公式 · 参数校验 · 结果单位明确</p></div><span class="eng-chip">计算辅助 / 需工程复核</span></div>
+    <div class="eng-calc-grid">
+      <label class="eng-field">计算类型<select id="engCalcType"><option value="torque">电机轴扭矩</option><option value="stress">轴向正应力</option><option value="shaft">实心圆轴弯曲截面模量</option><option value="gear">齿轮传动速比</option><option value="power">旋转机械功率</option><option value="bolt">螺栓圆周坐标</option></select></label>
+      <label class="eng-field"><span id="engLabelA">功率 P (kW)</span><input id="engA" type="number" step="any" value="5"></label>
+      <label class="eng-field"><span id="engLabelB">转速 n (r/min)</span><input id="engB" type="number" step="any" value="1450"></label>
+      <label class="eng-field"><span id="engLabelC">补充参数 C</span><input id="engC" type="number" step="any" value="0"></label>
+      <label class="eng-field"><span id="engLabelD">补充参数 D</span><input id="engD" type="number" step="any" value="0"></label>
+    </div>
+    <div class="eng-actions"><button id="engCalcRun" class="eng-primary">运行工程计算</button><button id="engCalcToExpr">发送表达式到计算器</button><button id="engCalcReset">恢复默认参数</button></div>
+    <div id="engCalcResult" class="eng-result" aria-live="polite">选择计算类型并输入参数，结果将在此显示。</div>
+    <div class="eng-reference"><b>工程参考说明</b>：本工具用于方案估算和学习验证。未自动考虑疲劳、应力集中、温升、载荷谱、安全系数、材料批次及适用标准；正式设计须按对应规范复核。</div>
+  </section>
   <div id="swPanel" style="display:none">
     <div class="sw-bar">
       <select id="swAsm" title="装配体"></select>
-      <button id="swExplode">💥 爆炸演示</button>
-      <button id="swAuto">▶ 自转</button>
-      <button id="swFit">🎯 适应</button>
+      <button id="swExplode">💥 爆炸视图</button><button id="swAuto">▶ 自转</button>
+      <button id="swFit">🎯 适应视图</button><button id="swFullscreen">⛶ 全屏工作台</button><button id="swIsolate">◉ 单件查看</button><button id="swShowAll">▦ 显示全部</button>
     </div>
-    <div class="sw-stage">
-      <canvas id="swCanvas"></canvas>
-      <div class="sw-hud" id="swHud">点选部件查看参数 · 拖动环绕 · 双指缩放</div>
+    <div class="sw-stage"><canvas id="swCanvas"></canvas><div class="sw-hud" id="swHud">拖动旋转 · 滚轮/双指缩放 · 点击零件选择 · 单件查看可独立检查结构</div></div>
+    <div class="sw-workbench">
+      <section class="sw-browser"><div class="sw-browser-head"><b>装配结构树</b><span id="swPartCount"></span></div><input id="swSearch" class="sw-search" placeholder="搜索零件名称 / 编号…" autocomplete="off"><div id="swPartList" class="sw-tree"></div></section>
+      <section class="sw-inspector"><div class="sw-inspector-head"><b>零件检查器</b><span id="swInspectState">未选择零件</span></div><div id="swParam" class="sw-param">从左侧结构树或三维视图选择零件，查看独立零件信息。</div></section>
     </div>
-    <div class="sw-side">
-      <div class="sw-partlist" id="swPartList"></div>
-      <div class="sw-param" id="swParam">在上方视图或下方列表点选一个部件，查看材料、尺寸、公差等参数。</div>
-    </div>
+    <section class="sw-sketch" id="swSketchPanel">
+      <div class="sw-sketch-head"><b>✎ 参数化图形 / 零件建模</b><span id="swSketchStatus" style="font-size:11px;color:#8ba7bf">单位：mm · 参数修改后点击生成/更新</span></div>
+      <div class="sw-sketch-grid">
+        <div class="sw-field"><label for="swShape">基础图形</label><select id="swShape"><option value="triangle">三角形</option><option value="rightTriangle">直角三角形</option><option value="rectangle">矩形</option><option value="trapezoid">梯形</option><option value="circle">圆柱 / 圆形</option><option value="hexagon">正六边形</option><option value="polygon">正多边形</option><option value="slot">长圆形实体</option><option value="ellipse">椭圆柱</option><option value="roundedRect">圆角矩形</option><option value="ring">圆环 / 通孔套筒</option></select></div>
+        <div class="sw-field"><label id="swLabelA" for="swA">底边 / 直径 A</label><input id="swA" type="number" min="0.1" step="any" value="80"></div>
+        <div class="sw-field"><label id="swLabelB" for="swB">高度 / 宽度 B</label><input id="swB" type="number" min="0.1" step="any" value="60"></div>
+        <div class="sw-field"><label for="swThickness">拉伸厚度</label><input id="swThickness" type="number" min="0.1" step="any" value="12"></div>
+        <div class="sw-field"><label for="swAngle">旋转角度 (°)</label><input id="swAngle" type="number" step="any" value="0"></div>
+        <div class="sw-field"><label for="swPosX">位置 X</label><input id="swPosX" type="number" step="any" value="0"></div>
+        <div class="sw-field"><label for="swPosY">位置 Y</label><input id="swPosY" type="number" step="any" value="0"></div>
+        <div class="sw-field"><label for="swSides">多边形边数 / 圆精度</label><input id="swSides" type="number" min="3" max="96" step="1" value="6"></div><div class="sw-field"><label for="swInner">内径 / 圆角半径 C</label><input id="swInner" type="number" min="0" step="any" value="24"></div>
+      </div>
+      <div class="sw-sketch-actions"><button class="primary" id="swAddShape">＋ 生成并添加到仿真</button><button id="swUpdateShape">更新选中图形参数</button><button id="swDuplicateShape">复制选中图形</button><button id="swDeleteShape">删除选中图形</button><button id="swMergeShapes">组合为一个零件</button><button id="swMirrorShape">↔ 镜像选中</button><button id="swCenterShape">◎ 居中选中</button><button id="swToggleShape">◉ 隐藏 / 显示</button><button id="swExportOBJ">导出 OBJ</button><button id="swExportSTL">导出 STL</button><button id="swResetShapes">清空自定义图形</button></div>
+      <div class="sw-sketch-list" id="swSketchList"></div>
+      <div class="sw-bool-panel" style="margin-top:12px;padding:12px;border:1px solid var(--line2);border-radius:10px;background:#0b1724">
+        <b style="display:block;color:#9bdcff;margin-bottom:8px">实体布尔运算 · CSG</b>
+        <div class="sw-sketch-grid">
+          <div class="sw-field"><label for="swBoolA">实体 A（基体）</label><select id="swBoolA"></select></div>
+          <div class="sw-field"><label for="swBoolB">实体 B（工具体）</label><select id="swBoolB"></select></div>
+          <div class="sw-field"><label for="swBoolOp">运算方式</label><select id="swBoolOp"><option value="union">并集（融合）</option><option value="subtract">差集（切除）</option><option value="intersect">交集（保留重叠）</option></select></div>
+          <div class="sw-field"><label for="swBoolName">结果名称</label><input id="swBoolName" value="布尔运算结果" maxlength="40"></div>
+        </div>
+        <div class="sw-sketch-actions"><button class="primary" id="swBooleanRun">执行实体布尔运算</button><button id="swBooleanRefresh">刷新实体列表</button></div>
+        <div id="swBooleanStatus" class="sw-sketch-note">选择两个封闭实体网格。结果将作为新的独立实体加入结构树，原始实体保留。</div>
+      </div>
+      <div class="sw-sketch-note">支持封闭三角网格的并集、差集、交集。采用 BSP 多边形分割；建议实体有实际相交体积，避免完全共面或自相交输入。结果可继续编辑位置、查看并导出 OBJ/STL。此为浏览器端网格 CSG，不等同于 STEP/B-Rep 精确实体内核。</div>
+      <div class="sw-pro-toolbox" style="margin-top:14px;padding:14px;border:1px solid var(--line2);border-radius:12px;background:#0a1521">
+        <b style="display:block;color:#9bdcff;margin-bottom:10px">机械设计工具箱 · 加工 / 阵列 / 分析 / 工程</b>
+        <div class="sw-sketch-grid">
+          <div class="sw-field"><label for="swFeatureType">加工特征</label><select id="swFeatureType"><option value="hole">通孔（圆柱切除）</option><option value="pocket">圆形盲孔 / 沉孔</option><option value="slot">长圆槽切除</option><option value="rectPocket">矩形口袋切除</option></select></div>
+          <div class="sw-field"><label for="swFeatureDia">孔径 / 槽宽 mm</label><input id="swFeatureDia" type="number" min="0.1" step="0.1" value="8"></div>
+          <div class="sw-field"><label for="swFeatureDepth">切入深度 mm</label><input id="swFeatureDepth" type="number" min="0.1" step="0.1" value="12"></div>
+          <div class="sw-field"><label for="swFeatureX">中心 X mm</label><input id="swFeatureX" type="number" step="0.1" value="0"></div>
+          <div class="sw-field"><label for="swFeatureY">中心 Y mm</label><input id="swFeatureY" type="number" step="0.1" value="0"></div>
+          <div class="sw-field"><label for="swFeatureLen">槽长 / 矩形长度 mm</label><input id="swFeatureLen" type="number" min="0.1" step="0.1" value="24"></div>
+        </div>
+        <div class="sw-sketch-actions"><button class="primary" id="swFeatureApply">执行加工特征</button><button id="swFeatureCenter">加工位置归零</button></div>
+        <div class="sw-sketch-grid" style="margin-top:12px">
+          <div class="sw-field"><label for="swPatternType">阵列类型</label><select id="swPatternType"><option value="linear">线性阵列</option><option value="circular">圆周阵列</option></select></div>
+          <div class="sw-field"><label for="swPatternCount">实例数量</label><input id="swPatternCount" type="number" min="2" max="100" value="4"></div>
+          <div class="sw-field"><label for="swPatternSpacing">线性间距 / 圆周半径 mm</label><input id="swPatternSpacing" type="number" min="0.1" step="0.1" value="20"></div>
+          <div class="sw-field"><label for="swPatternAngle">起始角度 °</label><input id="swPatternAngle" type="number" value="0"></div>
+        </div>
+        <div class="sw-sketch-actions"><button id="swPatternApply">生成阵列（保留源件）</button><button id="swMirrorX">沿 X 镜像</button><button id="swMirrorY">沿 Y 镜像</button></div>
+        <div class="sw-sketch-grid" style="margin-top:12px">
+          <div class="sw-field"><label for="swMoveX">移动 X mm</label><input id="swMoveX" type="number" value="0" step="0.1"></div>
+          <div class="sw-field"><label for="swMoveY">移动 Y mm</label><input id="swMoveY" type="number" value="0" step="0.1"></div>
+          <div class="sw-field"><label for="swMoveZ">移动 Z mm</label><input id="swMoveZ" type="number" value="0" step="0.1"></div>
+          <div class="sw-field"><label for="swRotateZ">绕 Z 旋转 °</label><input id="swRotateZ" type="number" value="0" step="1"></div>
+        </div>
+        <div class="sw-sketch-actions"><button id="swTransformApply">应用变换</button><button id="swAnalyzeMesh">几何 / 质量属性分析</button><button id="swValidateMesh">封闭性与网格检查</button></div>
+        <div id="swEngineeringReport" class="sw-sketch-note" style="margin-top:10px;white-space:pre-wrap">选择一个自定义实体后，可执行加工、阵列、变换和几何分析。</div>
+        <div class="sw-sketch-actions" style="margin-top:10px"><button id="swSaveProject">导出工程 JSON</button><button id="swLoadProject">导入工程 JSON</button><input id="swProjectFile" type="file" accept=".json,application/json" style="display:none"><button id="swExportSelectedAll">导出选中实体 OBJ</button></div>
+        <div class="sw-sketch-note">加工孔槽、CSG、阵列、镜像和变换会生成或更新实际三角网格。分析值基于网格近似；不提供 NURBS/B-Rep 精确曲面、参数历史树或制造级公差保证。复杂倒角、圆角、螺纹及 STEP 实体内核仍需专业几何内核支持。</div>
+      </div>
+    </section>
   </div>
 </header>
+<div id="domainDock" class="domain-dock" aria-live="polite"></div>
 <div class="hits" id="hits"></div>
 <main id="main"></main>
 
@@ -1724,158 +2072,208 @@ function afterPfEdit(msg){
   toast(msg);
 }
 
-/* ================= 第五大功能：SW 仿真（部件装配 / 参数 / 爆炸演示） ================= */
+/* ================= SW 专业装配查看器 v2.8 ================= */
 const SW_ASSEMS=[
-  {id:'bracket',name:'支座组件',parts:[
-    {id:'base',name:'底座板',color:'#3f6d9e',boxes:[{c:[0,0,0],s:[120,14,70]}],explode:[0,0,-46],
-      p:{material:'Q235B 钢板',qty:'1 件',size:'120×70×14 mm',tol:'±0.5 mm',surface:'喷漆 / 发黑',note:'底板开 4×Φ14 安装孔'}},
-    {id:'upright',name:'立板',color:'#3fa9ff',boxes:[{c:[0,0,42],s:[14,70,70]}],explode:[0,0,46],
-      p:{material:'Q235B',qty:'1 件',size:'70×70×14 mm',tol:'±0.3 mm',surface:'发黑',note:'与底板焊接，镗孔 Φ30'}},
-    {id:'shaft',name:'传动轴',color:'#c9a24a',boxes:[{c:[0,0,42],s:[14,60,14]}],explode:[54,0,0],
-      p:{material:'45# 钢',qty:'1 件',size:'Φ14×60 mm',tol:'h7',surface:'调质 220HB',note:'键槽 5×5×20'}},
-    {id:'gear',name:'齿轮',color:'#25d0a5',boxes:[{c:[0,0,42],s:[26,26,14]}],explode:[-54,0,0],
-      p:{material:'40Cr',qty:'1 件',size:'模数 2 · 齿数 24',tol:'齿宽 14',surface:'齿面淬火',note:'压力角 20°'}},
-    {id:'bearing',name:'轴承',color:'#8a97a8',boxes:[{c:[0,0,42],s:[20,20,12]}],explode:[0,44,0],
-      p:{material:'GCr15',qty:'2 件',size:'6204-2RS',tol:'P0',surface:'润滑脂',note:'内径20 · 外径47 · 宽14'}},
-    {id:'bolt',name:'连接螺栓',color:'#b8c2cc',boxes:[{c:[40,0,0],s:[10,10,30]}],explode:[0,-44,0],
-      p:{material:'8.8 级',qty:'4 件',size:'M10×30',tol:'ISO 4017',surface:'镀锌',note:'配弹垫'}}
-  ]},
-  {id:'flange',name:'法兰接头',parts:[
-    {id:'flange',name:'法兰盘',color:'#3f6d9e',boxes:[{c:[0,0,0],s:[90,90,16]}],explode:[0,0,-40],
-      p:{material:'Q235B',qty:'1 件',size:'Φ90×16 mm',tol:'±0.4 mm',surface:'发黑',note:'4×Φ12 均布孔'}},
-    {id:'neck',name:'接管颈',color:'#3fa9ff',boxes:[{c:[0,0,28],s:[30,30,44]}],explode:[0,0,40],
-      p:{material:'20# 钢',qty:'1 件',size:'Φ30×44 mm',tol:'±0.3 mm',surface:'防锈油',note:'内径 Φ18 通孔'}},
-    {id:'oring',name:'密封圈',color:'#25d0a5',boxes:[{c:[0,0,10],s:[40,40,6]}],explode:[44,0,0],
-      p:{material:'丁腈橡胶 NBR',qty:'1 件',size:'Φ34×Φ40×6',tol:'邵氏 70A',surface:'耐油',note:'耐温 -30~120℃'}},
-    {id:'stud',name:'螺柱',color:'#b8c2cc',boxes:[{c:[30,30,0],s:[8,8,26]}],explode:[0,40,0],
-      p:{material:'8.8 级',qty:'4 件',size:'M8×26',tol:'ISO 4032',surface:'镀锌',note:'配螺母弹垫'}}
-  ]}
+ {id:'bracket',name:'支座组件',code:'ASM-001',parts:[
+  {id:'base',name:'底座板',code:'P-001',group:'焊接件',color:'#3f82bd',boxes:[{c:[0,0,0],s:[120,14,70]}],explode:[0,0,-46],p:{material:'Q235B 钢板',qty:'1 件',size:'120×70×14 mm',tol:'±0.5 mm',surface:'喷漆 / 发黑',note:'底板开 4×Φ14 安装孔',process:'下料、钻孔、去毛刺',function:'承载并固定整个支座组件'}},
+  {id:'upright',name:'立板',code:'P-002',group:'焊接件',color:'#3fa9ff',boxes:[{c:[0,0,42],s:[14,70,70]}],explode:[0,0,46],p:{material:'Q235B',qty:'1 件',size:'70×70×14 mm',tol:'±0.3 mm',surface:'发黑',note:'与底板焊接，镗孔 Φ30',process:'铣削、镗孔、焊接',function:'支撑传动轴及轴承座'}},
+  {id:'shaft',name:'传动轴',code:'P-003',group:'传动件',color:'#c9a24a',boxes:[{c:[0,0,42],s:[14,60,14]}],explode:[54,0,0],p:{material:'45# 钢',qty:'1 件',size:'Φ14×60 mm',tol:'h7',surface:'调质 220HB',note:'键槽 5×5×20',process:'车削、铣键槽、调质',function:'传递旋转运动与扭矩'}},
+  {id:'gear',name:'齿轮',code:'P-004',group:'传动件',color:'#25d0a5',boxes:[{c:[0,0,42],s:[26,26,14]}],explode:[-54,0,0],p:{material:'40Cr',qty:'1 件',size:'模数 2 · 齿数 24',tol:'齿宽 14',surface:'齿面淬火',note:'压力角 20°',process:'滚齿、热处理、磨齿',function:'啮合传动并改变转速/扭矩'}},
+  {id:'bearing',name:'轴承',code:'P-005',group:'标准件',color:'#8a97a8',boxes:[{c:[0,0,42],s:[20,20,12]}],explode:[0,44,0],p:{material:'GCr15',qty:'2 件',size:'6204-2RS',tol:'P0',surface:'润滑脂',note:'内径20 · 外径47 · 宽14',process:'标准采购件',function:'支承轴并降低旋转摩擦'}},
+  {id:'bolt',name:'连接螺栓',code:'P-006',group:'标准件',color:'#b8c2cc',boxes:[{c:[40,0,0],s:[10,10,30]}],explode:[0,-44,0],p:{material:'8.8 级',qty:'4 件',size:'M10×30',tol:'ISO 4017',surface:'镀锌',note:'配弹垫',process:'标准采购件',function:'将底座固定到安装基面'}}
+ ]},
+ {id:'flange',name:'法兰接头',code:'ASM-002',parts:[
+  {id:'flange',name:'法兰盘',code:'P-101',group:'主体件',color:'#3f82bd',boxes:[{c:[0,0,0],s:[90,90,16]}],explode:[0,0,-40],p:{material:'Q235B',qty:'1 件',size:'Φ90×16 mm',tol:'±0.4 mm',surface:'发黑',note:'4×Φ12 均布孔',process:'车削、钻孔',function:'提供管路连接与密封压紧面'}},
+  {id:'neck',name:'接管颈',code:'P-102',group:'主体件',color:'#3fa9ff',boxes:[{c:[0,0,28],s:[30,30,44]}],explode:[0,0,40],p:{material:'20# 钢',qty:'1 件',size:'Φ30×44 mm',tol:'±0.3 mm',surface:'防锈油',note:'内径 Φ18 通孔',process:'车削、钻孔',function:'连接管路并形成流道'}},
+  {id:'oring',name:'密封圈',code:'P-103',group:'密封件',color:'#25d0a5',boxes:[{c:[0,0,10],s:[40,40,6]}],explode:[44,0,0],p:{material:'丁腈橡胶 NBR',qty:'1 件',size:'Φ34×Φ40×6',tol:'邵氏 70A',surface:'耐油',note:'耐温 -30~120℃',process:'模压成型',function:'阻止介质沿法兰结合面泄漏'}},
+  {id:'stud',name:'螺柱',code:'P-104',group:'标准件',color:'#b8c2cc',boxes:[{c:[30,30,0],s:[8,8,26]}],explode:[0,40,0],p:{material:'8.8 级',qty:'4 件',size:'M8×26',tol:'ISO 4032',surface:'镀锌',note:'配螺母弹垫',process:'标准采购件',function:'提供法兰连接预紧力'}}
+ ]}
 ];
-const SW={asm:0,sel:null,cam:{theta:0.9,phi:0.55,dist:1},auto:false,explodeT:0,explodeTarget:0,raf:0,drag:false,lx:0,ly:0,moved:false};
+/* v4.5 professional assembly library: expanded mechanical reference assemblies */
+function swCatalogPart(id,name,code,group,color,center,size,explode,material,qty,tol,surface,process,note,fn){
+ return {id,name,code,group,color,boxes:[{c:center,s:size}],explode,p:{material,qty,size:size.map(v=>Math.round(v*10)/10).join(' × ')+' mm',tol,surface,process,note,function:fn}};
+}
+function swCatalogAssembly(id,name,code,defs){
+ const palette=['#4f8fc7','#65a9d8','#c6a15b','#31b995','#9aa9ba','#d17b65','#7c91c9','#a0b56b','#7f9da8','#c18bba','#b9c5d1','#d0a45c','#58a6a6','#8d9bb1','#d18c72','#6b9bce'];
+ const parts=defs.map((d,i)=>swCatalogPart(`${id}-${i+1}`,d[0],`${code}-P${String(i+1).padStart(2,'0')}`,d[1],palette[i%palette.length],d[2],d[3],d[4],d[5],d[6],d[7],d[8],d[9],d[10],d[11]));
+ return {id,name,code,parts};
+}
+SW_ASSEMS.push(
+ swCatalogAssembly('gearbox','两级圆柱齿轮减速器','ASM-003',[
+ ['箱体下壳','铸造件',[0,0,0],[112,82,24],[0,0,-34],'HT250','1 件','CT9','喷漆','铸造、时效、铣结合面','轴承孔同轴度需复核','承载内部传动机构'],
+ ['箱体上盖','铸造件',[0,0,55],[112,82,16],[0,0,34],'HT250','1 件','CT9','喷漆','铸造、铣削','与下箱体止口配合','封闭并保护传动机构'],
+ ['输入轴','传动件',[-34,0,28],[14,92,14],[-38,0,0],'40Cr','1 件','h6','调质','车削、磨削','两端安装轴承与小齿轮','输入动力'],
+ ['高速级小齿轮','传动件',[-12,0,28],[28,28,18],[-20,0,0],'20CrMnTi','1 件','DIN 6','渗碳淬火','滚齿、渗碳、磨齿','与高速级大齿轮啮合','完成一级减速'],
+ ['中间轴','传动件',[0,0,28],[16,96,16],[0,42,0],'40Cr','1 件','h6','调质','车削、铣键槽','双齿轮定位轴段','传递一级输出'],
+ ['高速级大齿轮','传动件',[16,0,28],[52,52,18],[22,0,0],'20CrMnTi','1 件','DIN 6','渗碳淬火','滚齿、磨齿','模数与小齿轮匹配','驱动中间轴'],
+ ['低速级小齿轮','传动件',[34,0,28],[34,34,18],[36,0,0],'20CrMnTi','1 件','DIN 6','渗碳淬火','滚齿、磨齿','与输出大齿轮啮合','完成二级减速'],
+ ['输出轴','传动件',[42,0,28],[20,104,20],[48,0,0],'42CrMo','1 件','k6','调质','车削、磨削','输出端带键槽','输出低速大扭矩'],
+ ['深沟球轴承','标准件',[-34,-30,28], [26,26,12],[-30,-34,0],'GCr15','4 件','P0','润滑脂','标准采购','按轴颈选型 6200 系列','支承各级传动轴'],
+ ['轴承端盖','机加工件',[-34,-43,28],[38,8,38],[-36,-42,0],'Q235B','4 件','±0.1 mm','发黑','车铣、钻孔','压紧轴承外圈','轴向定位并防尘'],
+ ['油封','密封件',[42,-40,28],[28,8,28],[42,-42,0],'NBR','2 件','GB/T 9877','耐油','模压成型','唇口朝向润滑油侧','防止润滑油泄漏'],
+ ['通气器','标准件',[0,38,66],[12,12,18],[0,42,30],'Q235B','1 件','标准件','镀锌','标准采购','顶部通气位置','平衡箱体内外压力'],
+ ['放油螺塞','标准件',[45,32,-10],[12,12,16],[45,36,-24],'碳钢','1 件','M12','镀锌','标准采购','底部最低点布置','排放润滑油'],
+ ['定位销','标准件',[-48,34,45],[6,6,20],[-52,36,24],'40Cr','2 件','m6','发黑','淬火、磨削','上下箱体合箱定位','保证重复装配精度'],
+ ['内六角螺钉','标准件',[48,-32,46],[8,8,24],[52,-34,40],'12.9级','12 件','ISO 4762','发黑','标准采购','按对角顺序紧固','连接箱盖与箱体']
+ ]),
+ swCatalogAssembly('bearing','滚动轴承支承单元','ASM-004',[
+ ['轴承座底座','机加工件',[0,0,0],[86,70,16],[0,0,-30],'Q235B','1 件','±0.2 mm','发黑','铣削、钻孔','安装面平面度 0.05','固定轴承座'],
+ ['轴承座体','铸造件',[0,0,30],[66,58,48],[0,0,30],'HT200','1 件','CT8','喷漆','铸造、镗孔','轴承孔与底面基准关联','容纳并定位轴承'],
+ ['轴承压盖','机加工件',[0,0,58],[72,64,10],[0,0,38],'Q235B','1 件','±0.1 mm','发黑','车铣、钻孔','与座体止口配合','轴向压紧轴承'],
+ ['阶梯轴','传动件',[0,0,32],[18,116,18],[46,0,0],'45钢','1 件','h6','调质','车削、磨削','轴肩定位轴承内圈','承载并传递转矩'],
+ ['深沟球轴承 6205','标准件',[0,0,32],[46,46,14],[0,42,0],'GCr15','1 件','P0','润滑脂','标准采购','内径 25 mm','径向支承'],
+ ['圆锥滚子轴承','标准件',[0,0,12],[50,50,18],[0,-42,0],'GCr15','1 件','P0','润滑脂','标准采购','成对安装需调整预紧','承受径向及轴向载荷'],
+ ['轴承隔套','机加工件',[0,0,32],[26,26,12],[30,0,0],'45钢','1 件','±0.03 mm','发黑','车削、磨端面','控制轴承间距','保持轴向定位尺寸'],
+ ['锁紧螺母','标准件',[0,0,4],[30,30,8],[40,20,0],'45钢','1 件','KM5','发黑','标准采购','配 MB 锁紧垫圈','锁紧轴承内圈'],
+ ['止动垫圈','标准件',[0,0,0],[34,34,2],[44,22,0],'65Mn','1 件','MB5','氧化','冲压','止动耳折入螺母槽','防止螺母松动'],
+ ['骨架油封','密封件',[0,0,60],[38,38,8],[0,38,34],'NBR','1 件','GB/T 9877','耐油','模压','唇口与轴表面配合','阻止润滑脂外泄'],
+ ['润滑脂嘴','标准件',[28,0,54],[8,8,14],[32,0,42],'黄铜','1 件','M6×1','镀镍','标准采购','通向轴承润滑腔','补充润滑脂'],
+ ['内六角螺栓','标准件',[28,26,18],[8,8,26],[30,32,24],'12.9级','4 件','M8×30','发黑','标准采购','压盖对角紧固','固定轴承压盖'],
+ ['圆柱销','标准件',[-28,26,20],[6,6,18],[-32,32,20],'GCr15','2 件','m6','发黑','淬火、磨削','座体与压盖定位','保证重复定位'],
+ ['防尘盖','冲压件',[0,0,72],[48,48,3],[0,0,48],'SPCC','1 件','±0.2 mm','镀锌','冲压','外侧防护','阻挡粉尘进入'],
+ ['安装垫片','标准件',[0,0,-10],[92,76,2],[0,0,-42],'Q235B','1 件','±0.1 mm','发黑','冲压','调整安装高度','补偿安装尺寸']
+ ]),
+ swCatalogAssembly('pump','离心泵转子与密封组件','ASM-005',[
+ ['泵体','铸造件',[0,0,0],[100,86,70],[0,0,-40],'HT250','1 件','CT9','环氧涂层','铸造、加工流道','蜗壳流道与法兰连接','形成压力腔与流道'],
+ ['泵盖','铸造件',[0,0,42],[92,78,14],[0,0,42],'HT250','1 件','CT9','环氧涂层','铸造、铣削','密封面粗糙度 Ra3.2','封闭泵腔'],
+ ['叶轮','水力件',[0,0,24],[58,58,20],[0,42,0],'ZCuSn10','1 件','平衡等级 G6.3','防腐处理','铸造、车削、动平衡','叶片出口角按水力设计','将机械能传递给液体'],
+ ['泵轴','传动件',[0,0,30],[18,124,18],[48,0,0],'40Cr','1 件','h6','调质','车削、磨削','叶轮端螺纹连接','传递驱动转矩'],
+ ['机械密封动环','密封件',[0,0,44],[26,26,8],[36,0,0],'碳化硅','1 件','配研','精研','研磨、配对','端面跳动需控制','形成旋转密封端面'],
+ ['机械密封静环','密封件',[0,0,54],[30,30,8],[42,0,0],'石墨','1 件','配研','浸渍处理','研磨、装配','与动环端面贴合','形成静止密封端面'],
+ ['密封压盖','机加工件',[0,0,64],[48,48,12],[48,0,22],'304不锈钢','1 件','±0.05 mm','钝化','车铣、钻孔','压紧静环组件','固定机械密封'],
+ ['轴承体','铸造件',[0,0,-30],[66,62,42],[0,-42,0],'HT200','1 件','CT8','喷漆','铸造、镗孔','轴承孔同轴度要求','支承泵轴'],
+ ['角接触轴承','标准件',[0,0,-22],[42,42,14],[0,-48,0],'GCr15','2 件','P5','润滑脂','标准采购','按配对方式装配','承受轴向与径向载荷'],
+ ['联轴器半体','传动件',[0,0,78],[40,40,24],[46,38,28],'45钢','1 件','H7/js6','发黑','车削、键槽加工','与电机端联接','传递驱动功率'],
+ ['平键','标准件',[0,0,76],[6,6,22],[50,42,30],'45钢','1 件','GB/T 1096','发黑','标准采购','键与键槽侧面接触','传递转矩'],
+ ['O形圈','密封件',[0,0,54],[42,42,4],[0,46,32],'NBR','2 件','GB/T 3452','耐水','模压','沟槽压缩率需校核','静密封防泄漏'],
+ ['叶轮锁紧螺母','标准件',[0,0,18],[18,18,10],[0,48,0],'不锈钢','1 件','M16','钝化','标准采购','防松结构','轴向锁紧叶轮'],
+ ['放气螺塞','标准件',[42,24,54],[8,8,14],[46,28,44],'304不锈钢','1 件','M8','钝化','标准采购','泵腔高点','排出泵腔空气'],
+ ['排液螺塞','标准件',[-42,-24,-30],[10,10,14],[-46,-28,-44],'304不锈钢','1 件','M10','钝化','标准采购','泵体最低点','排空残液']
+ ]),
+ swCatalogAssembly('linear','滚珠丝杠直线模组','ASM-006',[
+ ['型材底座','结构件',[0,0,0],[150,62,18],[0,0,-42],'6061-T6','1 件','±0.1 mm','阳极氧化','挤压、精铣','导轨安装基准面','承载直线运动单元'],
+ ['直线导轨','传动件',[0,0,18],[138,12,10],[0,-38,0],'GCr15','2 件','H级','淬硬磨削','磨削、标准采购','平行度按装配基准校准','提供直线导向'],
+ ['滑块','传动件',[0,0,30],[42,28,18],[0,40,0],'GCr15','4 件','H级','淬硬','标准采购','与导轨预压配合','承载移动平台'],
+ ['滚珠丝杠','传动件',[0,0,42],[150,12,12],[48,0,0],'GCr15','1 件','C5','淬硬磨削','磨削、研配','导程 10 mm','将旋转运动转换为直线运动'],
+ ['丝杠螺母','传动件',[0,0,42],[30,30,24],[0,46,0],'GCr15','1 件','C5','淬硬','滚道研磨','预紧消隙结构','传递轴向推力'],
+ ['螺母座','机加工件',[0,0,42],[46,42,28],[0,50,0],'6061-T6','1 件','±0.05 mm','阳极氧化','铣削、钻孔','连接移动平台与螺母','固定丝杠螺母'],
+ ['移动工作台','结构件',[0,0,58],[76,56,12],[0,54,0],'6061-T6','1 件','±0.05 mm','硬质阳极氧化','铣削、钻孔','设备安装孔阵列','承载末端工装'],
+ ['联轴器','传动件',[72,0,42],[24,24,30],[52,0,0],'铝合金','1 件','H7','阳极氧化','车削、开缝','电机轴与丝杠轴连接','补偿微量不同轴'],
+ ['伺服电机','驱动件',[100,0,42],[48,48,70],[58,0,0],'铝合金/铜','1 件','法兰规格','喷涂','标准采购','额定转速与扭矩按工况选型','提供闭环驱动动力'],
+ ['电机安装板','结构件',[76,0,42],[12,66,66],[52,0,0],'Q235B','1 件','±0.1 mm','发黑','铣削、钻孔','电机止口定位','连接电机与底座'],
+ ['限位开关','电气件',[-66,0,30],[18,12,24],[-50,42,0],'工程塑料/铜','2 件','重复精度','防护等级 IP54','标准采购','行程两端安装','提供行程限位信号'],
+ ['拖链','辅助件',[0,28,24],[92,12,16],[0,48,30],'增强尼龙','1 件','节距 15','耐磨','注塑','线缆弯曲半径需满足要求','保护移动线缆'],
+ ['端部支撑座','机加工件',[-66,0,38], [24,42,46],[-48,-42,0],'6061-T6','1 件','±0.03 mm','阳极氧化','铣削、镗孔','支撑丝杠固定端','定位丝杠轴承组'],
+ ['角接触轴承组','标准件',[-66,0,38],[28,28,18],[-48,-48,0],'GCr15','2 件','P5','润滑脂','标准采购','固定端 DB 配对','承受丝杠轴向载荷'],
+ ['防尘端盖','辅助件',[72,0,18],[12,66,34],[48,44,0],'6061-T6','2 件','±0.1 mm','阳极氧化','铣削','端部防护','防止异物进入传动区域']
+ ])
+);
+
+const SW={asm:0,sel:null,custom:[],customSeq:1,cam:{theta:.9,phi:.55,dist:280},auto:false,explodeT:0,explodeTarget:0,raf:0,drag:false,lx:0,ly:0,moved:false,hidden:new Set(),isolate:false,search:''};
 const SW_CORN=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
 const SW_FACES=[[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[0,3,7,4]];
-function swCanvas(){return $('#swCanvas')}
-function swParts(){return SW_ASSEMS[SW.asm].parts}
+function swCanvas(){return $('#swCanvas')} function swParts(){return SW_ASSEMS[SW.asm].parts.concat(SW.custom)}
 function swEye(){const c=SW.cam,d=c.dist,cp=Math.cos(c.phi);return [d*cp*Math.cos(c.theta),d*cp*Math.sin(c.theta),d*Math.sin(c.phi)]}
-function swProject(pt,W,H){
-  const eye=swEye();
-  const f=[-eye[0],-eye[1],-eye[2]];const fl=Math.hypot(f[0],f[1],f[2])||1;for(let i=0;i<3;i++)f[i]/=fl;
-  const up0=[0,0,1];
-  let r=[f[1]*up0[2]-f[2]*up0[1],f[2]*up0[0]-f[0]*up0[2],f[0]*up0[1]-f[1]*up0[0]];
-  const rl=Math.hypot(r[0],r[1],r[2])||1;for(let i=0;i<3;i++)r[i]/=rl;
-  const u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]];
-  const rel=[pt[0]-eye[0],pt[1]-eye[1],pt[2]-eye[2]];
-  const cxv=rel[0]*r[0]+rel[1]*r[1]+rel[2]*r[2];
-  const cyv=rel[0]*u[0]+rel[1]*u[1]+rel[2]*u[2];
-  const czv=rel[0]*f[0]+rel[1]*f[1]+rel[2]*f[2];
-  const focal=(H/2)/Math.tan(22.5*Math.PI/180);
-  const persp=focal/Math.max(czv,1e-3);
-  return [W/2+cxv*persp,H/2-cyv*persp,czv];
-}
-function swBoxCorners(part,box){
-  const e=SW.explodeT;
-  return SW_CORN.map(c=>[
-    box.c[0]+c[0]*box.s[0]/2+part.explode[0]*e,
-    box.c[1]+c[1]*box.s[1]/2+part.explode[1]*e,
-    box.c[2]+c[2]*box.s[2]/2+part.explode[2]*e]);
-}
-function swRender(){
-  const cv=swCanvas();if(!cv)return;
-  const ctx=cv.getContext('2d');const W=cv.clientWidth||cv.width,H=cv.clientHeight||cv.height;
-  if(cv.width!==W*devicePixelRatio){cv.width=W*devicePixelRatio;cv.height=H*devicePixelRatio}
-  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
-  ctx.clearRect(0,0,W,H);
-  const parts=swParts();if(!parts.length)return;
-  // 计算适配距离
-  let ext=20;parts.forEach(pt=>pt.boxes.forEach(b=>{ext=Math.max(ext,b.s[0],b.s[1],b.s[2])}));
-  SW.cam.dist=ext*3.2;
-  const faces=[];
-  parts.forEach(part=>{
-    part.boxes.forEach(box=>{
-      const cor=swBoxCorners(part,box);
-      SW_FACES.forEach((fi,idx)=>{
-        const pts=fi.map(i=>cor[i]);
-        const pr=pts.map(p=>swProject(p,W,H));
-        const depth=pr.reduce((s,q)=>s+q[2],0)/pr.length;
-        faces.push({part,pr,depth,idx,cor});
-      });
-    });
-  });
-  faces.sort((a,b)=>b.depth-a.depth);
-  faces.forEach(fl=>{
-    const sel=SW.sel===fl.part.id;
-    ctx.beginPath();fl.pr.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();
-    ctx.fillStyle=hexA(fl.part.color,sel?0.92:0.72);
-    ctx.fill();
-    ctx.strokeStyle=sel?'#ffd25a':'rgba(200,220,240,.35)';
-    ctx.lineWidth=sel?2:1;ctx.stroke();
-  });
-  // 选中部件顶点标注
-  const sp=parts.find(p=>p.id===SW.sel);
-  if(sp)sp.boxes.forEach(box=>{
-    const cor=swBoxCorners(sp,box);
-    cor.forEach(c=>{const [x,y]=swProject(c,W,H);ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.fillStyle='#ffd25a';ctx.fill()});
-  });
-}
-function hexA(hex,a){
-  const m=hex.replace('#','');const r=parseInt(m.slice(0,2),16),g=parseInt(m.slice(2,4),16),b=parseInt(m.slice(4,6),16);
-  return `rgba(${r},${g},${b},${a})`;
-}
-function swRenderList(){
-  const box=$('#swPartList');if(!box)return;
-  box.innerHTML=swParts().map(p=>`<button data-sw="${p.id}" class="${SW.sel===p.id?'on':''}">${p.name}</button>`).join('');
-  box.querySelectorAll('button').forEach(b=>b.onclick=()=>swSelect(b.dataset.sw));
-}
-function swRenderParam(){
-  const el=$('#swParam');if(!el)return;
-  const p=swParts().find(x=>x.id===SW.sel);
-  if(!p){el.innerHTML='在上方视图或下方列表点选一个部件，查看材料、尺寸、公差等参数。';return}
-  const rows=Object.entries(p.p).map(([k,v])=>`<div class="row"><b>${k}</b><span>${v}</span></div>`).join('');
-  el.innerHTML=`<h4>${p.name}</h4>${rows}`;
-}
+function swProject(pt,W,H){const eye=swEye(),f=eye.map(v=>-v),fl=Math.hypot(...f)||1;for(let i=0;i<3;i++)f[i]/=fl;const up0=[0,0,1];let r=[f[1]*up0[2]-f[2]*up0[1],f[2]*up0[0]-f[0]*up0[2],f[0]*up0[1]-f[1]*up0[0]],rl=Math.hypot(...r)||1;for(let i=0;i<3;i++)r[i]/=rl;const u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]],rel=pt.map((v,i)=>v-eye[i]),x=rel.reduce((a,v,i)=>a+v*r[i],0),y=rel.reduce((a,v,i)=>a+v*u[i],0),z=rel.reduce((a,v,i)=>a+v*f[i],0),focal=Math.min(W,H)*1.18,persp=focal/Math.max(z,1);return [W/2+x*persp,H/2-y*persp,z]}
+function swBoxCorners(part,box){const e=SW.explodeT;return SW_CORN.map(c=>[box.c[0]+c[0]*box.s[0]/2+part.explode[0]*e,box.c[1]+c[1]*box.s[1]/2+part.explode[1]*e,box.c[2]+c[2]*box.s[2]/2+part.explode[2]*e])}
+function swFit(){let max=60;swParts().forEach(p=>{(p.boxes||[]).forEach(b=>{max=Math.max(max,...b.s.map((v,i)=>Math.abs(b.c[i])+v/2))});if(p.mesh)p.mesh.vertices.forEach(v=>max=Math.max(max,Math.abs(v[0]+(p.offset?.[0]||0)),Math.abs(v[1]+(p.offset?.[1]||0)),Math.abs(v[2])))});SW.cam.dist=max*4.5;SW.cam.theta=.9;SW.cam.phi=.55;swRender()}
+function swRender(){const cv=swCanvas();if(!cv)return;const rect=cv.getBoundingClientRect(),W=Math.max(1,rect.width||cv.clientWidth||cv.width),H=Math.max(1,rect.height||cv.clientHeight||cv.height),dpr=Math.max(1,window.devicePixelRatio||1),ctx=cv.getContext('2d');if(!ctx)return;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);const bg=ctx.createRadialGradient(W*.5,H*.38,Math.min(W,H)*.04,W*.5,H*.5,Math.max(W,H)*.72);bg.addColorStop(0,'#263b55');bg.addColorStop(.62,'#142337');bg.addColorStop(1,'#0b1421');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.save();ctx.strokeStyle='rgba(148,177,207,.10)';ctx.lineWidth=1;const grid=28;for(let x=W/2%grid;x<W;x+=grid){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=H/2%grid;y<H;y+=grid){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}ctx.restore();const parts=swParts().filter(p=>!SW.hidden.has(p.id)&&(!SW.isolate||!SW.sel||p.id===SW.sel));if(!parts.length){ctx.fillStyle='#91a7bb';ctx.textAlign='center';ctx.fillText('当前没有可显示的零件',W/2,H/2);return}const faces=[];parts.forEach(part=>{if(part.mesh){const verts=part.mesh.vertices.map(v=>{const a=(part.rotation||0)*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a);return [v[0]*cs-v[1]*sn+(part.offset?.[0]||0),v[0]*sn+v[1]*cs+(part.offset?.[1]||0),v[2]]});part.mesh.faces.forEach((fi,idx)=>{const pr=fi.map(i=>swProject(verts[i],W,H));faces.push({part,pr,depth:pr.reduce((a,q)=>a+q[2],0)/pr.length,idx})})}else (part.boxes||[]).forEach(box=>{const cor=swBoxCorners(part,box);SW_FACES.forEach((fi,idx)=>{const pr=fi.map(i=>swProject(cor[i],W,H));faces.push({part,pr,depth:pr.reduce((a,q)=>a+q[2],0)/4,idx})})})});faces.sort((a,b)=>b.depth-a.depth);faces.forEach(fl=>{const sel=SW.sel===fl.part.id;ctx.beginPath();fl.pr.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=hexA(fl.part.color,sel?.96:.78);ctx.fill();ctx.strokeStyle=sel?'#ffd25a':'rgba(200,220,240,.48)';ctx.lineWidth=sel?2.2:1;ctx.stroke()});if(SW.sel){const sp=swParts().find(p=>p.id===SW.sel);if(sp&&!SW.hidden.has(sp.id)){let pts=[];if(sp.mesh){const a=(sp.rotation||0)*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a);pts=sp.mesh.vertices.map(v=>[v[0]*cs-v[1]*sn+(sp.offset?.[0]||0),v[0]*sn+v[1]*cs+(sp.offset?.[1]||0),v[2]])}else (sp.boxes||[]).forEach(b=>pts.push(...swBoxCorners(sp,b)));pts.forEach(c=>{const [x,y]=swProject(c,W,H);ctx.beginPath();ctx.arc(x,y,2.5,0,Math.PI*2);ctx.fillStyle='#ffe08a';ctx.fill()})}}}
+function hexA(hex,a){const m=hex.replace('#','');return `rgba(${parseInt(m.slice(0,2),16)},${parseInt(m.slice(2,4),16)},${parseInt(m.slice(4,6),16)},${a})`}
+function swRenderList(){const box=$('#swPartList');if(!box)return;const parts=swParts().filter(p=>(p.name+p.code+p.group).toLowerCase().includes(SW.search.toLowerCase()));$('#swPartCount').textContent=`${swParts().length} 个零件`;box.innerHTML=parts.length?parts.map(p=>`<button data-sw="${p.id}" class="${SW.sel===p.id?'on':''}"><i class="sw-dot" style="background:${p.color}"></i><span>${p.name}<small style="display:block;color:#819bb3;font-size:10px">${p.code} · ${p.group}</small></span><span class="sw-eye">${SW.hidden.has(p.id)?'隐藏':'显示'}</span></button>`).join(''):'<div class="sw-empty">没有匹配的零件</div>';box.querySelectorAll('button').forEach(b=>b.onclick=()=>swSelect(b.dataset.sw))}
+function swRenderParam(){const el=$('#swParam');if(!el)return;const p=swParts().find(x=>x.id===SW.sel);$('#swInspectState').textContent=p?p.code:'未选择零件';if(!p){el.innerHTML='<div class="sw-empty">选择一个零件，即可查看材料、数量、尺寸、公差、工艺及功能说明。<br>点击「单件查看」可隐藏其他零件。</div>';return}const rows=Object.entries(p.p||{}).map(([k,v])=>`<div class="row"><b>${({material:'材料',qty:'数量',size:'规格尺寸',tol:'公差 / 等级',surface:'表面处理',note:'工程备注',process:'制造工艺',function:'零件功能'})[k]||k}</b><span>${v}</span></div>`).join('');el.innerHTML=`<h4>${p.name}</h4><div class="sw-meta">${p.code}　·　${p.group}　·　${SW_ASSEMS[SW.asm].name}</div>${rows}`}
 function swSelect(id){SW.sel=id;swRenderList();swRenderParam();swRender()}
-function swLoadAsm(i){SW.asm=i;SW.sel=null;SW.explodeT=0;SW.explodeTarget=0;swRenderList();swRenderParam();swRender()}
-function swLoop(){
-  SW.raf=0;
-  if(!$('#swPanel'))return;
-  if(SW.auto)SW.cam.theta+=0.006;
-  if(Math.abs(SW.explodeT-SW.explodeTarget)>0.001)SW.explodeT+=(SW.explodeTarget-SW.explodeT)*0.12;
-  swRender();
-  if(SW.auto||Math.abs(SW.explodeT-SW.explodeTarget)>0.001)SW.raf=requestAnimationFrame(swLoop);
+function swLoadAsm(i){SW.asm=Math.max(0,Math.min(SW_ASSEMS.length-1,i));SW.sel=null;SW.explodeT=SW.explodeTarget=0;SW.hidden.clear();SW.isolate=false;const iso=$('#swIsolate');if(iso)iso.classList.remove('on');const ex=$('#swExplode');if(ex)ex.classList.remove('on');swRenderList();swRenderParam();swSketchList();swFit()}
+function swLoop(){SW.raf=0;if(!$('#swPanel')||$('#swPanel').style.display==='none')return;if(SW.auto)SW.cam.theta+=.006;if(Math.abs(SW.explodeT-SW.explodeTarget)>.001)SW.explodeT+=(SW.explodeTarget-SW.explodeT)*.12;else SW.explodeT=SW.explodeTarget;swRender();if(SW.auto||Math.abs(SW.explodeT-SW.explodeTarget)>.001)SW.raf=requestAnimationFrame(swLoop)}function swKick(){if(!SW.raf)SW.raf=requestAnimationFrame(swLoop)}
+function swPointInPoly(x,y,pts){let inside=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))inside=!inside}return inside}
+function swBind(){const cv=swCanvas();if(!cv||cv.dataset.b)return;cv.dataset.b='1';const down=e=>{SW.drag=true;SW.moved=false;SW.lx=e.clientX;SW.ly=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}};const move=e=>{if(!SW.drag)return;const dx=e.clientX-SW.lx,dy=e.clientY-SW.ly;if(Math.abs(dx)+Math.abs(dy)>3)SW.moved=true;SW.cam.theta-=dx*.012;SW.cam.phi=Math.max(-1.45,Math.min(1.45,SW.cam.phi-dy*.012));SW.lx=e.clientX;SW.ly=e.clientY;swRender()};const up=e=>{if(SW.drag&&!SW.moved){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,W=r.width,H=r.height;let hit=null,depth=-Infinity;swParts().filter(p=>!SW.hidden.has(p.id)).forEach(part=>{const meshes=[];if(part.mesh){const a=(part.rotation||0)*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a);const verts=part.mesh.vertices.map(v=>[v[0]*cs-v[1]*sn+(part.offset?.[0]||0),v[0]*sn+v[1]*cs+(part.offset?.[1]||0),v[2]]);part.mesh.faces.forEach(fi=>meshes.push(fi.map(i=>swProject(verts[i],W,H))))}else (part.boxes||[]).forEach(box=>{const corners=swBoxCorners(part,box);SW_FACES.forEach(fi=>meshes.push(fi.map(i=>swProject(corners[i],W,H))))});meshes.forEach(pts=>{const dep=pts.reduce((a,v)=>a+v[2],0)/pts.length;if(swPointInPoly(x,y,pts)&&dep>depth){depth=dep;hit=part.id}})});if(hit)swSelect(hit)}SW.drag=false};cv.addEventListener('pointerdown',down);cv.addEventListener('pointermove',move);cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('wheel',e=>{e.preventDefault();SW.cam.dist=Math.max(70,Math.min(1600,SW.cam.dist*(e.deltaY>0?1.12:.89)));swRender()},{passive:false})}
+function swShapeMesh(type,A,B,T,sides,C=24){
+  const pts=[];A=Math.max(.1,A);B=Math.max(.1,B);T=Math.max(.1,T);sides=Math.max(3,Math.min(96,Math.round(sides||6)));C=Math.max(0,C||0);
+  if(type==='triangle')pts.push([-A/2,-B/3],[A/2,-B/3],[0,2*B/3]);
+  else if(type==='rightTriangle')pts.push([-A/2,-B/2],[A/2,-B/2],[-A/2,B/2]);
+  else if(type==='rectangle')pts.push([-A/2,-B/2],[A/2,-B/2],[A/2,B/2],[-A/2,B/2]);
+  else if(type==='roundedRect'){const r=Math.min(C,A/2,B/2),steps=Math.max(3,Math.ceil(sides/4));[[A/2-r,B/2-r,0],[-A/2+r,B/2-r,90],[-A/2+r,-B/2+r,180],[A/2-r,-B/2+r,270]].forEach(([cx,cy,deg])=>{for(let i=0;i<=steps;i++){const q=(deg+i*90/steps)*Math.PI/180;pts.push([cx+r*Math.cos(q),cy+r*Math.sin(q)])}})}
+  else if(type==='trapezoid')pts.push([-A/2,-B/2],[A/2,-B/2],[A*.32,B/2],[-A*.32,B/2]);
+  else if(type==='slot'){const r=Math.min(B/2,A/2),straight=Math.max(0,A-2*r),n=Math.max(8,sides);for(let i=0;i<=n/2;i++){const q=-Math.PI/2+i*Math.PI/(n/2);pts.push([straight/2+r*Math.cos(q),r*Math.sin(q)])}for(let i=0;i<=n/2;i++){const q=Math.PI/2+i*Math.PI/(n/2);pts.push([-straight/2+r*Math.cos(q),r*Math.sin(q)])}}
+  else {const n=(type==='circle'||type==='ellipse'||type==='ring')?Math.max(24,sides):type==='hexagon'?6:sides,rx=type==='ring'?Math.min(A,B)/2:A/2,ry=(type==='ellipse')?B/2:rx;for(let i=0;i<n;i++){const q=-Math.PI/2+i*2*Math.PI/n;pts.push([rx*Math.cos(q),ry*Math.sin(q)])}}
+  const n=pts.length,vertices=pts.map(v=>[v[0],v[1],0]).concat(pts.map(v=>[v[0],v[1],T])),faces=[];
+  if(type==='ring'){
+    const inner=Math.max(.1,Math.min(C,Math.min(A,B)-.2)/2),outer=Math.min(A,B)/2;if(inner>=outer)throw new Error('圆环内径必须小于外径');
+    const outerPts=pts,innerPts=outerPts.map(v=>[v[0]*inner/outer,v[1]*inner/outer]);
+    const all=outerPts.concat(innerPts),N=n;vertices.length=0;all.forEach(v=>vertices.push([v[0],v[1],0]));all.forEach(v=>vertices.push([v[0],v[1],T]));
+    for(let i=0;i<N;i++){const j=(i+1)%N;faces.push([i,j,2*N+j,2*N+i]);faces.push([N+i,3*N+i,3*N+j,N+j]);faces.push([2*N+i,2*N+j,3*N+j,3*N+i]);faces.push([i,N+i,N+j,j])}
+  } else {faces.push(Array.from({length:n},(_,i)=>n-1-i));faces.push(Array.from({length:n},(_,i)=>n+i));for(let i=0;i<n;i++){const j=(i+1)%n;faces.push([i,j,n+j,n+i])}}
+  return {vertices,faces};
 }
-function swKick(){if(!SW.raf)SW.raf=requestAnimationFrame(swLoop)}
-function swBind(){
-  const cv=swCanvas();if(!cv||cv.dataset.b)return;cv.dataset.b='1';
-  const down=e=>{SW.drag=true;SW.moved=false;SW.lx=e.clientX;SW.ly=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}};
-  const move=e=>{if(!SW.drag)return;const dx=e.clientX-SW.lx,dy=e.clientY-SW.ly;if(Math.abs(dx)+Math.abs(dy)>3)SW.moved=true;
-    SW.cam.theta-=dx*0.012;SW.cam.phi=Math.max(-1.5,Math.min(1.5,SW.cam.phi-dy*0.012));SW.lx=e.clientX;SW.ly=e.clientY;swRender()};
-  const up=e=>{
-    if(SW.drag&&!SW.moved){
-      const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
-      const W=r.width,H=r.height;
-      let hit=null,best=1e9;
-      swParts().forEach(part=>part.boxes.forEach(box=>{
-        const cor=swBoxCorners(part,box).map(c=>swProject(c,W,H));
-        const xs=cor.map(q=>q[0]),ys=cor.map(q=>q[1]);
-        const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
-        if(mx>=minx&&mx<=maxx&&my>=miny&&my<=maxy){const d=Math.min(Math.abs(mx-(minx+maxx)/2),Math.abs(my-(miny+maxy)/2));if(d<best){best=d;hit=part.id}}
-      }));
-      if(hit)swSelect(hit);
-    }
-    SW.drag=false;
-  };
-  cv.addEventListener('pointerdown',down);cv.addEventListener('pointermove',move);cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-  let pinch=0;
-  cv.addEventListener('touchstart',e=>{if(e.touches.length===2)pinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)},{passive:true});
-  cv.addEventListener('touchmove',e=>{if(e.touches.length===2){e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pinch>0){SW.cam.dist=Math.max(40,Math.min(400,SW.cam.dist*pinch/d));pinch=d;swRender()}}},{passive:false});
+function swShapeName(t){return ({triangle:'三角形',rightTriangle:'直角三角形',rectangle:'矩形',trapezoid:'梯形',circle:'圆柱',hexagon:'正六边形',polygon:'正多边形',slot:'长圆形实体',ellipse:'椭圆柱',roundedRect:'圆角矩形',ring:'圆环 / 通孔套筒'})[t]||'自定义实体'}
+function swSketchRead(){const g=id=>parseFloat($('#'+id)?.value);return {type:$('#swShape').value,A:g('swA'),B:g('swB'),T:g('swThickness'),angle:g('swAngle')||0,x:g('swPosX')||0,y:g('swPosY')||0,sides:g('swSides')||6,C:g('swInner')||24}}
+function swSketchValid(v){if(![v.A,v.B,v.T,v.angle,v.x,v.y,v.sides].every(Number.isFinite)||v.A<=0||v.B<=0||v.T<=0||v.sides<3||v.sides>96||v.C<0||(v.type==='ring'&&v.C>=Math.min(v.A,v.B))){toast('参数无效：尺寸/厚度须大于 0，边数 3–96；圆环内径须小于外径');return false}return true}
+function swSketchAdd(v,id){const mesh=swShapeMesh(v.type,v.A,v.B,v.T,v.sides,v.C),part={id:id||'custom-'+SW.customSeq++,name:swShapeName(v.type)+' '+(SW.custom.length+1),code:'USR-'+String(SW.customSeq).padStart(3,'0'),group:'自定义建模',color:['#39b8d8','#e0a84e','#8b83dc','#43bd91','#d47b9d'][SW.custom.length%5],mesh,rotation:v.angle,offset:[v.x,v.y],explode:[0,0,0],p:{material:'自定义 / 未指定',qty:'1 件',size:`${v.A} × ${v.B} × ${v.T} mm`,tol:'未指定',surface:'未指定',note:`${swShapeName(v.type)}；平面位置 (${v.x}, ${v.y}) mm；旋转 ${v.angle}°`,process:'参数化多边形轮廓拉伸（演示几何）',function:'用户创建的自定义零件'}};part.params=v;SW.custom.push(part);SW.sel=part.id;swRenderList();swRenderParam();swRender();swSketchList();$('#swSketchStatus').textContent='已生成 '+part.name+' · '+v.A+' × '+v.B+' × '+v.T+' mm';return part}
+function swSketchList(){const el=$('#swSketchList');if(!el)return;el.innerHTML=SW.custom.length?SW.custom.map(p=>`<button data-custom="${p.id}" class="${SW.sel===p.id?'on':''}">${p.name} · ${p.p.size}</button>`).join(''):'<span style="font-size:11px;color:#7891a8">尚未添加自定义图形</span>';el.querySelectorAll('[data-custom]').forEach(b=>b.onclick=()=>{swSelect(b.dataset.custom);const p=SW.custom.find(x=>x.id===b.dataset.custom);if(p){const v=p.params;$('#swShape').value=v.type;$('#swA').value=v.A;$('#swB').value=v.B;$('#swThickness').value=v.T;$('#swAngle').value=v.angle;$('#swPosX').value=v.x;$('#swPosY').value=v.y;$('#swSides').value=v.sides;$('#swInner').value=v.C||24}});swBooleanRefresh()}
+/* ---------- 网格实体布尔运算：BSP / CSG ---------- */
+const SW_CSG_EPS=1e-5;
+function swVadd(a,b){return a.map((v,i)=>v+b[i])}function swVsub(a,b){return a.map((v,i)=>v-b[i])}function swVmul(a,k){return a.map(v=>v*k)}function swVdot(a,b){return a.reduce((q,v,i)=>q+v*b[i],0)}function swVcross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}function swVunit(a){const n=Math.hypot(...a)||1;return swVmul(a,1/n)}
+function swCsgPoly(vs){const n=swVunit(swVcross(swVsub(vs[1],vs[0]),swVsub(vs[2],vs[0])));return {vs:vs.map(v=>v.slice()),n,w:swVdot(n,vs[0])}}
+function swCsgSplit(poly,plane, coplanarFront,coplanarBack,front,back){let types=[],hasF=false,hasB=false;for(const v of poly.vs){const t=swVdot(plane.n,v)-plane.w,ty=t < -SW_CSG_EPS?2:t>SW_CSG_EPS?1:0;types.push(ty);hasF=hasF||ty===1;hasB=hasB||ty===2}const type=(hasF?1:0)|(hasB?2:0);if(type===0){(swVdot(plane.n,poly.n)>0?coplanarFront:coplanarBack).push(poly);return}if(type===1){front.push(poly);return}if(type===2){back.push(poly);return}const f=[],b=[];for(let i=0;i<poly.vs.length;i++){const j=(i+1)%poly.vs.length,ti=types[i],tj=types[j],vi=poly.vs[i],vj=poly.vs[j];if(ti!==2)f.push(vi);if(ti!==1)b.push(vi);if((ti|tj)===3){const t=(plane.w-swVdot(plane.n,vi))/swVdot(plane.n,swVsub(vj,vi)),v=swVadd(vi,swVmul(swVsub(vj,vi),t));f.push(v);b.push(v)}}if(f.length>=3)front.push(swCsgPoly(f));if(b.length>=3)back.push(swCsgPoly(b))}
+class SWCsgNode{constructor(polys=[]){this.plane=null;this.front=null;this.back=null;this.polys=[];if(polys.length)this.build(polys)}clone(){const n=new SWCsgNode();n.plane=this.plane&&{n:this.plane.n.slice(),w:this.plane.w};n.front=this.front&&this.front.clone();n.back=this.back&&this.back.clone();n.polys=this.polys.map(p=>swCsgPoly(p.vs));return n}invert(){this.polys.forEach(p=>{p.vs.reverse();p.n=swVmul(p.n,-1);p.w=-p.w});if(this.plane){this.plane.n=swVmul(this.plane.n,-1);this.plane.w=-this.plane.w}if(this.front)this.front.invert();if(this.back)this.back.invert();const t=this.front;this.front=this.back;this.back=t}clipPolys(polys){if(!this.plane)return polys;let f=[],b=[];for(const p of polys)swCsgSplit(p,this.plane,f,b,f,b);if(this.front)f=this.front.clipPolys(f);if(this.back)b=this.back.clipPolys(b);else b=[];return f.concat(b)}clipTo(node){this.polys=node.clipPolys(this.polys);if(this.front)this.front.clipTo(node);if(this.back)this.back.clipTo(node)}allPolys(){let p=this.polys.slice();if(this.front)p=p.concat(this.front.allPolys());if(this.back)p=p.concat(this.back.allPolys());return p}build(polys){if(!polys.length)return;if(!this.plane)this.plane={n:polys[0].n.slice(),w:polys[0].w};let f=[],b=[];for(const p of polys)swCsgSplit(p,this.plane,this.polys,this.polys,f,b);if(f.length){if(!this.front)this.front=new SWCsgNode();this.front.build(f)}if(b.length){if(!this.back)this.back=new SWCsgNode();this.back.build(b)}}}
+function swCsgFromMesh(mesh){const ps=[];for(const face of mesh.faces){for(let i=1;i<face.length-1;i++){const tri=[mesh.vertices[face[0]],mesh.vertices[face[i]],mesh.vertices[face[i+1]]];if(Math.hypot(...swVcross(swVsub(tri[1],tri[0]),swVsub(tri[2],tri[0])))>SW_CSG_EPS)ps.push(swCsgPoly(tri))}}if(!ps.length)throw Error('实体网格没有有效面');return new SWCsgNode(ps)}
+function swCsgBoolean(a,b,op){const A=swCsgFromMesh(a),B=swCsgFromMesh(b);if(op==='union'){A.clipTo(B);B.clipTo(A);B.invert();B.clipTo(A);B.invert();A.build(B.allPolys())}else if(op==='subtract'){A.invert();A.clipTo(B);B.clipTo(A);B.invert();B.clipTo(A);B.invert();A.build(B.allPolys());A.invert()}else if(op==='intersect'){A.invert();B.clipTo(A);B.invert();A.clipTo(B);B.clipTo(A);A.build(B.allPolys());A.invert()}else throw Error('未知布尔运算');const polys=A.allPolys();if(!polys.length)throw Error('运算结果为空：两个实体可能没有相交体积');const vertices=[],faces=[],map=new Map();const key=v=>v.map(x=>Math.round(x*1e5)).join(',');for(const p of polys){const ids=p.vs.map(v=>{const k=key(v);if(!map.has(k)){map.set(k,vertices.length);vertices.push(v.slice())}return map.get(k)});for(let i=1;i<ids.length-1;i++){const f=[ids[0],ids[i],ids[i+1]];if(new Set(f).size===3)faces.push(f)}}if(vertices.length<4||faces.length<4)throw Error('布尔结果退化，请调整两个实体的位置或尺寸');return {vertices,faces}}
+function swWorldMesh(part){if(!part.mesh)throw Error('请选择参数化网格实体，装配示例零件暂不支持布尔运算');const a=(part.rotation||0)*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a),ox=part.offset?.[0]||0,oy=part.offset?.[1]||0;return {vertices:part.mesh.vertices.map(v=>[v[0]*cs-v[1]*sn+ox,v[0]*sn+v[1]*cs+oy,v[2]]),faces:part.mesh.faces.map(f=>f.slice())}}
+function swBooleanRefresh(){const a=$('#swBoolA'),b=$('#swBoolB');if(!a||!b)return;const oldA=a.value,oldB=b.value,items=SW.custom.filter(p=>p.mesh);const opts=items.map(p=>`<option value="${p.id}">${p.name} · ${p.code}</option>`).join('');a.innerHTML=opts;b.innerHTML=opts;if(items.some(p=>p.id===oldA))a.value=oldA;if(items.some(p=>p.id===oldB))b.value=oldB;if(items.length>1&&a.value===b.value)b.value=items.find(p=>p.id!==a.value)?.id||b.value;const status=$('#swBooleanStatus');if(status)status.textContent=`可参与运算的参数化实体：${items.length} 个。原始实体将保留，运算结果另存为新实体。`}
+function swBooleanRun(){try{const pa=SW.custom.find(p=>p.id===$('#swBoolA')?.value),pb=SW.custom.find(p=>p.id===$('#swBoolB')?.value),op=$('#swBoolOp')?.value;if(!pa||!pb)throw Error('请先创建并选择两个自定义实体');if(pa.id===pb.id)throw Error('实体 A 与实体 B 不能是同一个对象');const mesh=swCsgBoolean(swWorldMesh(pa),swWorldMesh(pb),op),label={union:'并集',subtract:'差集',intersect:'交集'}[op],id='custom-csg-'+SW.customSeq++,name=($('#swBoolName')?.value||'布尔运算结果').trim()||'布尔运算结果';const result={id,name,code:'CSG-'+String(SW.customSeq).padStart(3,'0'),group:'布尔实体',color:'#e2b45e',mesh,rotation:0,offset:[0,0],explode:[0,0,0],params:{type:'csg',A:0,B:0,T:0,angle:0,x:0,y:0,sides:0,C:0},p:{material:'网格实体 / CSG',qty:'1 件',size:`${mesh.vertices.length} 顶点 · ${mesh.faces.length} 三角面`,tol:'网格精度 ±0.00001 mm',surface:'由输入网格继承',note:`${pa.name} ${label} ${pb.name}；输出为独立封闭网格，原始实体保留。`,process:`BSP 实体${label}运算`,function:'由两个输入实体执行三维体积布尔运算'}};SW.custom.push(result);SW.sel=id;SW.hidden.delete(id);swRenderList();swRenderParam();swRender();swSketchList();swBooleanRefresh();swFit();const st=$('#swBooleanStatus');if(st)st.textContent=`✓ ${label}完成：${mesh.vertices.length} 顶点，${mesh.faces.length} 三角面。原实体已保留。`;toast(`${label}运算完成，结果已加入结构树`)}catch(e){const st=$('#swBooleanStatus');if(st)st.textContent='运算未完成：'+(e.message||e);toast('布尔运算失败：'+(e.message||e))}}
+
+/* ---------- SW 机械设计工具箱：加工特征、阵列、变换、分析、工程交换 ---------- */
+function swSelectedCustom(){const p=SW.custom.find(x=>x.id===SW.sel);if(!p||!p.mesh)throw Error('请先选择一个自定义网格实体');return p}
+function swMeshBounds(mesh){const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];mesh.vertices.forEach(v=>v.forEach((x,i)=>{lo[i]=Math.min(lo[i],x);hi[i]=Math.max(hi[i],x)}));return {lo,hi,size:hi.map((x,i)=>x-lo[i])}}
+function swMeshVolume(mesh){let v=0;mesh.faces.forEach(f=>{for(let i=1;i<f.length-1;i++){const a=mesh.vertices[f[0]],b=mesh.vertices[f[i]],c=mesh.vertices[f[i+1]];v+=swVdot(a,swVcross(b,c))/6}});return Math.abs(v)}
+function swMeshArea(mesh){let a=0;mesh.faces.forEach(f=>{for(let i=1;i<f.length-1;i++){const p=mesh.vertices[f[0]],q=mesh.vertices[f[i]],r=mesh.vertices[f[i+1]];a+=Math.hypot(...swVcross(swVsub(q,p),swVsub(r,p)))/2}});return a}
+function swMeshCheck(mesh){const edges=new Map();mesh.faces.forEach(f=>{for(let i=0;i<f.length;i++){const a=f[i],b=f[(i+1)%f.length],k=a<b?`${a}:${b}`:`${b}:${a}`;edges.set(k,(edges.get(k)||0)+1)}});const counts=[...edges.values()],boundary=counts.filter(x=>x===1).length,nonmanifold=counts.filter(x=>x!==1&&x!==2).length;return {vertices:mesh.vertices.length,faces:mesh.faces.length,edges:edges.size,boundary,nonmanifold,closed:boundary===0&&nonmanifold===0}}
+function swSetMeshResult(part,mesh,operation){part.mesh=mesh;part.rotation=0;part.offset=[0,0];part.params={...(part.params||{}),type:'mesh',operation};part.p={...(part.p||{}),size:`${mesh.vertices.length} 顶点 · ${mesh.faces.length} 三角面`,note:`最近操作：${operation}。输出为三角网格实体。`};swRenderList();swRenderParam();swRender();swSketchList();swFit()}
+function swFeatureApply(){try{const p=swSelectedCustom(),type=$('#swFeatureType').value,d=+$('#swFeatureDia').value,depth=+$('#swFeatureDepth').value,x=+$('#swFeatureX').value,y=+$('#swFeatureY').value,L=+$('#swFeatureLen').value;if(!(d>0&&depth>0&&L>0&&[d,depth,x,y,L].every(Number.isFinite)))throw Error('加工尺寸必须为有效正数');const base=swWorldMesh(p),bb=swMeshBounds(base),z0=type==='pocket'?Math.max(bb.lo[2],bb.hi[2]-Math.min(depth,bb.size[2])):bb.lo[2]-1,z1=type==='pocket'?bb.hi[2]+1:bb.hi[2]+1;let tool;if(type==='rectPocket'){tool=swShapeMesh('rectangle',d,L,z1-z0,24);tool.vertices.forEach(v=>{v[0]+=x;v[1]+=y;v[2]+=z0})}else if(type==='slot'){tool=swShapeMesh('slot',L,d,z1-z0,48);tool.vertices.forEach(v=>{v[0]+=x;v[1]+=y;v[2]+=z0})}else{tool=swShapeMesh('circle',d,d,z1-z0,48);tool.vertices.forEach(v=>{v[0]+=x;v[1]+=y;v[2]+=z0})}const result=swCsgBoolean(base,tool,'subtract');swSetMeshResult(p,result,({hole:'通孔',pocket:'盲孔 / 沉孔',slot:'长圆槽',rectPocket:'矩形口袋'})[type]);$('#swEngineeringReport').textContent=`加工完成：${p.name}
+特征：${$('#swFeatureType option:checked').textContent}
+尺寸：${d} mm；深度：${depth} mm；位置：(${x}, ${y}) mm
+输出：${result.vertices.length} 顶点 / ${result.faces.length} 三角面`;toast('加工特征已切入选中实体')}catch(e){$('#swEngineeringReport').textContent='加工失败：'+e.message;toast('加工失败：'+e.message)}}
+function swPatternApply(){try{const p=swSelectedCustom(),count=Math.max(2,Math.min(100,Math.round(parseFloat($('#swPatternCount').value)))),spacing=+$('#swPatternSpacing').value,angle=(+$('#swPatternAngle').value||0)*Math.PI/180;if(!Number.isFinite(spacing)||spacing<=0)throw Error('阵列间距 / 半径必须大于 0');const src=swWorldMesh(p),made=[];for(let i=1;i<count;i++){let dx=0,dy=0,rot=0;if($('#swPatternType').value==='linear'){dx=Math.cos(angle)*spacing*i;dy=Math.sin(angle)*spacing*i}else{const a=angle+i*2*Math.PI/count;dx=spacing*Math.cos(a)-spacing*Math.cos(angle);dy=spacing*Math.sin(a)-spacing*Math.sin(angle);rot=i*360/count}const mesh={vertices:src.vertices.map(v=>{const c=Math.cos(rot*Math.PI/180),s=Math.sin(rot*Math.PI/180);return [v[0]*c-v[1]*s+dx,v[0]*s+v[1]*c+dy,v[2]]}),faces:src.faces.map(f=>f.slice())};const id='custom-pattern-'+SW.customSeq++;made.push({...p,id,name:p.name+' 阵列 '+i,code:'PAT-'+SW.customSeq,mesh,rotation:0,offset:[0,0],explode:[0,0,0],p:{...p.p,note:`由 ${p.name} 生成的阵列实例`}})}SW.custom.push(...made);swRenderList();swRenderParam();swRender();swSketchList();swFit();$('#swEngineeringReport').textContent=`阵列完成：${count} 个实例（含源件），新增 ${made.length} 个实体。`;toast('阵列已生成')}catch(e){toast('阵列失败：'+e.message)}}
+function swMirrorAxis(axis){try{const p=swSelectedCustom(),m=swWorldMesh(p);m.vertices=m.vertices.map(v=>{v[axis]*=-1;return v});m.faces=m.faces.map(f=>f.slice().reverse());swSetMeshResult(p,m,axis===0?'沿 YZ 平面镜像':'沿 XZ 平面镜像');toast('镜像完成')}catch(e){toast(e.message)}}
+function swTransformApply(){try{const p=swSelectedCustom(),m=swWorldMesh(p),dx=+$('#swMoveX').value,dy=+$('#swMoveY').value,dz=+$('#swMoveZ').value,ang=(+$('#swRotateZ').value||0)*Math.PI/180;if(![dx,dy,dz,ang].every(Number.isFinite))throw Error('变换参数无效');const c=Math.cos(ang),s=Math.sin(ang);m.vertices=m.vertices.map(v=>[v[0]*c-v[1]*s+dx,v[0]*s+v[1]*c+dy,v[2]+dz]);swSetMeshResult(p,m,'刚体变换');$('#swEngineeringReport').textContent=`变换已应用：平移 (${dx}, ${dy}, ${dz}) mm；绕 Z 轴旋转 ${ang*180/Math.PI}°`;toast('实体变换完成')}catch(e){toast(e.message)}}
+function swAnalyzeMesh(){try{const p=swSelectedCustom(),m=swWorldMesh(p),b=swMeshBounds(m),v=swMeshVolume(m),a=swMeshArea(m),c=swMeshCheck(m);$('#swEngineeringReport').textContent=`几何分析 · ${p.name}
+包围盒：${b.size.map(x=>x.toFixed(3)).join(' × ')} mm
+近似体积：${v.toFixed(3)} mm³
+表面积：${a.toFixed(3)} mm²
+顶点 / 三角面：${c.vertices} / ${c.faces}
+封闭边检查：${c.closed?'通过':'未通过'}（边界边 ${c.boundary}，非流形边 ${c.nonmanifold}）
+说明：体积和面积由三角网格积分得到。`;toast('几何分析完成')}catch(e){toast(e.message)}}
+function swValidateMesh(){try{const p=swSelectedCustom(),c=swMeshCheck(swWorldMesh(p));$('#swEngineeringReport').textContent=`网格质量检查 · ${p.name}
+顶点：${c.vertices}
+三角面：${c.faces}
+唯一边：${c.edges}
+边界边：${c.boundary}
+非流形边：${c.nonmanifold}
+封闭二流形：${c.closed?'是':'否'}
+提示：此项检查拓扑边连接，不代表已排除自相交、法线翻转或几何退化。`;toast(c.closed?'封闭性检查通过':'发现开放边或非流形边')}catch(e){toast(e.message)}}
+function swSaveProject(){const data={format:'GeoCAD-SW-Project',version:'3.2.0',units:'mm',assembly:SW.asm,custom:SW.custom.map(p=>({...p,mesh:p.mesh?{vertices:p.mesh.vertices,faces:p.mesh.faces}:null}))};const blob=new Blob([JSON.stringify(data)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='GeoCAD-SW-Project.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('工程 JSON 已导出')}
+function swLoadProjectFile(file){const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(data.format!=='GeoCAD-SW-Project'||!Array.isArray(data.custom))throw Error('不是有效的 GeoCAD 工程文件');const valid=data.custom.filter(p=>p&&typeof p.id==='string'&&p.mesh&&Array.isArray(p.mesh.vertices)&&Array.isArray(p.mesh.faces)&&p.mesh.vertices.every(v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite))&&p.mesh.faces.every(f=>Array.isArray(f)&&f.length>=3&&f.every(i=>Number.isInteger(i)&&i>=0&&i<p.mesh.vertices.length)));if(valid.length!==data.custom.length)throw Error('工程包含无效网格，已拒绝导入');SW.custom=valid;SW.customSeq=Math.max(SW.customSeq,valid.length+1);SW.sel=valid[0]?.id||null;swRenderList();swRenderParam();swRender();swSketchList();swBooleanRefresh();swFit();toast(`工程导入完成：${valid.length} 个实体`)}catch(e){toast('工程导入失败：'+e.message)}};reader.readAsText(file)}
+
+function swSketchBind(){const shape=$('#swShape');if(shape&&!shape.dataset.b){shape.dataset.b='1';shape.onchange=()=>{const labels={triangle:['底边 A','高度 B'],rightTriangle:['底边 A','高度 B'],rectangle:['宽度 A','高度 B'],trapezoid:['下底 A','高度 B'],circle:['直径 A','备用参数 B'],hexagon:['外接圆直径 A','备用参数 B'],polygon:['外接圆直径 A','备用参数 B'],slot:['总长度 A','总宽度 B'],ellipse:['长轴直径 A','短轴直径 B'],roundedRect:['宽度 A','高度 B'],ring:['外径 A','外径 B']};const l=labels[shape.value];$('#swLabelA').textContent=l[0];$('#swLabelB').textContent=l[1];$('#swInner').parentElement.querySelector('label').textContent=shape.value==='ring'?'内孔直径 C':'圆角半径 / 内径 C'}};
+ const bind=(id,fn)=>{const b=$('#'+id);if(b&&!b.dataset.b){b.dataset.b='1';b.onclick=fn}};
+ bind('swBooleanRun',swBooleanRun);bind('swBooleanRefresh',swBooleanRefresh);
+ bind('swFeatureApply',swFeatureApply);bind('swFeatureCenter',()=>{$('#swFeatureX').value=0;$('#swFeatureY').value=0});
+ bind('swPatternApply',swPatternApply);bind('swMirrorX',()=>swMirrorAxis(0));bind('swMirrorY',()=>swMirrorAxis(1));bind('swTransformApply',swTransformApply);bind('swAnalyzeMesh',swAnalyzeMesh);bind('swValidateMesh',swValidateMesh);bind('swSaveProject',swSaveProject);
+ bind('swLoadProject',()=>$('#swProjectFile').click());const pf=$('#swProjectFile');if(pf&&!pf.dataset.b){pf.dataset.b='1';pf.onchange=()=>{if(pf.files&&pf.files[0])swLoadProjectFile(pf.files[0]);pf.value=''}}
+ bind('swExportSelectedAll',()=>{const p=SW.custom.find(x=>x.id===SW.sel);if(!p){toast('请先选择自定义实体');return}$('#swExportOBJ').click()});
+ bind('swAddShape',()=>{const v=swSketchRead();if(swSketchValid(v)){swSketchAdd(v);swFit();toast('图形已生成并同步到上方仿真区')}});
+ bind('swUpdateShape',()=>{const p=SW.custom.find(x=>x.id===SW.sel);if(!p){toast('请先从自定义图形列表选择要更新的图形');return}const v=swSketchRead();if(!swSketchValid(v))return;p.mesh=swShapeMesh(v.type,v.A,v.B,v.T,v.sides,v.C);p.rotation=v.angle;p.offset=[v.x,v.y];p.params=v;p.name=swShapeName(v.type)+' '+p.code;p.p.size=`${v.A} × ${v.B} × ${v.T} mm`;p.p.note=`${swShapeName(v.type)}；平面位置 (${v.x}, ${v.y}) mm；旋转 ${v.angle}°`;swRenderList();swRenderParam();swRender();swSketchList();toast('选中图形参数已更新')});
+ bind('swDuplicateShape',()=>{const p=SW.custom.find(x=>x.id===SW.sel);if(!p){toast('请先选择自定义图形');return}const v={...p.params,x:p.params.x+20,y:p.params.y+20};swSketchAdd(v);swRender();swSketchList();toast('已复制图形')});
+ bind('swDeleteShape',()=>{const i=SW.custom.findIndex(x=>x.id===SW.sel);if(i<0){toast('请先选择自定义图形');return}SW.custom.splice(i,1);SW.sel=null;swRenderList();swRenderParam();swRender();swSketchList();toast('已删除自定义图形')});
+ bind('swResetShapes',()=>{if(!SW.custom.length)return;SW.custom=[];SW.sel=null;swRenderList();swRenderParam();swRender();swSketchList();toast('已清空自定义图形')});
+ bind('swMergeShapes',()=>{if(SW.custom.length<2){toast('至少添加两个自定义图形后才能组合');return}const chosen=SW.custom.slice(),vertices=[],faces=[];chosen.forEach(p=>{const a=(p.rotation||0)*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a),off=vertices.length; p.mesh.vertices.forEach(v=>vertices.push([v[0]*cs-v[1]*sn+p.offset[0],v[0]*sn+v[1]*cs+p.offset[1],v[2]]));p.mesh.faces.forEach(f=>faces.push(f.map(i=>i+off)))});SW.custom=SW.custom.filter(p=>!chosen.includes(p));const id='custom-compound-'+SW.customSeq++;const v={type:'polygon',A:1,B:1,T:1,angle:0,x:0,y:0,sides:6};SW.custom.push({id,name:'组合零件 '+SW.customSeq,code:'USR-C'+SW.customSeq,group:'复合零件',color:'#d8a85e',mesh:{vertices,faces},rotation:0,offset:[0,0],explode:[0,0,0],params:v,p:{material:'复合几何体',qty:'1 件（多实体）',size:`${chosen.length} 个实体组合`,tol:'未指定',surface:'未指定',note:'将所选图形合并为一个复合零件对象；保留各实体网格，不执行实体布尔融合。',process:'多实体复合建模',function:'组合管理多个设计实体'}});SW.sel=id;swRenderList();swRenderParam();swRender();swSketchList();toast('已组合为一个复合零件对象')});
+ bind('swMirrorShape',()=>{const p=SW.custom.find(x=>x.id===SW.sel);if(!p){toast('请先选择自定义图形');return}p.offset=[-(p.offset?.[0]||0),p.offset?.[1]||0];p.rotation=-(p.rotation||0);if(p.mesh)p.mesh.faces=p.mesh.faces.map(f=>f.slice().reverse());swRender();swSketchList();toast('已沿 YZ 平面镜像')});
+ bind('swCenterShape',()=>{const p=SW.custom.find(x=>x.id===SW.sel);if(!p){toast('请先选择自定义图形');return}p.offset=[0,0];p.rotation=0;if(p.params){p.params.x=0;p.params.y=0;p.params.angle=0}swRender();swSketchList();toast('已将选中图形居中并归零旋转')});
+ bind('swToggleShape',()=>{const p=swParts().find(x=>x.id===SW.sel);if(!p){toast('请先选择一个零件');return}if(SW.hidden.has(p.id))SW.hidden.delete(p.id);else SW.hidden.add(p.id);swRenderList();swRender();toast(SW.hidden.has(p.id)?'零件已隐藏':'零件已显示')});
+ const exportMesh=(format)=>{const p=SW.custom.find(x=>x.id===SW.sel);if(!p||!p.mesh){toast('请选择一个自定义网格零件');return}const a=(p.rotation||0)*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a),v=p.mesh.vertices.map(q=>[q[0]*cs-q[1]*sn+(p.offset?.[0]||0),q[0]*sn+q[1]*cs+(p.offset?.[1]||0),q[2]]);let out='',name=(p.name||'part').replace(/[^\w\-\u4e00-\u9fa5]/g,'_');if(format==='obj'){out='# GeoCAD OBJ export\n';v.forEach(q=>out+=`v ${q[0]} ${q[1]} ${q[2]}\n`);p.mesh.faces.forEach(f=>out+=`f ${f.map(i=>i+1).join(' ')}\n`)}else{out=`solid ${name}\n`;p.mesh.faces.forEach(f=>{if(f.length<3)return;for(let k=1;k<f.length-1;k++){const A=v[f[0]],B=v[f[k]],C=v[f[k+1]],u=B.map((x,i)=>x-A[i]),w=C.map((x,i)=>x-A[i]),n0=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],l=Math.hypot(...n0)||1,n=n0.map(x=>x/l);out+=` facet normal ${n.join(' ')}\n  outer loop\n`;[A,B,C].forEach(q=>out+=`   vertex ${q.join(' ')}\n`);out+='  endloop\n endfacet\n'}});out+=`endsolid ${name}\n`}const blob=new Blob([out],{type:format==='obj'?'text/plain':'model/stl'}),url=URL.createObjectURL(blob),aEl=document.createElement('a');aEl.href=url;aEl.download=`${name}.${format}`;aEl.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(`${format.toUpperCase()} 网格已导出`)};
+ bind('swExportOBJ',()=>exportMesh('obj'));bind('swExportSTL',()=>exportMesh('stl'));
+
 }
-function swInit(){
-  const sel=$('#swAsm');if(sel){sel.innerHTML=SW_ASSEMS.map((a,i)=>`<option value="${i}">${a.name}</option>`).join('');sel.onchange=()=>swLoadAsm(parseInt(sel.value,10))}
-  swBind();swLoadAsm(0);
-  const ex=$('#swExplode');if(ex)ex.onclick=()=>{SW.explodeTarget=SW.explodeTarget>0?0:1;ex.classList.toggle('on',SW.explodeTarget>0);swKick();toast(SW.explodeTarget>0?'爆炸视图：部件沿装配轴分开':'已恢复装配')};
-  const au=$('#swAuto');if(au)au.onclick=()=>{SW.auto=!SW.auto;au.classList.toggle('on',SW.auto);swKick();toast(SW.auto?'已开启自转':'已停止自转')};
-  const ft=$('#swFit');if(ft)ft.onclick=()=>{SW.cam.theta=0.9;SW.cam.phi=0.55;swRender()};
-}
+function swInit(){const stage=$('.sw-stage'),cv=swCanvas();if(stage&&cv&&window.ResizeObserver&&!cv.dataset.resizeBound){cv.dataset.resizeBound='1';const ro=new ResizeObserver(()=>swRender());ro.observe(stage);cv._swResizeObserver=ro}const sel=$('#swAsm');if(sel){sel.innerHTML=SW_ASSEMS.map((a,i)=>`<option value="${i}">${a.name} · ${a.code}</option>`).join('');sel.onchange=()=>swLoadAsm(parseInt(sel.value,10))}swBind();const search=$('#swSearch');if(search&&!search.dataset.b){search.dataset.b='1';search.oninput=()=>{SW.search=search.value;swRenderList()}}const ex=$('#swExplode');if(ex&&!ex.dataset.b){ex.dataset.b='1';ex.onclick=()=>{SW.explodeTarget=SW.explodeTarget>0?0:1;ex.classList.toggle('on',SW.explodeTarget>0);swKick()}}const au=$('#swAuto');if(au&&!au.dataset.b){au.dataset.b='1';au.onclick=()=>{SW.auto=!SW.auto;au.classList.toggle('on',SW.auto);swKick()}}const fit=$('#swFit');if(fit&&!fit.dataset.b){fit.dataset.b='1';fit.onclick=swFit}const iso=$('#swIsolate');if(iso&&!iso.dataset.b){iso.dataset.b='1';iso.onclick=()=>{if(!SW.sel){toast('请先选择一个零件');return}SW.isolate=!SW.isolate;iso.classList.toggle('on',SW.isolate);swRender()}}const all=$('#swShowAll');if(all&&!all.dataset.b){all.dataset.b='1';all.onclick=()=>{SW.hidden.clear();SW.isolate=false;iso?.classList.remove('on');swRenderList();swRender()}}if(sel&&!sel.value)sel.value='0';swSketchBind();swSketchList();swBooleanRefresh();const fs=$('#swFullscreen');if(fs&&!fs.dataset.b){fs.dataset.b='1';const panel=$('#swPanel');fs.onclick=()=>{if(!document.fullscreenElement){if(panel?.requestFullscreen)panel.requestFullscreen().catch(()=>panel?.classList.add('sw-fullscreen'));else panel?.classList.add('sw-fullscreen');fs.textContent='⤢ 退出全屏'}else document.exitFullscreen?.().then(()=>{fs.textContent='⛶ 全屏工作台'})};document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){panel?.classList.remove('sw-fullscreen');fs.textContent='⛶ 全屏工作台'}setTimeout(swRender,80)})}swLoadAsm(parseInt(sel?.value||'0',10));requestAnimationFrame(()=>{swRender();requestAnimationFrame(swRender)})}
 function polyToggleAngles(){
   angleLabelsOn=!angleLabelsOn;
   polyFsSync();drawSketch(false);
@@ -2281,7 +2679,44 @@ function renderLogs(){
   });
 }
 
+function renderDomainDock(mode){
+  const el=$('#domainDock');if(!el)return;
+  const cfg={
+    lookup:{tag:'GEOMETRY KNOWLEDGE',title:'几何公式与参数推导',desc:'从基础平面几何到空间体积、表面积与工程尺寸关系。',actions:[['三角形','三角形'],['圆柱','圆柱'],['球体','球体']]},
+    measure:{tag:'METROLOGY & DRAFTING',title:'实测测绘与尺寸校准',desc:'绘制轮廓、校准比例、编辑边长角度，并生成可交换的矢量图纸。',actions:[['矩形绘图','__measure_rect'],['圆形绘图','__measure_circle'],['手绘模式','__measure_free']]},
+    calc:{tag:'SCIENTIFIC COMPUTING',title:'科学计算与机械工程公式',desc:'表达式求值之外，提供扭矩、应力、齿轮传动与功率估算工具。',actions:[['扭矩计算','__eng_torque'],['轴向应力','__eng_stress'],['齿轮速比','__eng_gear']]},
+    cad:{tag:'CAD FILE INSPECTION',title:'工程图纸与三维数据检查',desc:'导入常见 CAD / 网格格式，检查模型、切换投影、截图与导出。',actions:[['打开图纸','__cad_open'],['加载示例','__cad_demo'],['适应视图','__cad_fit']]},
+    sw:{tag:'MECHANICAL DESIGN',title:'机械零件与装配仿真',desc:'参数化建模、网格布尔、孔槽加工、阵列、质量属性与工程文件。',actions:[['新建矩形实体','__sw_rect'],['运行网格检查','__sw_validate'],['导出工程','__sw_save']]}
+  }[mode]||{};
+  el.innerHTML=`<div class="domain-dock-inner"><i class="domain-dock-mark"></i><div class="domain-dock-copy"><b>${cfg.tag}</b><strong>${cfg.title}</strong><span>${cfg.desc}</span></div><div class="domain-dock-actions">${cfg.actions.map(a=>`<button type="button" data-domain-action="${a[1]}">${a[0]}</button>`).join('')}</div></div>`;
+  el.querySelectorAll('[data-domain-action]').forEach(b=>b.onclick=()=>runDomainAction(b.dataset.domainAction));
+}
+function runDomainAction(a){
+  if(a==='三角形'||a==='圆柱'||a==='球体'){$('#q').value=a;onSearch(true);return}
+  if(a==='__measure_rect'||a==='__measure_circle'){setMode('measure',true);const id=a.endsWith('rect')?'rect':'circle';const b=$(`#measureTypes [data-id="${id}"]`);if(b)b.click();return}
+  if(a==='__measure_free'){setMode('measure',true);const b=$('#modeFree');if(b)b.click();return}
+  if(a==='__eng_torque'||a==='__eng_stress'||a==='__eng_gear'){setMode('calc',true);$('#engCalcType').value=a==='__eng_torque'?'torque':a==='__eng_stress'?'stress':'gear';engCalcLabels();$('#engCalcRun').click();return}
+  if(a==='__cad_open'){$('#cadFile').click();return}if(a==='__cad_demo'){$('#cadDemoBtn').click();return}if(a==='__cad_fit'){$('#cadFit').click();return}
+  if(a==='__sw_rect'){setMode('sw',true);$('#swShape').value='rectangle';$('#swA').value=80;$('#swB').value=50;$('#swThickness').value=12;$('#swAddShape').click();return}
+  if(a==='__sw_validate'){$('#swValidateMesh').click();return}if(a==='__sw_save'){$('#swSaveProject').click();return}
+}
+function engCalcLabels(){
+ const t=$('#engCalcType')?.value,labels={torque:['功率 P (kW)','转速 n (r/min)','—','—'],stress:['轴向力 F (N)','截面积 A (mm²)','—','—'],shaft:['轴径 d (mm)','—','—','—'],gear:['主动齿数 z₁','从动齿数 z₂','输入转速 n₁ (r/min)','—'],power:['扭矩 T (N·m)','转速 n (r/min)','—','—'],bolt:['分布圆直径 PCD (mm)','孔数 N','起始角度 (°)','—']};const x=labels[t]||labels.torque;['A','B','C','D'].forEach((k,i)=>{const l=$('#engLabel'+k),f=$('#eng'+k);if(l)l.textContent=x[i];if(f){f.disabled=x[i]==='—';if(f.disabled)f.value=0}})
+}
+function engCalcCompute(){
+ const t=$('#engCalcType').value,a=Number($('#engA').value),b=Number($('#engB').value),c=Number($('#engC').value),d=Number($('#engD').value);let result='',expr='';
+ const valid=(v)=>Number.isFinite(v);if(!valid(a)||!valid(b)||!valid(c)||!valid(d))throw Error('请输入有效数字');
+ if(t==='torque'){if(a<=0||b<=0)throw Error('功率和转速必须大于 0');const v=9550*a/b;result=`轴扭矩 T = ${v.toFixed(4)} N·m\n公式：T = 9550 × P / n`;expr=`9550*${a}/${b}`}
+ if(t==='stress'){if(a<=0||b<=0)throw Error('轴向力和截面积必须大于 0');const v=a/b;result=`名义正应力 σ = ${v.toFixed(4)} MPa（N/mm²）\n公式：σ = F / A`;expr=`${a}/${b}`}
+ if(t==='shaft'){if(a<=0)throw Error('轴径必须大于 0');const v=Math.PI*a**3/32;result=`实心圆轴抗弯截面模量 W = ${v.toFixed(4)} mm³\n公式：W = πd³ / 32`;expr=`pi*${a}^3/32`}
+ if(t==='gear'){if(a<=0||b<=0||c<=0)throw Error('齿数与输入转速必须大于 0');const ratio=b/a,out=c*a/b;result=`传动比 i = ${ratio.toFixed(4)}\n理想输出转速 n₂ = ${out.toFixed(3)} r/min\n未计入滑差、效率与弹性变形。`;expr=`${c}*${a}/${b}`}
+ if(t==='power'){if(a<0||b<=0)throw Error('扭矩不能为负，转速必须大于 0');const v=a*b/9550;result=`机械功率 P = ${v.toFixed(5)} kW\n公式：P = T × n / 9550`;expr=`${a}*${b}/9550`}
+ if(t==='bolt'){if(a<=0||b<2||b>200||!Number.isInteger(b))throw Error('PCD 必须大于 0，孔数须为 2–200 的整数');const r=a/2,ang=(c||0)*Math.PI/180,pts=Array.from({length:b},(_,i)=>{const q=ang+2*Math.PI*i/b;return `${i+1}: X ${(r*Math.cos(q)).toFixed(3)} mm, Y ${(r*Math.sin(q)).toFixed(3)} mm`});result=`螺栓孔中心坐标（以圆心为原点）\n${pts.join('\n')}`;expr=''}
+ $('#engCalcResult').textContent=result;window.__engLastExpr=expr;return result;
+}
 function setMode(m,silent){
+  document.body.dataset.mode=m;
+  renderDomainDock(m);
   $$('.mode-tab').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
   $('#lookupPanel').style.display=m==='lookup'?'':'none';
   $('#measurePanel').style.display=m==='measure'?'':'none';
@@ -2474,6 +2909,8 @@ function runSelfTest(){
   const L=[];let pass=0,fail=0;
   const ok=(t,c,extra)=>{if(c)pass++;else fail++;L.push('<span class="'+(c?'ok':'no')+'">'+(c?'✓':'✗')+'</span> '+t+(extra?'　'+esc(extra):''))};
   ok('文件完整：五大功能面板',!!($('#lookupPanel')&&$('#measurePanel')&&$('#calcPanel')&&$('#cadPanel')&&$('#swPanel')));
+  ok('专业工程计算台控件',!!($('#engCalcType')&&$('#engCalcRun')&&$('#engCalcResult')));
+  try{const old=$('#engCalcType').value;$('#engCalcType').value='torque';$('#engA').value=5;$('#engB').value=1450;const z=engCalcCompute();ok('工程公式：电机扭矩计算',z.includes('32.9310')||z.includes('32.931'),'');$('#engCalcType').value=old;engCalcLabels()}catch(e){ok('工程公式计算测试',false,e.message)}
   ok('夹角校准台 + 全屏编辑控件',!!($('#angPanel')&&$('#polyFs')&&$('#pfAngle')&&$('#angApply')));
   const fns=['applyAdjust','nudgeAdjust','applyProAngle','applyProCalib','angApply','angSync','nudgeAngle','polyFsOpen','polyFsClose','polyToggleAngles','runMeasure','exportDXF','exportSVG','cadParseDXF','cadParseSTL','cadParseOBJ','cadParsePLY','cadParseGLTF','cadParseSTEP','cadParseIGES','cadParseSVG','cadParseOFF','cadParseXYZ'];
   const miss=fns.filter(f=>typeof window[f]!=='function');ok('核心函数定义（'+fns.length+' 项）',miss.length===0,miss.length?'缺失：'+miss.join('、'):'');
@@ -2567,6 +3004,7 @@ function cadUIHTML(){
       <button id="cadFit">🎯 适应窗口</button>
       <button id="cadProj">🔭 透视</button>
       <button id="cadModeBtn">🎨 实体+边</button>
+      <button id="cadThemeBtn" data-cad-theme="1" aria-label="切换图纸查看背景">☀️ 浅色背景</button>
       <button id="cadAuto">▶ 自动旋转</button>
       <button id="cadShot">📸 截图</button>
       <button id="cadFull">⛶ 全屏查看</button>
@@ -2849,7 +3287,8 @@ function cadMatrix(){
 }
 function cadRender(){
   const gl=CAD.gl; if(!gl||!CAD.canvas)return;
-  gl.clearColor(0.016,0.031,0.055,1);
+  const light=$('#cadStage')?.dataset.theme==='light';
+  gl.clearColor(...(light?[0.91,0.94,0.97,1]:[0.016,0.031,0.055,1]));
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   if(!CAD.cntTri&&!CAD.cntLine)return;
   const {mvp,nr}=cadMatrix();
@@ -3919,6 +4358,9 @@ function cadEnter(){
   CAD.gl=null;CAD.prog=null;CAD.canvas=null;CAD.vboTri=null;CAD.vboLine=null;
   main.innerHTML=cadUIHTML();
   CAD.model=null;
+  const themeStage=$('#cadStage'),themeBtn=$('#cadThemeBtn');
+  if(themeStage){themeStage.dataset.theme=CAD.stageTheme||'dark'}
+  if(themeBtn){const syncTheme=()=>{const light=themeStage?.dataset.theme==='light';themeBtn.textContent=light?'🌙 深色背景':'☀️ 浅色背景';themeBtn.setAttribute('aria-pressed',String(light));if(CAD.gl)cadRender()};themeBtn.onclick=()=>{CAD.stageTheme=themeStage?.dataset.theme==='light'?'dark':'light';if(themeStage)themeStage.dataset.theme=CAD.stageTheme;syncTheme()};syncTheme()}
   if(cadInitGL()){
     cadBindPointer();
     cadWatchSize();
@@ -4037,7 +4479,13 @@ if(window.ResizeObserver){
   if(sc){try{new ResizeObserver(()=>{if(measureShape==='free')resizeCanvas()}).observe(sc)}catch(e){}}
 }
 
-initCalculator();loadLogs();onSearch(false);
+// Professional engineering calculator bindings
+$('#engCalcType')?.addEventListener('change',()=>{engCalcLabels();$('#engCalcResult').textContent='参数类型已切换，请检查输入后运行。'});
+$('#engCalcRun')?.addEventListener('click',()=>{try{engCalcCompute()}catch(e){$('#engCalcResult').textContent='参数错误：'+e.message;toast(e.message)}});
+$('#engCalcToExpr')?.addEventListener('click',()=>{if(!window.__engLastExpr){toast('当前计算没有可发送的表达式');return}$('#calcExpr').value=window.__engLastExpr;updateCalcResult();toast('表达式已发送到科学计算器')});
+$('#engCalcReset')?.addEventListener('click',()=>{const v={torque:[5,1450,0,0],stress:[12000,100,0,0],shaft:[30,0,0,0],gear:[20,60,1450,0],power:[32,1450,0,0],bolt:[100,8,0,0]}[$('#engCalcType').value];['A','B','C','D'].forEach((k,i)=>$('#eng'+k).value=v[i]);engCalcLabels();$('#engCalcResult').textContent='已恢复默认参数。'});
+engCalcLabels();
+initCalculator();loadLogs();onSearch(false);renderDomainDock('lookup');document.body.dataset.mode='lookup';
 </script>
 </body>
 </html>
