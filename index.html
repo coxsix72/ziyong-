@@ -10,7 +10,8 @@
 body{background:var(--bg);color:var(--txt);font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:60px;-webkit-font-smoothing:antialiased}
 header{position:relative;padding:18px 16px 14px;text-align:center;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#111a26,#0d1520)}
 header h1{font-size:19px;font-weight:700;margin-bottom:4px;padding:0 68px}
-header p{font-size:12px;color:var(--mut);margin-bottom:12px}
+header p{font-size:12px;color:var(--mut);margin-bottom:8px}
+.ver-badge{display:inline-block;margin:0 auto 12px;padding:3px 10px;border-radius:20px;background:#12233a;border:1px solid #1f4570;color:#66a9ff;font-size:11px;font-family:monospace}
 .history-btn{position:absolute;top:10px;right:10px;z-index:20;display:flex;align-items:center;gap:4px;padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:#142131;color:#b8cbdc;font-size:12px;cursor:pointer;font-family:inherit}
 .history-btn .badge{min-width:18px;height:18px;padding:0 5px;border-radius:10px;background:#1e6fd9;color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
 .nav-back{position:absolute;top:10px;left:10px;z-index:20;display:flex;align-items:center;gap:4px;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:#142131;color:#b8cbdc;font-size:12px;cursor:pointer;font-family:inherit}
@@ -37,7 +38,7 @@ main{max-width:900px;margin:0 auto;padding:16px}
 .view-tabs button{flex:1;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:13px;cursor:pointer;font-family:inherit}
 .view-tabs button.on{background:#17324d;color:var(--acc);border-color:var(--acc)}
 .view3d-ctrl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.view3d-ctrl button{flex:1;min-width:76px;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:#b8cbdc;font-size:12px;cursor:pointer;font-family:inherit}
+.view3d-ctrl button{flex:1 1 auto;min-width:72px;padding:8px 6px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:#b8cbdc;font-size:11.5px;cursor:pointer;font-family:inherit;white-space:nowrap}
 .view3d-ctrl button.on{background:#16324c;color:var(--acc);border-color:var(--acc)}
 .r-info h2{font-size:19px;font-weight:700}
 .r-info .en{font-size:12px;color:var(--mut);margin-bottom:8px}
@@ -79,9 +80,21 @@ main{max-width:900px;margin:0 auto;padding:16px}
 .sketch-toolbar button{padding:5px 11px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:12px;cursor:pointer;font-family:inherit}
 .sketch-toolbar button.on{background:#17324d;color:var(--acc);border-color:var(--acc)}
 #sketchCanvas{width:100%;height:300px;display:block;border-radius:8px;background:#08101a;border:1px solid var(--line);touch-action:none}
-.adjust-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.adjust-row select,.adjust-row input{padding:6px 9px;border-radius:6px;border:1px solid var(--line);background:#0a121c;color:var(--txt);font-size:13px;outline:none}
-.adjust-row button{padding:6px 13px;border-radius:6px;border:0;background:#1e6fd9;color:#fff;font-size:12px;cursor:pointer}
+.param-adjust h4{margin:0 0 8px;font-size:13px;color:var(--txt)}
+.adj-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.adj-field{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--mut);min-width:0}
+.adj-field select{width:100%;min-height:42px;padding:10px;border-radius:8px;border:1px solid var(--line);background:#0a121c;color:var(--txt);font-size:14px;outline:none;font-family:inherit}
+.adj-value-row{display:flex;gap:8px;margin-top:8px;align-items:stretch}
+.adj-value-row input{flex:1 1 auto;min-width:0;min-height:44px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:#0a121c;color:var(--txt);font-size:16px;outline:none;font-family:monospace}
+.adj-value-row input:focus{border-color:var(--acc)}
+.adj-apply{flex:0 0 auto;min-width:92px;min-height:44px;border:0;border-radius:8px;background:linear-gradient(135deg,#1e6fd9,#1155aa);color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;touch-action:manipulation}
+.adj-apply:active{filter:brightness(1.2)}
+.adj-nudge{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.adj-nudge button{min-width:54px;min-height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:14px;font-family:monospace;cursor:pointer;touch-action:manipulation}
+.adj-nudge button:active{background:#17324d;color:var(--acc)}
+.adj-nudge span{font-size:11px;color:#6d8399}
+.adj-res{margin-top:10px;font-size:12px;line-height:1.7;color:#9fb6cc;background:#0a121c;border:1px solid var(--line);border-radius:8px;padding:8px 10px;white-space:pre-line;word-break:normal;overflow-wrap:anywhere}
+.adj-res b{color:var(--acc2)}
 .calc-box{max-width:520px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
 .calc-display{background:#0a121c;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
 .calc-expr{width:100%;background:transparent;border:0;color:var(--txt);font-size:20px;text-align:right;outline:none;font-family:monospace}
@@ -129,18 +142,59 @@ main{max-width:900px;margin:0 auto;padding:16px}
 .export-actions button{width:100%;padding:11px;border-radius:9px;border:0;color:#fff;font-size:14px;font-weight:600;background:linear-gradient(135deg,#1e6fd9,#1155aa)}
 .export-actions button.sec{background:linear-gradient(135deg,#15a37f,#0d7a5f)}
 .export-actions button.gray{background:linear-gradient(135deg,#33465c,#243345)}
+.edge-legend{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 10px;font-size:12px;color:#b8cbdc}
+.edge-legend i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+body.fs-lock{overflow:hidden}
+#fs3d{position:fixed;inset:0;z-index:2000;display:none;flex-direction:column;background:radial-gradient(circle at 50% 35%,#0c1926,#050a10 70%)}
+#fs3d.open{display:flex}
+.fs3d-top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.fs3d-top .t{font-size:14px;font-weight:600;color:#cfe0f0}
+.fs3d-top button{padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:#142131;color:#b8cbdc;font-size:12px;font-family:inherit;cursor:pointer}
+#fs3dCanvas{flex:1 1 auto;width:100%;min-height:0;display:block;touch-action:none;cursor:grab}
+.fs3d-bottom{flex:0 0 auto;padding:10px 14px 16px;border-top:1px solid var(--line)}
+.fs3d-ctrl{display:flex;gap:8px}
+.fs3d-ctrl button{flex:1;padding:10px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:#b8cbdc;font-size:13px;font-family:inherit;cursor:pointer}
+.fs3d-ctrl button.on{background:#16324c;color:var(--acc);border-color:var(--acc)}
 @media(max-width:560px){header h1{font-size:17px;padding:0 58px}.r-head{flex-direction:column;text-align:center}.r-svg{width:180px;height:150px}#sketchCanvas{height:260px}}
+
+/* ===== 第四功能：CAD / 3D 查看器 ===== */
+.cad-bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.cad-bar button{padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:#cfe0f0;font-size:13px;font-family:inherit;cursor:pointer}
+.cad-bar button.pri{background:linear-gradient(135deg,#1e6fd9,#1155aa);border-color:#2b7fe0;color:#fff;font-weight:600}
+#cadFile{display:none}
+.cad-hint{text-align:center;font-size:11.5px;color:#6d8399;margin-top:8px;line-height:1.6}
+.cad-wrap{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.cad-stage{position:relative;height:min(60vh,540px);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:radial-gradient(circle at 50% 38%,#0b1724,#050a10 72%)}
+#cadCanvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.cad-hud{position:absolute;left:10px;top:10px;font-size:11.5px;color:#8fa8bf;pointer-events:none;line-height:1.55;white-space:pre-line;text-shadow:0 1px 3px #000}
+.cad-badge{position:absolute;right:10px;top:10px;font-size:11px;padding:4px 9px;border-radius:6px;background:rgba(18,32,46,.82);border:1px solid var(--line);color:#9fb4c9}
+.cad-drop{position:absolute;inset:6px;display:none;align-items:center;justify-content:center;background:rgba(9,20,31,.88);color:#9fd0ff;font-size:14px;border:2px dashed var(--acc);border-radius:10px;z-index:6}
+.cad-drop.on{display:flex}
+.cad-ctrl{display:flex;flex-wrap:wrap;gap:8px}
+.cad-ctrl button{flex:1 1 28%;padding:9px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:#b8cbdc;font-size:12px;font-family:inherit;white-space:nowrap;cursor:pointer}
+.cad-ctrl button.on{background:#16324c;color:var(--acc);border-color:var(--acc)}
+.cad-tips{text-align:center;font-size:11.5px;color:#6d8399}
+.cad-err{margin:10px 0;padding:12px 14px;border:1px solid #6b3a3a;border-radius:10px;background:#1d1216;color:#e8b6b6;font-size:12.5px;line-height:1.7}
+.cad-err h4{margin:0 0 6px;font-size:13.5px;color:#ffb4b4}
+.cad-err button{margin-top:8px;padding:6px 12px;border-radius:6px;border:1px solid #6b3a3a;background:#2a1a1e;color:#e8b6b6;font-size:12px;font-family:inherit}
+.cad-wrap.fs{position:fixed;inset:0;z-index:2500;background:#050a10;padding:8px;gap:6px;margin:0}
+.cad-wrap.fs .cad-stage{flex:1 1 auto;height:auto;border-radius:8px}
+.cad-wrap.fs .cad-tips{display:none}
+.cad-wrap.fs .cad-ctrl{gap:6px}
+.cad-wrap.fs .cad-ctrl button{flex:1 1 22%;font-size:11.5px;padding:11px 3px}
 </style>
 </head><body>
 <header>
   <button class="nav-back" id="btnBack">← 返回</button>
   <button class="history-btn" id="btnHistory"><span>🕘</span><span>记录</span><span class="badge" id="historyBadge">0</span></button>
   <h1>几何公式与 CAD 助手</h1>
-  <p>2D/3D 立体可视化 · 公式查询 · 实测绘图与面积 · 手绘转 CAD · 函数计算器</p>
+  <p>公式查询 · 实测绘图与面积 · 函数计算器 · 全格式 CAD / 3D 图纸查看</p>
+  <div class="ver-badge" id="verBadge">版本 v2.2 · 2026-12-18 · 12 种模型格式 + 3D</div>
   <div class="mode-tabs">
     <button class="mode-tab on" data-mode="lookup">📖 公式查询 (2D/3D)</button>
     <button class="mode-tab" data-mode="measure">📐 实测绘图 / CAD</button>
     <button class="mode-tab" data-mode="calc">🧮 函数计算器</button>
+    <button class="mode-tab" data-mode="cad">📂 图纸查看 / 3D</button>
   </div>
   <div id="lookupPanel">
     <div class="bar"><input id="q" placeholder="如：三角形、等腰三角形、圆、圆柱…"><button id="go">生成</button></div>
@@ -162,12 +216,19 @@ main{max-width:900px;margin:0 auto;padding:16px}
       </div>
       <div class="param-adjust">
         <h4>精确参数调整（任意多边形模式）</h4>
-        <div class="adjust-row">
-          <select id="selEdge"></select>
-          <input id="inpEdgeVal" type="number" placeholder="数值" step="any" style="width:90px">
-          <select id="selParamType"><option value="length">修改边长 (mm)</option><option value="angle">修改与下一边转角 (°)</option></select>
-          <button id="btnApplyAdjust">应用</button>
+        <div class="adj-grid">
+          <label class="adj-field">选择边<select id="selEdge"></select></label>
+          <label class="adj-field">调整方式<select id="selParamType"><option value="length">修改边长 (mm)</option><option value="angle">修改与下一边转角 (°)</option></select></label>
         </div>
+        <div class="adj-value-row">
+          <input id="inpEdgeVal" type="number" inputmode="decimal" step="any" placeholder="输入数值">
+          <button id="btnApplyAdjust" class="adj-apply">应用</button>
+        </div>
+        <div class="adj-nudge" id="adjNudge">
+          <button data-d="-10">−10</button><button data-d="-1">−1</button><button data-d="1">+1</button><button data-d="10">+10</button>
+          <span>不用输入也能微调所选边</span>
+        </div>
+        <div class="adj-res" id="adjResult">先在画布上点出 ≥3 个顶点，然后选一条边，输入数值点「应用」。</div>
       </div>
     </div>
     <div class="btn-row">
@@ -175,6 +236,14 @@ main{max-width:900px;margin:0 auto;padding:16px}
       <button class="measure-go alt" id="btnExportDXF">📄 生成 CAD 图纸 (.dxf)</button>
       <button class="measure-go gray" id="btnExportSVG">🖼 下载 SVG</button>
     </div>
+  </div>
+  <div id="cadPanel" style="display:none">
+    <div class="cad-bar">
+      <button class="pri" id="cadOpen">📂 打开图纸文件</button>
+      <button id="cadDemoBtn">🎲 示例零件</button>
+    </div>
+    <input type="file" id="cadFile" accept=".dxf,.dwg,.stl,.obj,.ply,.gltf,.glb,.step,.stp,.iges,.igs,.svg,.off,.xyz,.asc,.pts">
+    <div class="cad-hint">支持 DXF · STL · OBJ · PLY · GLTF/GLB · STEP · IGES · OFF · XYZ 点云 · SVG（DWG 请先另存为 DXF）</div>
   </div>
   <div id="calcPanel" style="display:none">
     <div class="calc-box">
@@ -230,6 +299,19 @@ main{max-width:900px;margin:0 auto;padding:16px}
   </div>
 </div>
 
+<div id="fs3d">
+  <div class="fs3d-top"><span class="t" id="fs3dTitle">3D 立体视图</span><button id="fs3dClose">✕ 退出全屏</button></div>
+  <canvas id="fs3dCanvas"></canvas>
+  <div class="fs3d-bottom">
+    <div class="edge-legend" id="fs3dLegend"></div>
+    <div class="fs3d-ctrl">
+      <button id="fs3dAuto" class="on">⏸ 自动旋转</button>
+      <button id="fs3dReset">↺ 重置</button>
+      <button id="fs3dIn">＋</button>
+      <button id="fs3dOut">－</button>
+    </div>
+  </div>
+</div>
 <script>
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
 const F=x=>{if(!isFinite(x))return '—';const r=Math.round(x*10000)/10000;return String(r)};
@@ -241,7 +323,7 @@ const SVGS={
 tri:`<svg viewBox="0 0 200 160"><polygon points="100,20 25,140 175,140" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/></svg>`,
 iso:`<svg viewBox="0 0 200 160"><polygon points="100,20 25,140 175,140" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/><line x1="100" y1="20" x2="100" y2="140" stroke="#f5a623" stroke-dasharray="5 5" stroke-width="1.8"/></svg>`,
 equi:`<svg viewBox="0 0 200 160"><polygon points="100,20 25,140 175,140" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/></svg>`,
-right:`<svg viewBox="0 0 200 160"><polygon points="40,25 40,135 170,135" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/></svg>`,
+right:`<svg viewBox="0 0 200 160"><polygon points="40,25 40,135 170,135" fill="rgba(63,169,255,.08)" stroke="none"/><line x1="40" y1="25" x2="40" y2="135" stroke="#ff5d5d" stroke-width="3.6" stroke-linecap="round"/><line x1="40" y1="135" x2="170" y2="135" stroke="#35d07f" stroke-width="3.6" stroke-linecap="round"/><line x1="40" y1="25" x2="170" y2="135" stroke="#3fa9ff" stroke-width="2.4"/><text x="24" y="84" fill="#ff5d5d" font-size="13" font-weight="bold">a</text><text x="98" y="152" fill="#35d07f" font-size="13" font-weight="bold">b</text></svg>`,
 rect:`<svg viewBox="0 0 200 160"><rect x="35" y="45" width="130" height="70" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/></svg>`,
 square:`<svg viewBox="0 0 200 160"><rect x="50" y="30" width="100" height="100" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/></svg>`,
 para:`<svg viewBox="0 0 200 160"><polygon points="25,130 145,130 175,45 55,45" fill="rgba(63,169,255,.1)" stroke="#3fa9ff" stroke-width="2.5"/></svg>`,
@@ -267,8 +349,10 @@ function prism3D(pts2d,H){
   faces.push(Array.from({length:n},(_,i)=>i));
   faces.push(Array.from({length:n},(_,i)=>n+i));
   for(let i=0;i<n;i++){const j=(i+1)%n;faces.push([i,j,n+j,n+i]);edges.push([i,j],[n+i,n+j],[i,n+i]);}
-  return {verts,faces,edges};
+  return {verts,faces,edges,base:pts2d,cx,cy,h:H};
 }
+// 取棱柱底面第 i 个顶点在三维世界里的坐标（top=true 取顶面）
+function pvertex(m,i,top){return [m.base[i][0]-m.cx,(top?1:-1)*m.h/2,m.base[i][1]-m.cy];}
 function circlePts(r,n=28){const a=[];for(let i=0;i<n;i++){const t=i*2*Math.PI/n;a.push([r*Math.cos(t),r*Math.sin(t)]);}return a;}
 function ellipsePts(a,b,n=28){const p=[];for(let i=0;i<n;i++){const t=i*2*Math.PI/n;p.push([a*Math.cos(t),b*Math.sin(t)]);}return p;}
 function sectorPts(r,deg,n=16){const p=[[0,0]],rad=deg*Math.PI/180;for(let i=0;i<=n;i++){const t=rad*i/n;p.push([r*Math.cos(t),r*Math.sin(t)]);}return p;}
@@ -311,8 +395,8 @@ function torus3D(R,r,seg=28,tube=12){
 {id:'triangle',name:'三角形',en:'Triangle',keys:['三角形','三角','triangle','tri'],svg:SVGS.tri,params:[{k:'a',n:'边 a=BC',d:6},{k:'b',n:'边 b=CA',d:8},{k:'c',n:'边 c=AB',d:10},{k:'H',n:'立体拉伸高度 H',d:6}],calc(v){const {a,b,c}=v,out=[];if(a+b<=c||a+c<=b||b+c<=a)return[st('校验','a+b>c等','不满足','','不能构成三角形')];const p=(a+b+c)/2;out.push(st('半周长 p','p=(a+b+c)/2',`(${F(a)}+${F(b)}+${F(c)})/2`,'',`p=${F(p)}`));const S=Math.sqrt(p*(p-a)*(p-b)*(p-c));out.push(st('面积 S','S=√[p(p−a)(p−b)(p−c)]',`√[${F(p)}×${F(p-a)}×${F(p-b)}×${F(p-c)}]`,'',`S=${F(S)}`));const A=ang(a,b,c),B=ang(b,c,a),C=ang(c,a,b);out.push(st('角 A','cosA=(b²+c²−a²)/(2bc)','','',`A≈${F(A)}°`));out.push(st('角 B','cosB=(a²+c²−b²)/(2ac)','','',`B≈${F(B)}°`));out.push(st('角 C','C=180°−A−B','','',`C≈${F(C)}°`));out.push(st('周长','C=a+b+c',`${F(a)}+${F(b)}+${F(c)}`,'',`C=${F(a+b+c)}`));return out},model3d(v){const {a,b,c,H}=v;if(a+b<=c||a+c<=b||b+c<=a)return prism3D([[0,0],[a,0],[a/2,1]],H||5);const xC=(c*c+a*a-b*b)/(2*a),yC=Math.sqrt(Math.max(0,c*c-xC*xC));return prism3D([[0,0],[a,0],[xC,yC]],H||5)},calc3d(v){const {a,b,c,H}=v;if(a+b<=c||a+c<=b||b+c<=a)return[st('3D 校验','无效三角形','','','无法生成三棱柱')];const p=(a+b+c)/2,Sb=Math.sqrt(p*(p-a)*(p-b)*(p-c));const V=Sb*H,Sl=(a+b+c)*H,St=2*Sb+Sl;return[st('三棱柱体积 V','V=S底×H',`${F(Sb)}×${F(H)}`,'',`V=${F(V)}`),st('侧面积 S侧','S侧=C底×H',`${F(a+b+c)}×${F(H)}`,'',`S侧=${F(Sl)}`),st('表面积 S表','S表=2S底+S侧',`2×${F(Sb)}+${F(Sl)}`,'',`S表=${F(St)}`)]}},
 {id:'isosceles',name:'等腰三角形',en:'Isosceles Triangle',keys:['等腰三角形','等腰','isosceles'],svg:SVGS.iso,params:[{k:'a',n:'底边 a',d:6},{k:'b',n:'腰 b',d:5},{k:'H',n:'立体高度 H',d:6}],calc(v){const {a,b}=v;if(a>=2*b)return[st('校验','a<2b','','','底边太长')];const h=Math.sqrt(b*b-(a/2)**2),S=a*h/2,al=Math.atan2(h,a/2)*180/Math.PI;return[st('高 h','√(b²−(a/2)²)','','',`h=${F(h)}`),st('面积 S','(a×h)/2',`(${F(a)}×${F(h)})/2`,'',`S=${F(S)}`),st('底角 α','tanα=h/(a/2)','','',`α≈${F(al)}°`),st('顶角 β','180°−2α','','',`β≈${F(180-2*al)}°`)]},model3d(v){const {a,b,H}=v;const h=Math.sqrt(Math.max(0.01,b*b-(a/2)**2));return prism3D([[-a/2,0],[a/2,0],[0,h]],H||5)},calc3d(v){const {a,b,H}=v;const h=Math.sqrt(Math.max(0.01,b*b-(a/2)**2)),Sb=a*h/2,V=Sb*H,Sl=(a+2*b)*H,St=2*Sb+Sl;return[st('三棱柱体积 V','S底×H',`${F(Sb)}×${F(H)}`,'',`V=${F(V)}`),st('侧面积','(a+2b)×H',`${F(a+2*b)}×${F(H)}`,'',`S侧=${F(Sl)}`),st('表面积','2S底+S侧','','',`S表=${F(St)}`)]}},
 {id:'equilateral',name:'等边三角形',en:'Equilateral Triangle',keys:['等边三角形','等边','正三角形','equilateral'],svg:SVGS.equi,params:[{k:'a',n:'边长 a',d:6},{k:'H',n:'立体高度 H',d:6}],calc(v){const a=v.a,h=Math.sqrt(3)/2*a,S=Math.sqrt(3)/4*a*a;return[st('高 h','√3/2×a',`0.866025×${F(a)}`,'',`h≈${F(h)}`),st('面积 S','√3/4×a²',`0.433013×${F(a*a)}`,'',`S≈${F(S)}`),st('内角','60°','','','60°')]},model3d(v){const a=v.a,H=v.H||5,h=Math.sqrt(3)/2*a;return prism3D([[-a/2,0],[a/2,0],[0,h]],H)},calc3d(v){const a=v.a,H=v.H||5,Sb=Math.sqrt(3)/4*a*a,V=Sb*H,Sl=3*a*H,St=2*Sb+Sl;return[st('三棱柱体积 V','S底×H',`${F(Sb)}×${F(H)}`,'',`V=${F(V)}`),st('侧面积','3a×H','','',`S侧=${F(Sl)}`),st('表面积','2S底+S侧','','',`S表=${F(St)}`)]}},
-{id:'right',name:'直角三角形',en:'Right Triangle',keys:['直角三角形','直角','right'],svg:SVGS.right,params:[{k:'a',n:'直角边 a',d:3},{k:'b',n:'直角边 b',d:4},{k:'H',n:'立体高度 H',d:5}],calc(v){const {a,b}=v,c=Math.sqrt(a*a+b*b);return[st('斜边 c','√(a²+b²)','','',`c=${F(c)}`),st('面积 S','(a×b)/2','','',`S=${F(a*b/2)}`)]},model3d(v){const {a,b,H}=v;return prism3D([[0,0],[a,0],[0,b]],H||5)},calc3d(v){const {a,b,H}=v,Sb=a*b/2,V=Sb*H,c=Math.sqrt(a*a+b*b),Sl=(a+b+c)*H,St=2*Sb+Sl;return[st('三棱柱体积','S底×H','','',`V=${F(V)}`),st('侧面积','C底×H','','',`S侧=${F(Sl)}`),st('表面积','2S底+S侧','','',`S表=${F(St)}`)]}},
-{id:'rect',name:'矩形',en:'Rectangle',keys:['矩形','长方形','rect','rectangle'],svg:SVGS.rect,params:[{k:'a',n:'长 a',d:8},{k:'b',n:'宽 b',d:5},{k:'H',n:'立体高度 H',d:6}],calc(v){const {a,b}=v;return[st('面积 S','a×b',`${F(a)}×${F(b)}`,'',`S=${F(a*b)}`),st('周长','2(a+b)','','',`C=${F(2*(a+b))}`)]},model3d(v){const {a,b,H}=v;return prism3D([[0,0],[a,0],[a,b],[0,b]],H||5)},calc3d(v){const {a,b,H}=v,Sb=a*b,V=Sb*H,Sl=2*(a+b)*H,St=2*Sb+Sl;return[st('长方体体积 V','a×b×H',`${F(a)}×${F(b)}×${F(H)}`,'',`V=${F(V)}`),st('侧面积','2(a+b)H','','',`S侧=${F(Sl)}`),st('表面积','2(ab+aH+bH)','','',`S表=${F(St)}`)]}},
+{id:'right',name:'直角三角形',en:'Right Triangle',keys:['直角三角形','直角','right'],svg:SVGS.right,params:[{k:'a',n:'直角边 a',d:3},{k:'b',n:'直角边 b',d:4},{k:'H',n:'立体高度 H',d:5}],calc(v){const {a,b}=v,c=Math.sqrt(a*a+b*b);return[st('斜边 c','√(a²+b²)','','',`c=${F(c)}`),st('面积 S','(a×b)/2','','',`S=${F(a*b/2)}`)]},model3d(v){const a=v.a,b=v.b,m=prism3D([[0,0],[a,0],[0,b]],v.H||5);const P=(i,t)=>pvertex(m,i,t);m.hl=[{p1:P(0,0),p2:P(1,0),c:EDGE_RED,w:4.2,lab:'a'},{p1:P(0,1),p2:P(1,1),c:EDGE_RED,w:3.2},{p1:P(0,0),p2:P(2,0),c:EDGE_GREEN,w:4.2,lab:'b'},{p1:P(0,1),p2:P(2,1),c:EDGE_GREEN,w:3.2},{p1:P(0,0),p2:P(0,1),c:EDGE_YELLOW,w:4.2,lab:'H'},{p1:P(1,0),p2:P(1,1),c:EDGE_YELLOW,w:3.2},{p1:P(2,0),p2:P(2,1),c:EDGE_YELLOW,w:3.2}];return m},calc3d(v){const {a,b,H}=v,Sb=a*b/2,V=Sb*H,c=Math.sqrt(a*a+b*b),Sl=(a+b+c)*H,St=2*Sb+Sl;return[st('三棱柱体积','S底×H','','',`V=${F(V)}`),st('侧面积','C底×H','','',`S侧=${F(Sl)}`),st('表面积','2S底+S侧','','',`S表=${F(St)}`)]}},
+{id:'rect',name:'矩形',en:'Rectangle',keys:['矩形','长方形','rect','rectangle'],svg:SVGS.rect,params:[{k:'a',n:'长 a',d:8},{k:'b',n:'宽 b',d:5},{k:'H',n:'立体高度 H',d:6}],calc(v){const {a,b}=v;return[st('面积 S','a×b',`${F(a)}×${F(b)}`,'',`S=${F(a*b)}`),st('周长','2(a+b)','','',`C=${F(2*(a+b))}`)]},model3d(v){const a=v.a,b=v.b,m=prism3D([[0,0],[a,0],[a,b],[0,b]],v.H||5);const P=(i,t)=>pvertex(m,i,t);m.hl=[{p1:P(0,0),p2:P(1,0),c:EDGE_RED,w:4.2,lab:'a'},{p1:P(3,0),p2:P(2,0),c:EDGE_RED,w:3.2},{p1:P(0,1),p2:P(1,1),c:EDGE_RED,w:3.2},{p1:P(1,0),p2:P(2,0),c:EDGE_GREEN,w:4.2,lab:'b'},{p1:P(0,0),p2:P(3,0),c:EDGE_GREEN,w:3.2},{p1:P(1,1),p2:P(2,1),c:EDGE_GREEN,w:3.2},{p1:P(0,0),p2:P(0,1),c:EDGE_YELLOW,w:4.2,lab:'H'},{p1:P(1,0),p2:P(1,1),c:EDGE_YELLOW,w:3.2},{p1:P(2,0),p2:P(2,1),c:EDGE_YELLOW,w:3.2},{p1:P(3,0),p2:P(3,1),c:EDGE_YELLOW,w:3.2}];return m},calc3d(v){const {a,b,H}=v,Sb=a*b,V=Sb*H,Sl=2*(a+b)*H,St=2*Sb+Sl;return[st('长方体体积 V','a×b×H',`${F(a)}×${F(b)}×${F(H)}`,'',`V=${F(V)}`),st('侧面积','2(a+b)H','','',`S侧=${F(Sl)}`),st('表面积','2(ab+aH+bH)','','',`S表=${F(St)}`)]}},
 {id:'square',name:'正方形',en:'Square',keys:['正方形','square','sq'],svg:SVGS.square,params:[{k:'a',n:'边长 a',d:6},{k:'H',n:'立体高度 H',d:6}],calc(v){const a=v.a;return[st('面积 S','a²',`${F(a*a)}`,'',`S=${F(a*a)}`),st('周长','4a','','',`C=${F(4*a)}`),st('对角线','√2a','','',`d≈${F(Math.SQRT2*a)}`)]},model3d(v){const {a,H}=v;return prism3D([[0,0],[a,0],[a,a],[0,a]],H||5)},calc3d(v){const {a,H}=v,V=a*a*H,Sl=4*a*H,St=6*a*a;return[st('正四棱柱体积','a²×H','','',`V=${F(V)}`),st('侧面积','4aH','','',`S侧=${F(Sl)}`),st('表面积','2a²+4aH','','',`S表=${F(2*a*a+Sl)}`)]}},
 {id:'para',name:'平行四边形',en:'Parallelogram',keys:['平行四边形','平行','para'],svg:SVGS.para,params:[{k:'a',n:'底 a',d:8},{k:'h',n:'高 h',d:4},{k:'b',n:'斜边 b',d:5},{k:'H',n:'立体高度 H',d:6}],calc(v){const {a,h}=v;return[st('面积 S','a×h',`${F(a)}×${F(h)}`,'',`S=${F(a*h)}`)]},model3d(v){const {a,h,b,H}=v,off=Math.sqrt(Math.max(0,b*b-h*h));return prism3D([[0,0],[a,0],[a+off,h],[off,h]],H||5)},calc3d(v){const {a,h,b,H}=v,Sb=a*h,V=Sb*H,Sl=2*(a+b)*H,St=2*Sb+Sl;return[st('平行六面体体积','S底×H','','',`V=${F(V)}`),st('侧面积','2(a+b)H','','',`S侧=${F(Sl)}`),st('表面积','2S底+S侧','','',`S表=${F(St)}`)]}},
 {id:'trap',name:'梯形',en:'Trapezoid',keys:['梯形','trapezoid','trap'],svg:SVGS.trap,params:[{k:'a',n:'上底 a',d:4},{k:'b',n:'下底 b',d:8},{k:'h',n:'高 h',d:3},{k:'H',n:'立体高度 H',d:5}],calc(v){const {a,b,h}=v;if(b<=a)return[st('校验','b>a','','','下底需大于上底')];const S=(a+b)*h/2,l=Math.sqrt(((b-a)/2)**2+h*h);return[st('面积 S','(a+b)h/2','','',`S=${F(S)}`),st('腰长 l','√[((b−a)/2)²+h²]','','',`l=${F(l)}`)]},model3d(v){const {a,b,h,H}=v,off=(b-a)/2;return prism3D([[off,0],[off+a,0],[b,h],[0,h]],H||5)},calc3d(v){const {a,b,h,H}=v,Sb=(a+b)*h/2,V=Sb*H,Sl=(a+b+2*Math.sqrt(((b-a)/2)**2+h*h))*H,St=2*Sb+Sl;return[st('四棱柱体积','S底×H','','',`V=${F(V)}`),st('侧面积','C底×H','','',`S侧=${F(Sl)}`),st('表面积','2S底+S侧','','',`S表=${F(St)}`)]}},
@@ -329,48 +413,63 @@ function torus3D(R,r,seg=28,tube=12){
 {id:'sphere',name:'球',en:'Sphere',keys:['球','球体','sphere'],svg:SVGS.sphere,params:[{k:'r',n:'半径 r',d:3}],calc(v){const r=v.r;return[st('体积 V','4/3πr³','','',`V≈${F(4/3*Math.PI*r**3)}`),st('表面积 S','4πr²','','',`S≈${F(4*Math.PI*r*r)}`)]},model3d(v){return sphere3D(v.r||3)},calc3d(v){const r=v.r;return[st('大圆周长','2πr','','',`C≈${F(2*Math.PI*r)}`),st('体积 V','4/3πr³','','',`V≈${F(4/3*Math.PI*r**3)}`),st('表面积','4πr²','','',`S≈${F(4*Math.PI*r*r)}`)]}}
 ];
 
-const v3d={canvas:null,ctx:null,rotX:-0.45,rotY:0.6,zoom:1,auto:true,model:null,rafId:0};
+const v3d={canvas:null,ctx:null,fsCanvas:null,fsCtx:null,rotX:-0.45,rotY:0.6,zoom:1,auto:true,model:null,rafId:0};
+const EDGE_RED='#ff5d5d',EDGE_GREEN='#35d07f',EDGE_YELLOW='#f5c623';
 
 function stop3D(){
   if(v3d.rafId){cancelAnimationFrame(v3d.rafId);v3d.rafId=0;}
   v3d.canvas=null;v3d.ctx=null;v3d.model=null;
+  v3d.fsCanvas=null;v3d.fsCtx=null;
+  const box=$('#fs3d');if(box)box.classList.remove('open');
+  document.body.classList.remove('fs-lock');
+}
+
+function bind3DPointer(canvas){
+  if(!canvas||canvas.dataset.b)return;canvas.dataset.b='1';
+  let dragging=false,lx=0,ly=0,pid=null;
+  canvas.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    dragging=true;pid=e.pointerId;
+    try{canvas.setPointerCapture(pid)}catch(_){}
+    lx=e.clientX;ly=e.clientY;canvas.style.cursor='grabbing';
+    e.preventDefault();
+  });
+  canvas.addEventListener('pointermove',e=>{
+    if(!dragging)return;
+    e.preventDefault();
+    v3d.rotY+=(e.clientX-lx)*0.012;
+    v3d.rotX=Math.max(-1.4,Math.min(1.4,v3d.rotX+(e.clientY-ly)*0.012));
+    lx=e.clientX;ly=e.clientY;render3D();
+  });
+  const stopDrag=()=>{
+    if(!dragging)return;dragging=false;
+    if(pid!==null){try{if(canvas.hasPointerCapture&&canvas.hasPointerCapture(pid))canvas.releasePointerCapture(pid)}catch(_){}}
+    pid=null;canvas.style.cursor='grab';
+  };
+  canvas.addEventListener('pointerup',stopDrag);
+  canvas.addEventListener('pointercancel',stopDrag);
+  canvas.addEventListener('lostpointercapture',stopDrag);
+  canvas.addEventListener('wheel',e=>{
+    e.preventDefault();
+    v3d.zoom=Math.max(0.4,Math.min(3,v3d.zoom*(e.deltaY>0?0.92:1.08)));
+    render3D();
+  },{passive:false});
 }
 
 function init3DCanvas(canvas){
   v3d.canvas=canvas;v3d.ctx=canvas.getContext('2d');
-  if(!canvas.dataset.b){
-    canvas.dataset.b='1';
-    let dragging=false,lx=0,ly=0,pid=null;
-    canvas.addEventListener('pointerdown',e=>{
-      if(e.pointerType==='mouse'&&e.button!==0)return;
-      dragging=true;pid=e.pointerId;
-      try{canvas.setPointerCapture(pid)}catch(_){}
-      lx=e.clientX;ly=e.clientY;canvas.style.cursor='grabbing';
-      e.preventDefault();
-    });
-    canvas.addEventListener('pointermove',e=>{
-      if(!dragging)return;
-      e.preventDefault();
-      v3d.rotY+=(e.clientX-lx)*0.012;
-      v3d.rotX=Math.max(-1.4,Math.min(1.4,v3d.rotX+(e.clientY-ly)*0.012));
-      lx=e.clientX;ly=e.clientY;render3D();
-    });
-    const stopDrag=()=>{
-      if(!dragging)return;dragging=false;
-      if(pid!==null){try{if(canvas.hasPointerCapture&&canvas.hasPointerCapture(pid))canvas.releasePointerCapture(pid)}catch(_){}}
-      pid=null;canvas.style.cursor='grab';
-    };
-    canvas.addEventListener('pointerup',stopDrag);
-    canvas.addEventListener('pointercancel',stopDrag);
-    canvas.addEventListener('lostpointercapture',stopDrag);
-    canvas.addEventListener('wheel',e=>{
-      e.preventDefault();
-      v3d.zoom=Math.max(0.4,Math.min(3,v3d.zoom*(e.deltaY>0?0.92:1.08)));
-      render3D();
-    },{passive:false});
-  }
+  bind3DPointer(canvas);
   if(window.ResizeObserver){try{new ResizeObserver(()=>{if(v3d.canvas===canvas)resize3D()}).observe(canvas)}catch(_){}}
   requestAnimationFrame(()=>{if(v3d.canvas===canvas)resize3D()});
+  if(!v3d.rafId)loop3D();
+}
+
+function initFSCanvas(){
+  const canvas=$('#fs3dCanvas');if(!canvas)return;
+  v3d.fsCanvas=canvas;v3d.fsCtx=canvas.getContext('2d');
+  bind3DPointer(canvas);
+  if(window.ResizeObserver){try{new ResizeObserver(()=>{if(v3d.fsCanvas===canvas)render3D()}).observe(canvas)}catch(_){}}
+  requestAnimationFrame(()=>{if(v3d.fsCanvas===canvas)render3D()});
   if(!v3d.rafId)loop3D();
 }
 
@@ -378,43 +477,52 @@ function loop3D(){
   if(v3d.rafId)return;
   v3d.rafId=requestAnimationFrame(()=>{
     v3d.rafId=0;
-    const c=v3d.canvas;
-    if(!c||!c.isConnected||curView!=='3d')return;   // 离开 3D 立即停，不再空转
+    const mainAlive=!!(v3d.canvas&&v3d.canvas.isConnected&&curView==='3d');
+    const fsAlive=!!(v3d.fsCanvas&&v3d.fsCanvas.isConnected);
+    if(!mainAlive&&!fsAlive)return;      // 两个画布都没了才停
     if(v3d.auto&&v3d.model){v3d.rotY+=0.012;render3D();}
     loop3D();
   });
 }
 
-function resize3D(){
-  const c=v3d.canvas;
-  if(!c||!c.isConnected)return;
-  const r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
-  if(r.width<10||r.height<10)return;
-  c.width=Math.max(1,Math.floor(r.width*dpr));
-  c.height=Math.max(1,Math.floor(r.height*dpr));
-  v3d.ctx.setTransform(dpr,0,0,dpr,0,0);
-  render3D();
-}
+function resize3D(){render3D();}
+
 function render3D(){
-  const c=v3d.canvas,ctx=v3d.ctx,model=v3d.model;
-  if(!c||!ctx||!model||!c.isConnected)return;
-  const r=c.getBoundingClientRect(),W=r.width,H=r.height;
-  ctx.clearRect(0,0,W,H);
-  const cx=W/2,cy=H/2;
-  ctx.strokeStyle='rgba(34,48,63,.6)';ctx.lineWidth=1;
-  for(let i=-4;i<=4;i++){
-    const p1=proj([i,-2,-4],cx,cy),p2=proj([i,-2,4],cx,cy);
-    ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke();
-    const p3=proj([-4,-2,i],cx,cy),p4=proj([4,-2,i],cx,cy);
-    ctx.beginPath();ctx.moveTo(p3[0],p3[1]);ctx.lineTo(p4[0],p4[1]);ctx.stroke();
-  }
-  const verts=model.verts.map(p=>{
+  if(v3d.canvas&&v3d.ctx&&v3d.model)paint3D(v3d.canvas,v3d.ctx,v3d.model);
+  if(v3d.fsCanvas&&v3d.fsCtx&&v3d.model)paint3D(v3d.fsCanvas,v3d.fsCtx,v3d.model);
+}
+
+function paint3D(canvas,ctx,model){
+  if(!canvas||!ctx||!model||!canvas.isConnected)return;
+  const r=canvas.getBoundingClientRect(),W=Math.round(r.width),Hh=Math.round(r.height);
+  if(W<10||Hh<10)return;
+  const dpr=window.devicePixelRatio||1;
+  const pw=Math.max(1,Math.floor(W*dpr)),ph=Math.max(1,Math.floor(Hh*dpr));
+  if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,Hh);
+  const cx=W/2,cy=Hh/2;
+  const rot=p=>{
     const x=p[0],y=p[1],z=p[2];
     const cy1=Math.cos(v3d.rotY),sy=Math.sin(v3d.rotY),cx1=Math.cos(v3d.rotX),sx=Math.sin(v3d.rotX);
     const x1=x*cy1-z*sy,z1=x*sy+z*cy1;
     const y2=y*cx1-z1*sx,z2=y*sx+z1*cx1;
     return {x:x1,y:y2,z:z2};
-  });
+  };
+  const proj=q=>{
+    const dist=380;
+    const s=(dist/(dist+q.z*22))*(Math.min(W,Hh)*0.085)*v3d.zoom;
+    return [cx+q.x*s,cy-q.y*s];
+  };
+  // 地面网格
+  ctx.strokeStyle='rgba(34,48,63,.55)';ctx.lineWidth=1;
+  for(let i=-4;i<=4;i++){
+    let p1=proj(rot([i,-2,-4])),p2=proj(rot([i,-2,4]));
+    ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke();
+    let p3=proj(rot([-4,-2,i])),p4=proj(rot([4,-2,i]));
+    ctx.beginPath();ctx.moveTo(p3[0],p3[1]);ctx.lineTo(p4[0],p4[1]);ctx.stroke();
+  }
+  const verts=model.verts.map(rot);
   const faces=model.faces.map(f=>{
     const pts=f.map(i=>verts[i]);
     const avgZ=pts.reduce((s,p)=>s+p.z,0)/pts.length;
@@ -427,20 +535,36 @@ function render3D(){
   }).sort((a,b)=>b.avgZ-a.avgZ);
   faces.forEach(({f,lum})=>{
     ctx.beginPath();
-    f.forEach((idx,i)=>{const p=proj([verts[idx].x,verts[idx].y,verts[idx].z],cx,cy);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])});
+    f.forEach((idx,i)=>{const p=proj(verts[idx]);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])});
     ctx.closePath();
     const R=Math.round(40+lum*60),G=Math.round(120+lum*90),B=Math.round(200+lum*55);
     ctx.fillStyle=`rgba(${R},${G},${B},${0.28+lum*0.35})`;
     ctx.fill();
-    ctx.strokeStyle='#3fa9ff';ctx.lineWidth=1.6;ctx.stroke();
+    ctx.strokeStyle='rgba(63,169,255,.55)';ctx.lineWidth=1.2;ctx.stroke();
   });
-}
-function proj(p,cx,cy){
-  const c=v3d.canvas;
-  if(!c)return [cx,cy];
-  const rect=c.getBoundingClientRect(),dist=380;
-  const scale=(dist/(dist+p[2]*22))*(Math.min(rect.width,rect.height)*0.085)*v3d.zoom;
-  return [cx+p[0]*scale,cy-p[1]*scale];
+  // 高亮棱：直角边 a 红 / 直角边 b 绿 / 立体高度 H 黄
+  if(model.hl&&model.hl.length){
+    model.hl.forEach(h=>{
+      const a=proj(rot(h.p1)),b=proj(rot(h.p2));
+      ctx.save();
+      ctx.lineCap='round';ctx.strokeStyle=h.c;ctx.lineWidth=h.w||4;
+      ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=5;
+      ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+      ctx.restore();
+      if(h.lab){
+        const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+        ctx.save();
+        ctx.font='bold 13px -apple-system,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+        const tw=ctx.measureText(h.lab).width+12;
+        ctx.fillStyle='rgba(6,11,18,.85)';
+        ctx.beginPath();
+        if(ctx.roundRect)ctx.roundRect(mx-tw/2,my-10,tw,20,6);else ctx.rect(mx-tw/2,my-10,tw,20);
+        ctx.fill();
+        ctx.fillStyle=h.c;ctx.fillText(h.lab,mx,my+1);
+        ctx.restore();
+      }
+    });
+  }
 }
 
 let curShape=null,curView='2d',lastSig='',lastTime=0,lookupTimer=null;
@@ -450,19 +574,52 @@ function showShape(s,rec){
   stop3D();resetSketchDrag();
   curShape=s;curView='2d';
   const params=s.params.map(p=>`<label>${p.n}<input type="number" data-k="${p.k}" value="${p.d}" step="any"></label>`).join('');
-  $('#main').innerHTML=`<div class="result"><div class="r-head"><div class="r-svg" id="iconBox">${s.svg}</div><div class="r-info"><h2>${s.name}</h2><div class="en">${s.en}</div><div class="tags">${s.params.map(p=>`<span>${p.n}</span>`).join('')}</div></div></div><div class="params"><div class="view-tabs"><button data-v="2d" class="on">2D 平面视图</button><button data-v="3d">🧊 3D 立体视图</button></div><div id="v3dWrap" style="display:none"><div class="viewer-stage"><canvas id="view3d"></canvas></div><div class="view3d-ctrl"><button id="btn3dAuto" class="on">⏸ 自动旋转</button><button id="btn3dReset">↺ 重置视角</button><button id="btn3dZoomIn">＋ 放大</button><button id="btn3dZoomOut">－ 缩小</button></div></div><h3>输入参数（改数字自动重算 2D/3D）</h3><div class="pgrid">${params}</div></div><div class="steps-wrap"><h3 id="stepsTitle">2D 公式与计算过程</h3><div id="steps"></div></div><div class="concl" id="concl"></div></div>`;
+  $('#main').innerHTML=`<div class="result"><div class="r-head"><div class="r-svg" id="iconBox">${s.svg}</div><div class="r-info"><h2>${s.name}</h2><div class="en">${s.en}</div><div class="tags">${s.params.map(p=>`<span>${p.n}</span>`).join('')}</div></div></div><div class="params"><div class="view-tabs"><button data-v="2d" class="on">2D 平面视图</button><button data-v="3d">🧊 3D 立体视图</button></div><div id="v3dWrap" style="display:none"><div class="viewer-stage"><canvas id="view3d"></canvas></div><div class="edge-legend" id="edgeLegend"></div><div class="view3d-ctrl"><button id="btn3dAuto" class="on">⏸ 自动旋转</button><button id="btn3dReset">↺ 重置视角</button><button id="btn3dZoomIn">＋ 放大</button><button id="btn3dZoomOut">－ 缩小</button><button id="btn3dFull">⛶ 全屏 3D</button></div></div><h3>输入参数（改数字自动重算 2D/3D）</h3><div class="pgrid">${params}</div></div><div class="steps-wrap"><h3 id="stepsTitle">2D 公式与计算过程</h3><div id="steps"></div></div><div class="concl" id="concl"></div></div>`;
   $$('#main input[data-k]').forEach(i=>i.oninput=()=>recalcLookup(false));
   $$('.view-tabs button').forEach(b=>b.onclick=()=>switchView(b.dataset.v));
-  $('#btn3dAuto').onclick=()=>{v3d.auto=!v3d.auto;$('#btn3dAuto').classList.toggle('on',v3d.auto);$('#btn3dAuto').textContent=v3d.auto?'⏸ 自动旋转':'▶ 自动旋转'};
+  $('#btn3dAuto').onclick=()=>{v3d.auto=!v3d.auto;syncAutoBtns();};
   $('#btn3dReset').onclick=()=>{v3d.rotX=-0.45;v3d.rotY=0.6;v3d.zoom=1;render3D()};
-  $('#btn3dZoomIn').onclick=()=>{v3d.zoom=Math.min(2.2,v3d.zoom+0.15);render3D()};
-  $('#btn3dZoomOut').onclick=()=>{v3d.zoom=Math.max(0.5,v3d.zoom-0.15);render3D()};
+  $('#btn3dZoomIn').onclick=()=>{v3d.zoom=Math.min(3,v3d.zoom+0.15);render3D()};
+  $('#btn3dZoomOut').onclick=()=>{v3d.zoom=Math.max(0.4,v3d.zoom-0.15);render3D()};
+  const fb=$('#btn3dFull');if(fb)fb.onclick=openFS;
+  const lg=$('#edgeLegend');if(lg)lg.innerHTML=edgeLegendHTML();
   recalcLookup(rec,true);
-  const autoBtn=$('#btn3dAuto');
-  if(autoBtn){autoBtn.classList.toggle('on',v3d.auto);autoBtn.textContent=v3d.auto?'⏸ 自动旋转':'▶ 自动旋转';}
+  syncAutoBtns();
   pushNav('shape:'+s.id);
   $('#main').scrollIntoView({behavior:'smooth'});
 }
+
+function edgeLegendHTML(){
+  if(!v3d.model||!v3d.model.hl)return '';
+  return `<span><i style="background:${EDGE_RED}"></i>直角边 a</span><span><i style="background:${EDGE_GREEN}"></i>直角边 b</span><span><i style="background:${EDGE_YELLOW}"></i>立体高度 H</span>`;
+}
+function syncAutoBtns(){
+  const t=v3d.auto?'⏸ 自动旋转':'▶ 自动旋转';
+  ['#btn3dAuto','#fs3dAuto'].forEach(sel=>{const b=$(sel);if(b){b.classList.toggle('on',v3d.auto);b.textContent=t;}});
+}
+
+/* ========== 全屏 3D ========== */
+function openFS(){
+  if(!v3d.model){toast('请先切到 3D 视图');return}
+  const box=$('#fs3d');if(!box)return;
+  const t=$('#fs3dTitle');if(t&&curShape)t.textContent=`${curShape.name} · 3D 全屏`;
+  const lg=$('#fs3dLegend');if(lg)lg.innerHTML=edgeLegendHTML();
+  box.classList.add('open');document.body.classList.add('fs-lock');
+  initFSCanvas();
+  syncAutoBtns();
+  pushNav('fs3d');
+}
+function closeFS(){
+  const box=$('#fs3d');if(box)box.classList.remove('open');
+  document.body.classList.remove('fs-lock');
+  v3d.fsCanvas=null;v3d.fsCtx=null;
+}
+function fsOpen(){const b=$('#fs3d');return !!(b&&b.classList.contains('open'))}
+$('#fs3dClose').onclick=closeFS;
+$('#fs3dAuto').onclick=()=>{v3d.auto=!v3d.auto;syncAutoBtns()};
+$('#fs3dReset').onclick=()=>{v3d.rotX=-0.45;v3d.rotY=0.6;v3d.zoom=1;render3D()};
+$('#fs3dIn').onclick=()=>{v3d.zoom=Math.min(3,v3d.zoom+0.18);render3D()};
+$('#fs3dOut').onclick=()=>{v3d.zoom=Math.max(0.4,v3d.zoom-0.18);render3D()};
 
 function switchView(v){
   curView=v;
@@ -479,7 +636,7 @@ function recalcLookup(rec,imm){
   const steps=(curView==='3d'&&curShape.calc3d)?curShape.calc3d(v):curShape.calc(v);
   $('#steps').innerHTML=steps.map((s,i)=>`<div class="step"><div class="st-h"><span class="num">${i+1}</span>${s.t}</div>${s.f?`<div class="ln"><span class="lb">公式</span><code>${s.f}</code></div>`:''}${s.s?`<div class="ln"><span class="lb">代入</span><code>${s.s}</code></div>`:''}<div class="ln res"><span class="lb">结果</span><code>${s.r}</code></div></div>`).join('');
   $('#concl').innerHTML=`<div class="concl-box"><h3>最终结论（${curView==='3d'?'3D 立体':'2D 平面'}）</h3>${steps.map(s=>`<div class="concl-row"><span>${s.t}</span><b>${s.r}</b></div>`).join('')}</div>`;
-  if(curView==='3d'&&curShape.model3d){v3d.model=curShape.model3d(v);render3D();}
+  if(curView==='3d'&&curShape.model3d){v3d.model=curShape.model3d(v);const lg=$('#edgeLegend');if(lg)lg.innerHTML=edgeLegendHTML();render3D();}
   const doRec=()=>{
     if(!curShape)return;
     const ps=curShape.params.map(p=>`${p.n}=${F(v[p.k])}`).join('，');
@@ -535,7 +692,17 @@ let view={scale:1,ox:0,oy:0};
 function resetSketchDrag(){dragIdx=-1;freeDrawing=false;freeRaw=[];}
 
 function getCanvas(){if(!canvasEl){canvasEl=$('#sketchCanvas');if(canvasEl)ctx=canvasEl.getContext('2d')}return canvasEl}
-function resizeCanvas(){const c=getCanvas();if(!c)return;const r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(r.width<10||r.height<10)return;c.width=Math.max(1,Math.floor(r.width*dpr));c.height=Math.max(1,Math.floor(r.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);drawSketch(true)}
+function resizeCanvas(){
+  const c=getCanvas();if(!c)return;
+  if(!ctx){try{ctx=c.getContext('2d')}catch(e){}}
+  if(!ctx)return;
+  const r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  if(r.width<10||r.height<10)return;
+  const w=Math.max(1,Math.floor(r.width*dpr)),h=Math.max(1,Math.floor(r.height*dpr));
+  // 尺寸没变直接返回：防止 ResizeObserver 双回调反复清空画布造成闪烁
+  if(c.width===w&&c.height===h){ctx.setTransform(dpr,0,0,dpr,0,0);return}
+  c.width=w;c.height=h;ctx.setTransform(dpr,0,0,dpr,0,0);drawSketch(true);
+}
 
 function autoFitView(){
   const c=getCanvas();if(!c)return;
@@ -588,6 +755,10 @@ function drawSketch(fullSync=true){
     const len=Math.hypot(p2[0]-p[0],p2[1]-p[1]);
     ctx.fillStyle='#25d0a5';ctx.font='11px monospace';
     ctx.fillText(F(len),(px+p2x)/2+4,(py+p2y)/2-4);
+    if(i===adjHighlight){
+      ctx.strokeStyle='#f5a623';ctx.lineWidth=4.5;ctx.setLineDash([7,4]);
+      ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(p2x,p2y);ctx.stroke();ctx.setLineDash([]);
+    }
     ctx.beginPath();ctx.arc(px,py,5,0,Math.PI*2);
     ctx.fillStyle=i===dragIdx?'#f5a623':'#3fa9ff';ctx.fill();
     ctx.fillStyle='#cfe0f0';ctx.font='12px sans-serif';
@@ -595,13 +766,21 @@ function drawSketch(fullSync=true){
   }
   if(fullSync){
     $('#sketchHint').textContent=`顶点数：${n} ｜ 点击加点 / 拖动圆点调整`;
-    syncPts();updateEdgeSel();
+    syncPts();updateEdgeSel();adjShowDefault();
   }
 }
 
 function syncPts(){const ta=$('#freePts');if(ta)ta.value=sketchPoints.map(p=>`${Math.round(p[0])},${Math.round(p[1])}`).join('\n')}
 function parsePts(raw){const pts=[];raw.trim().split('\n').forEach(l=>{const a=l.replace(/，/g,',').replace(/\s+/g,',').split(',').filter(Boolean);if(a.length>=2){const x=parseFloat(a[0]),y=parseFloat(a[1]);if(!isNaN(x)&&!isNaN(y))pts.push([x,y])}});return pts}
-function updateEdgeSel(){const sel=$('#selEdge');if(!sel)return;const n=sketchPoints.length;let h='';for(let i=0;i<n;i++){const j=(i+1)%n,len=Math.hypot(sketchPoints[j][0]-sketchPoints[i][0],sketchPoints[j][1]-sketchPoints[i][1]);h+=`<option value="${i}">边 ${i+1}→${j+1} (长 ${F(len)} mm)</option>`}sel.innerHTML=h}
+function updateEdgeSel(){
+  const sel=$('#selEdge');if(!sel)return;
+  const n=sketchPoints.length,keep=parseInt(sel.value,10);
+  let h='';
+  for(let i=0;i<n;i++){const j=(i+1)%n,len=adjEdgeLen(i);h+=`<option value="${i}">${i+1}→${j+1} · ${F(len)} mm</option>`}
+  sel.innerHTML=h;
+  if(!isNaN(keep)&&keep>=0&&keep<n)sel.value=String(keep);
+  else if(n)sel.value='0';
+}
 
 function initSketchEvents(){
   const c=getCanvas();if(!c||c.dataset.b)return;c.dataset.b='1';
@@ -672,19 +851,119 @@ function simplifyFree(pts,eps){
   return [f,l];
 }
 
+/* ================= 精确参数调整（重写：可视反馈 + 大按钮 + ± 微调） ================= */
+let adjHighlight=-1,adjHTimer=null;
+function adjEdgeLen(i){
+  const n=sketchPoints.length,j=(i+1)%n;
+  if(!sketchPoints[i]||!sketchPoints[j])return 0;
+  return Math.hypot(sketchPoints[j][0]-sketchPoints[i][0],sketchPoints[j][1]-sketchPoints[i][1]);
+}
+function adjTurnAngle(i){
+  const n=sketchPoints.length;if(n<3)return 0;
+  const p0=sketchPoints[(i-1+n)%n],p1=sketchPoints[i],p2=sketchPoints[(i+1)%n];
+  let a1=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]),a2=Math.atan2(p2[1]-p1[1],p2[0]-p1[0]);
+  let d=(a2-a1)*180/Math.PI;while(d<=-180)d+=360;while(d>180)d-=360;return d;
+}
+function adjMetrics(){
+  const n=sketchPoints.length;let per=0,s=0;
+  for(let i=0;i<n;i++){const j=(i+1)%n;per+=adjEdgeLen(i);s+=sketchPoints[i][0]*sketchPoints[j][1]-sketchPoints[j][0]*sketchPoints[i][1]}
+  return{per:per,area:Math.abs(s)/2,n:n};
+}
+function adjShow(html){const el=$('#adjResult');if(el)el.innerHTML=html}
+function adjPickEdge(){
+  const sel=$('#selEdge');if(!sel)return -1;
+  if(!sel.options.length||sel.options.length!==sketchPoints.length)updateEdgeSel();
+  const i=parseInt(sel.value,10);
+  return isNaN(i)?-1:i;
+}
+function adjFlash(i){
+  adjHighlight=i;if(adjHTimer)clearTimeout(adjHTimer);
+  drawSketch(false);
+  adjHTimer=setTimeout(()=>{adjHighlight=-1;const c=getCanvas();if(c&&c.isConnected&&c.getBoundingClientRect().width>10)drawSketch(false)},1600);
+}
+function adjAfterChange(i,txt){
+  // 只有超出画布可视范围才重新适配，避免"改完看着像没变"
+  const c=getCanvas();let needFit=false;
+  if(c){
+    const r=c.getBoundingClientRect(),W=r.width,H=r.height;
+    for(const p of sketchPoints){const[x,y]=w2c(p[0],p[1]);if(x<6||y<6||x>W-6||y>H-6){needFit=true;break}}
+  }
+  if(needFit)autoFitView();
+  drawSketch(true);
+  adjFlash(i);
+  const m=adjMetrics(),n=sketchPoints.length;
+  const lens=sketchPoints.map((_,k)=>`${k+1}-${(k+1)%n+1}: ${F(adjEdgeLen(k))}`).join(' · ');
+  adjShow(`${txt}\n边 1→2 … 共 ${n} 边：${lens}\n周长 <b>${F(m.per)}</b> mm ｜ 面积 <b>${F(m.area)}</b> mm²`);
+}
+function adjSetLength(i,val){
+  const n=sketchPoints.length,j=(i+1)%n,p1=sketchPoints[i],p2=sketchPoints[j];
+  const dx=p2[0]-p1[0],dy=p2[1]-p1[1],len=Math.hypot(dx,dy);
+  if(len<1e-6){toast('这条边长度为 0，无法按方向调整');return false}
+  sketchPoints[j]=[p1[0]+dx/len*val,p1[1]+dy/len*val];
+  return true;
+}
+function adjSetAngle(i,deg){
+  const n=sketchPoints.length,j=(i+1)%n,p0=sketchPoints[(i-1+n)%n],p1=sketchPoints[i],p2=sketchPoints[j];
+  const len=Math.hypot(p2[0]-p1[0],p2[1]-p1[1])||1;
+  const a1=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]),a2=a1+deg*Math.PI/180;
+  sketchPoints[j]=[p1[0]+Math.cos(a2)*len,p1[1]+Math.sin(a2)*len];
+  return true;
+}
 function applyAdjust(){
-  if(measureShape!=='free'){toast('精确参数调整仅用于「任意多边形」模式');return}
-  const val=parseFloat($('#inpEdgeVal').value.trim()),type=$('#selParamType').value,n=sketchPoints.length;
-  if(n<3){toast('至少需要 3 个顶点才能调整');return}
-  if(isNaN(val)||(type==='length'&&val<=0)){toast('请输入有效数值');return}
-  const i=parseInt($('#selEdge').value),j=(i+1)%n;
-  if(isNaN(i)||!sketchPoints[i]||!sketchPoints[j]){toast('请选择有效的边');return}
-  pushUndo();
-  const p1=sketchPoints[i],p2=sketchPoints[j],dx=p2[0]-p1[0],dy=p2[1]-p1[1],len=Math.hypot(dx,dy)||1;
-  if(type==='length'){sketchPoints[j]=[p1[0]+dx/len*val,p1[1]+dy/len*val];toast(`已把边 ${i+1}→${j+1} 长度改为 ${F(val)} mm`);}
-  else{const prev=(i-1+n)%n,p0=sketchPoints[prev],a1=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]),a2=a1+val*Math.PI/180;sketchPoints[j]=[p1[0]+Math.cos(a2)*len,p1[1]+Math.sin(a2)*len];toast(`已把边 ${i+1}→${j+1} 转角改为 ${F(val)}°`);}
-  $('#inpEdgeVal').value='';
-  autoFitView();drawSketch(true);
+  try{
+    const inp=$('#inpEdgeVal'),typeEl=$('#selParamType');
+    if(!inp||!typeEl){toast('界面未就绪，请重新进入该页面');return}
+    if(measureShape!=='free'){toast('精确参数调整仅用于「任意多边形」模式');return}
+    const n=sketchPoints.length;
+    if(n<3){toast('请先在画布上点出至少 3 个顶点');adjShow('顶点不足：当前 '+n+' 个，至少需要 3 个。');return}
+    const i=adjPickEdge();
+    if(i<0||i>=n){toast('请选择有效的边');return}
+    const type=typeEl.value;
+    const raw=String(inp.value||'').replace(/，/g,'.').replace(/,/g,'.').trim();
+    const val=parseFloat(raw);
+    if(!isFinite(val)){toast('请先输入数值（或直接用下方 ± 按钮微调）');inp.focus();return}
+    if(type==='length'&&val<=0){toast('边长必须大于 0');return}
+    pushUndo();
+    const j=(i+1)%n;
+    if(type==='length'){
+      if(!adjSetLength(i,val))return;
+      inp.value='';
+      toast(`边 ${i+1}→${j+1} 已改为 ${F(val)} mm`);
+      adjAfterChange(i,`✅ 边 <b>${i+1}→${j+1}</b> 长度改为 <b>${F(val)}</b> mm`);
+    }else{
+      if(!adjSetAngle(i,val))return;
+      inp.value='';
+      toast(`边 ${i+1}→${j+1} 转角已改为 ${F(val)}°`);
+      adjAfterChange(i,`✅ 边 <b>${i+1}→${j+1}</b> 转角改为 <b>${F(val)}</b>°`);
+    }
+  }catch(e){toast('调整出错：'+(e&&e.message?e.message:e));adjShow('调整出错：'+(e&&e.message?e.message:e));}
+}
+function adjShowDefault(){
+  if(measureShape!=='free')return;
+  const n=sketchPoints.length;
+  if(n<3){adjShow('先在画布上点出 ≥3 个顶点（或用手绘涂鸦），然后再调整边。');return}
+  const m=adjMetrics(),lens=sketchPoints.map((_,k)=>`${k+1}-${(k+1)%n+1}: ${F(adjEdgeLen(k))}`).join(' · ');
+  adjShow(`当前 ${n} 条边：${lens}\n周长 <b>${F(m.per)}</b> mm ｜ 面积 <b>${F(m.area)}</b> mm²`);
+}
+function nudgeAdjust(d){  try{
+    if(measureShape!=='free'){toast('请先切到「任意多边形」模式');return}
+    const n=sketchPoints.length;
+    if(n<3){toast('请先在画布上点出至少 3 个顶点');return}
+    const i=adjPickEdge();if(i<0){toast('请选择有效的边');return}
+    const type=$('#selParamType')?$('#selParamType').value:'length';
+    const j=(i+1)%n;
+    if(type==='length'){
+      const cur=adjEdgeLen(i),next=Math.max(1,Math.round((cur+d)*100)/100);
+      pushUndo();
+      if(!adjSetLength(i,next))return;
+      adjAfterChange(i,`✅ 边 <b>${i+1}→${j+1}</b> ${d>0?'加长':'缩短'} ${Math.abs(d)} mm → <b>${F(next)}</b> mm`);
+    }else{
+      const cur=adjTurnAngle(i),next=Math.round((cur+d)*100)/100;
+      pushUndo();
+      if(!adjSetAngle(i,next))return;
+      adjAfterChange(i,`✅ 边 <b>${i+1}→${j+1}</b> 转角 ${d>0?'+':''}${d}° → <b>${F(next)}</b>°`);
+    }
+  }catch(e){toast('微调出错：'+(e&&e.message?e.message:e));}
 }
 
 function renderMeasureTypes(){
@@ -705,7 +984,7 @@ function renderMeasureInputs(){
       const pts=parsePts(e.target.value);
       if(pts.length>=3){sketchPoints=pts;autoFitView();drawSketch(false);$('#sketchHint').textContent=`顶点数：${sketchPoints.length} ｜ 点击加点 / 拖动调整`;updateEdgeSel();}
     });
-    requestAnimationFrame(()=>{resizeCanvas();initSketchEvents();autoFitView();drawSketch(true);});
+    requestAnimationFrame(()=>{resizeCanvas();initSketchEvents();autoFitView();drawSketch(true);adjShowDefault();});
   }else{
     sb.style.display='none';
     const s=MEASURE[measureShape];
@@ -901,10 +1180,13 @@ function setMode(m,silent){
   $('#lookupPanel').style.display=m==='lookup'?'':'none';
   $('#measurePanel').style.display=m==='measure'?'':'none';
   $('#calcPanel').style.display=m==='calc'?'':'none';
+  if($('#cadPanel'))$('#cadPanel').style.display=m==='cad'?'':'none';
   $('#hits').innerHTML='';
   stop3D();resetSketchDrag();
+  if(m!=='cad')cadExit();
   if(m==='lookup'){onSearch(false)}
   else if(m==='measure'){renderMeasureTypes();renderMeasureInputs();$('#main').innerHTML='<div class="empty">选择图形 → 输入尺寸或手绘 → 计算面积 / 生成 CAD</div>';if(!silent)pushNav('mode:measure')}
+  else if(m==='cad'){cadEnter();if(!silent)pushNav('mode:cad')}
   else{$('#main').innerHTML='<div class="empty">函数计算器已在上方启用</div>';updateCalcResult();if(!silent)pushNav('mode:calc')}
 }
 
@@ -925,6 +1207,8 @@ function clearMainDetail(){
   else $('#main').innerHTML='<div class="empty">输入图形名称，如：三角形、圆、圆柱</div>';
 }
 function handleBack(){
+  if(cadFullOpen()){cadFullClose();return true}
+  if(fsOpen()){closeFS();return true}
   if($('#exportModalMask').classList.contains('open')){closeExportModal();return true}
   if($('#logModalMask').classList.contains('open')){$('#logModalMask').classList.remove('open');return true}
   const main=$('#main');
@@ -972,6 +1256,23 @@ $('#modeFree').onclick=()=>{sketchMode='free';$('#modeFree').classList.add('on')
 $('#btnUndo').onclick=undoSketch;
 $('#btnClear').onclick=clearSketch;
 $('#btnApplyAdjust').onclick=applyAdjust;
+$$('#adjNudge button').forEach(b=>{b.onclick=()=>nudgeAdjust(parseFloat(b.dataset.d)||0)});
+(function bindAdjSelects(){
+  const sel=$('#selEdge'),typ=$('#selParamType'),inp=$('#inpEdgeVal');
+  if(sel)sel.addEventListener('change',()=>{
+    const i=parseInt(sel.value,10);
+    if(!isNaN(i)&&sketchPoints[i]){
+      adjHighlight=i;drawSketch(false);
+      if(adjHTimer)clearTimeout(adjHTimer);
+      adjHTimer=setTimeout(()=>{adjHighlight=-1;const c=getCanvas();if(c&&c.isConnected&&c.getBoundingClientRect().width>10)drawSketch(false)},1600);
+    }
+  });
+  if(typ)typ.addEventListener('change',()=>{
+    if(inp)inp.value='';
+    toast(typ.value==='length'?'已切换：输入新的边长（mm）':'已切换：输入顺时针转角（°），0=保持原方向');
+  });
+  if(inp)inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.blur();applyAdjust();}});
+})();
 $('#btnHistory').onclick=()=>{$('#logModalMask').classList.add('open');$('#logSearch').value='';logFilterType='all';$$('#logFilterRow button').forEach(b=>b.classList.toggle('on',b.dataset.type==='all'));renderLogs();pushNav('log')};
 $('#btnLogClose').onclick=()=>$('#logModalMask').classList.remove('open');
 $('#logModalMask').onclick=e=>{if(e.target.id==='logModalMask')$('#logModalMask').classList.remove('open')};
@@ -984,6 +1285,1475 @@ $('#btnShareFile').onclick=shareOrSavePending;
 $('#btnDirectDownload').onclick=saveFileDirect;
 $('#btnCopyContent').onclick=async()=>{if(!pendingExport)return;try{if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(pendingExport.content);else{const ta=document.createElement('textarea');ta.value=pendingExport.content;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta)}toast('已复制源码，可粘贴保存为 '+pendingExport.filename)}catch(e){toast('复制失败，请手动复制')}};
 $('#btnBack').onclick=doBack;
+
+/* ================= 第四大功能：全格式 CAD 图纸 / 3D 查看器 ================= */
+const CADFMT=[
+  {ext:['dxf','dwg'],n:'DXF / DWG',tip:'AutoCAD 图纸'},
+  {ext:['stl'],n:'STL',tip:'3D 打印模型'},
+  {ext:['obj'],n:'OBJ',tip:'通用网格'},
+  {ext:['ply'],n:'PLY',tip:'点云 / 网格'},
+  {ext:['glb','gltf'],n:'GLTF / GLB',tip:'网页 3D'},
+  {ext:['step','stp'],n:'STEP',tip:'工业装配'},
+  {ext:['iges','igs'],n:'IGES',tip:'工业曲线'},
+  {ext:['svg'],n:'SVG',tip:'矢量图'},
+  {ext:['off'],n:'OFF',tip:'网格模型'},
+  {ext:['xyz','asc','pts'],n:'点云',tip:'XYZ 点云'}
+];
+const CAD={gl:null,prog:null,loc:{},vboTri:null,vboLine:null,cntTri:0,cntLine:0,
+  canvas:null,wrap:null,model:null,geoInfo:null,
+  cam:{theta:0.90,phi:0.62,dist:10,target:[0,0,0]},size:{w:2,h:2},lastFit:0,persp:true,mode:'solid',edges:true,auto:false,
+  need:true,raf:0,dpr:1,loading:false};
+
+function cadUIHTML(){
+  return `<div class="cad-wrap" id="cadWrap">
+    <div class="cad-stage" id="cadStage">
+      <canvas id="cadCanvas"></canvas>
+      <div class="cad-hud" id="cadHud">…</div>
+      <div class="cad-badge" id="cadBadge">未加载</div>
+      <div class="cad-drop" id="cadDrop">松手即打开图纸</div>
+    </div>
+    <div class="cad-ctrl">
+      <button id="cadOpen2">📂 选择文件</button>
+      <button id="cadFit">🎯 适应窗口</button>
+      <button id="cadProj">🔭 透视</button>
+      <button id="cadModeBtn">🎨 实体+边</button>
+      <button id="cadAuto">▶ 自动旋转</button>
+      <button id="cadShot">📸 截图</button>
+      <button id="cadFull">⛶ 全屏查看</button>
+    </div>
+    <div class="cad-tips" id="cadTips">单指拖动旋转 · 双指捏合缩放 · 双指平移</div>
+  </div>`;
+}
+
+function cadFmtByName(name){
+  const ext=(name.split('.').pop()||'').toLowerCase();
+  return CADFMT.find(f=>f.ext.indexOf(ext)>=0)||null;
+}
+
+/* ---------- 几何容器 ---------- */
+function newGeo(){return {tris:[],lines:[],pts:[],bbox:{min:[1e30,1e30,1e30],max:[-1e30,-1e30,-1e30]},counts:{}}}
+function geoBBox(g,p){
+  const b=g.bbox;
+  for(let i=0;i<3;i++){if(p[i]<b.min[i])b.min[i]=p[i];if(p[i]>b.max[i])b.max[i]=p[i]}
+}
+function addTri(g,a,b,c,col){g.tris.push({p:[a,b,c],c:col});geoBBox(g,a);geoBBox(g,b);geoBBox(g,c)}
+function addLine(g,a,b,col){g.lines.push({a,b,c:col});geoBBox(g,a);geoBBox(g,b)}
+function addPt(g,p,col){g.pts.push({p,c:col});geoBBox(g,p)}
+
+/* ---------- RGB / ACI ---------- */
+function rgbOf(a){return [a[0]/255,a[1]/255,a[2]/255]}
+/* 面填充用柔化色，避免 ACI 7 白填充在深色背景上过曝 */
+function dampFace(c){
+  return [Math.min(1,c[0]*0.62+0.10),Math.min(1,c[1]*0.66+0.15),Math.min(1,c[2]*0.70+0.23)];
+}
+const CAD_ACI={1:[255,0,0],2:[255,255,0],3:[0,255,0],4:[0,255,255],5:[0,0,255],6:[255,0,255],7:[235,235,235],8:[130,130,130],9:[190,190,190]};
+function aciRGB(i,trueColor){
+  if(trueColor!=null&&trueColor>=0)return [(trueColor>>16)&255,(trueColor>>8)&255,trueColor&255];
+  if(CAD_ACI[i])return CAD_ACI[i];
+  const n=Math.max(1,Math.abs(i||7)),h=(n*47)%360;
+  return hsl2rgb(h/360,0.68,0.62);
+}
+function hsl2rgb(h,s,l){
+  const f=n=>{const k=(n+h*12)%12;const a=s*Math.min(l,1-l);return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};
+  return [f(0),f(8),f(4)];
+}
+
+/* ---------- 4x4 矩阵 ---------- */
+function m4id(){return new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1])}
+function m4mul(a,b){
+  const o=new Float32Array(16);
+  for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}
+  return o;
+}
+function m4trans(x,y,z){const m=m4id();m[12]=x;m[13]=y;m[14]=z;return m}
+function m4scale(x,y,z){const m=m4id();m[0]=x;m[1]=0;m[2]=0;m[5]=y;m[6]=0;m[10]=z;return m}
+function m4rotZ(a){const m=m4id(),c=Math.cos(a),s=Math.sin(a);m[0]=c;m[1]=s;m[4]=-s;m[5]=c;return m}
+function m4apply(m,p){
+  return [m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],
+          m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],
+          m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]];
+}
+function m4persp(fovy,asp,n,f){
+  const t=1/Math.tan(fovy/2),o=new Float32Array(16);
+  o[0]=t/asp;o[5]=t;o[10]=(f+n)/(n-f);o[11]=-1;o[14]=2*f*n/(n-f);return o;
+}
+function m4ortho(l,r,b,t,n,f){
+  const o=m4id();
+  o[0]=2/(r-l);o[5]=2/(t-b);o[10]=-2/(f-n);
+  o[12]=-(r+l)/(r-l);o[13]=-(t+b)/(t-b);o[14]=-(f+n)/(f-n);return o;
+}
+function m4lookAt(eye,ctr,up){
+  let z=norm3([eye[0]-ctr[0],eye[1]-ctr[1],eye[2]-ctr[2]]);
+  let x=norm3(cross3(up,z)); if(!isFinite(x[0]))x=[1,0,0];
+  const y=cross3(z,x);
+  return new Float32Array([x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0,
+    -(x[0]*eye[0]+x[1]*eye[1]+x[2]*eye[2]),
+    -(y[0]*eye[0]+y[1]*eye[1]+y[2]*eye[2]),
+    -(z[0]*eye[0]+z[1]*eye[1]+z[2]*eye[2]),1]);
+}
+function norm3(v){const l=Math.hypot(v[0],v[1],v[2])||1;return [v[0]/l,v[1]/l,v[2]/l]}
+function cross3(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
+
+/* ---------- 着色器 ---------- */
+const CAD_VS=`
+attribute vec3 aPos; attribute vec3 aNorm; attribute vec3 aCol;
+uniform mat4 uMVP; uniform mat3 uNR;
+varying vec3 vN; varying vec3 vC; varying float vL;
+void main(){
+  gl_Position=uMVP*vec4(aPos,1.0);
+  vN=uNR*aNorm; vC=aCol; vL=step(0.5,length(aNorm));
+}`;
+const CAD_FS=`
+precision mediump float;
+varying vec3 vN; varying vec3 vC; varying float vL;
+uniform float uMode;
+void main(){
+  if(vL<0.5){ gl_FragColor=vec4(vC, uMode>1.5?0.9:1.0); return; }
+  vec3 N=normalize(vN);
+  vec3 L=normalize(vec3(0.42,0.62,0.72));
+  if(dot(N,L)<0.0) N=-N;
+  float d=max(dot(N,L),0.0);
+  vec3 V=vec3(0.0,0.0,1.0);
+  vec3 H=normalize(L+V);
+  float sp=pow(max(dot(N,H),0.0),40.0)*0.42;
+  float rim=pow(1.0-max(dot(N,V),0.0),2.6)*0.20;
+  vec3 col=vC*(0.33+0.80*d)+vec3(1.0)*sp+vec3(0.42,0.68,1.0)*rim;
+  gl_FragColor=vec4(col, uMode>1.5?0.34:1.0);
+}`;
+
+function cadInitGL(){
+  const cv=$('#cadCanvas'); if(!cv)return false;
+  CAD.canvas=cv;
+  let gl=null;
+  try{gl=cv.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:true})||cv.getContext('experimental-webgl')}catch(e){}
+  if(!gl){$('#cadHud').textContent='当前设备不支持 WebGL，无法显示 3D';return false}
+  CAD.gl=gl;
+  const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
+  const p=gl.createProgram();
+  gl.attachShader(p,sh(gl.VERTEX_SHADER,CAD_VS));
+  gl.attachShader(p,sh(gl.FRAGMENT_SHADER,CAD_FS));
+  gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
+  gl.useProgram(p);
+  CAD.prog=p;
+  CAD.loc.pos=gl.getAttribLocation(p,'aPos');
+  CAD.loc.norm=gl.getAttribLocation(p,'aNorm');
+  CAD.loc.col=gl.getAttribLocation(p,'aCol');
+  CAD.loc.mvp=gl.getUniformLocation(p,'uMVP');
+  CAD.loc.nr=gl.getUniformLocation(p,'uNR');
+  CAD.loc.mode=gl.getUniformLocation(p,'uMode');
+  CAD.vboTri=gl.createBuffer(); CAD.vboLine=gl.createBuffer();
+  gl.enable(gl.DEPTH_TEST);
+  gl.clearColor(0.02,0.04,0.07,1);
+  return true;
+}
+
+function cadWatchSize(){
+  const cv=CAD.canvas;
+  if(!cv||cv.dataset.ro)return;
+  cv.dataset.ro='1';
+  if(window.ResizeObserver){
+    try{
+      CAD.ro=new ResizeObserver(()=>{cadResize();});
+      CAD.ro.observe(cv.parentNode||cv);
+    }catch(e){}
+  }
+  window.addEventListener('resize',cadResize);
+  window.addEventListener('orientationchange',()=>setTimeout(cadResize,180));
+}
+function cadResize(){
+  const cv=CAD.canvas,gl=CAD.gl; if(!cv||!gl)return;
+  const r=cv.getBoundingClientRect();
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const w=Math.max(2,Math.floor(r.width*dpr)), h=Math.max(2,Math.floor(r.height*dpr));
+  // 尺寸完全没变就不重排/重绘，避免部分 WebView 的 ResizeObserver 双回调造成闪烁
+  if(cv.width===w&&cv.height===h&&CAD.size&&Math.abs(CAD.size.w-r.width)<0.5&&Math.abs(CAD.size.h-r.height)<0.5)return;
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  const oldW=(CAD.size&&CAD.size.w)||2,oldH=(CAD.size&&CAD.size.h)||2;
+  CAD.size={w:r.width||2,h:r.height||2};
+  gl.viewport(0,0,cv.width,cv.height);
+  const aspOld=oldW/Math.max(oldH,1e-6),aspNew=CAD.size.w/Math.max(CAD.size.h,1e-6);
+  if(CAD.geoInfo&&Math.abs(aspNew-aspOld)>0.12&&CAD.cam.dist>0){
+    const nf=cadFitDist();
+    const oldFit=CAD.lastFit||0;
+    if(oldFit>0&&isFinite(nf)&&nf>0){CAD.cam.dist=Math.max(0.01,CAD.cam.dist*nf/oldFit)}
+    CAD.lastFit=nf;
+  }
+  CAD.need=true;
+  cadKick();
+}
+
+/* 顶点数据构建：焊接求平均法线，锐边单独成线 */
+function cadBuildBuffers(geo){
+  const gl=CAD.gl; if(!gl)return;
+  const b=geo.bbox;
+  const ext=Math.max(b.max[0]-b.min[0],b.max[1]-b.min[1],b.max[2]-b.min[2],1e-6);
+  const q=Math.max(ext*2e-5,1e-6);
+  const kof=p=>Math.round(p[0]/q)+'_'+Math.round(p[1]/q)+'_'+Math.round(p[2]/q);
+  const acc=new Map(), pts=new Map();
+
+  // 面法线累加
+  const triN=[];
+  for(let i=0;i<geo.tris.length;i++){
+    const t=geo.tris[i],a=t.p[0],b2=t.p[1],c=t.p[2];
+    let n=cross3([b2[0]-a[0],b2[1]-a[1],b2[2]-a[2]],[c[0]-a[0],c[1]-a[1],c[2]-a[2]]);
+    const len=Math.hypot(n[0],n[1],n[2])||1;
+    n=[n[0]/len,n[1]/len,n[2]/len];
+    if(len<1e-12)n=[0,0,1];
+    triN.push(n);
+    [a,b2,c].forEach(p=>{
+      const k=kof(p);
+      pts.set(k,p);
+      const v=acc.get(k)||[0,0,0];
+      v[0]+=n[0];v[1]+=n[1];v[2]+=n[2];
+      acc.set(k,v);
+    });
+  }
+  const tri=[]; // pos3 norm3 col3
+  for(let i=0;i<geo.tris.length;i++){
+    const t=geo.tris[i];
+    for(let j=0;j<3;j++){
+      const p=t.p[j],k=kof(p),v=acc.get(k)||triN[i];
+      let nv=norm3(v);
+      if(!isFinite(nv[0]))nv=triN[i];
+      tri.push(p[0],p[1],p[2],nv[0],nv[1],nv[2],t.c[0],t.c[1],t.c[2]);
+    }
+  }
+  // 锐边 / 开口边
+  let line=[];
+  for(let i=0;i<geo.lines.length;i++){
+    const L=geo.lines[i];
+    line.push(L.a[0],L.a[1],L.a[2],0,0,0,L.c[0],L.c[1],L.c[2]);
+    line.push(L.b[0],L.b[1],L.b[2],0,0,0,L.c[0],L.c[1],L.c[2]);
+  }
+  if(geo.tris.length&&geo.tris.length<150000){
+    const em=new Map();
+    for(let i=0;i<geo.tris.length;i++){
+      const t=geo.tris[i],n=triN[i];
+      const ks=[kof(t.p[0]),kof(t.p[1]),kof(t.p[2])];
+      const ps=[t.p[0],t.p[1],t.p[2]];
+      for(let j=0;j<3;j++){
+        const k1=ks[j],k2=ks[(j+1)%3];
+        const key=k1<k2?k1+'|'+k2:k2+'|'+k1;
+        if(em.has(key))em.get(key).n.push(n);
+        else em.set(key,{p:ps[j],q:ps[(j+1)%3],n:[n]});
+      }
+    }
+    em.forEach(e=>{
+      let sharp=false;
+      if(e.n.length===1)sharp=true;
+      else{
+        for(let i=1;i<e.n.length;i++){
+          const d=e.n[0][0]*e.n[i][0]+e.n[0][1]*e.n[i][1]+e.n[0][2]*e.n[i][2];
+          if(d<0.72){sharp=true;break}
+        }
+      }
+      if(sharp&&CAD.edges){
+        const c=[0.55,0.78,1.0];
+        line.push(e.p[0],e.p[1],e.p[2],0,0,0,c[0],c[1],c[2]);
+        line.push(e.q[0],e.q[1],e.q[2],0,0,0,c[0],c[1],c[2]);
+      }
+    });
+  }
+  // 点
+  const ps=Math.max(ext*0.004,1e-4);
+  geo.pts.forEach(P=>{
+    const p=P.p,c=P.c;
+    [[ps,0,0],[0,ps,0],[0,0,ps]].forEach(d=>{
+      line.push(p[0]-d[0],p[1]-d[1],p[2]-d[2],0,0,0,c[0],c[1],c[2]);
+      line.push(p[0]+d[0],p[1]+d[1],p[2]+d[2],0,0,0,c[0],c[1],c[2]);
+    });
+  });
+
+  gl.bindBuffer(gl.ARRAY_BUFFER,CAD.vboTri);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(tri),gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER,CAD.vboLine);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(line),gl.STATIC_DRAW);
+  CAD.cntTri=tri.length/9;
+  CAD.cntLine=line.length/9;
+  return {tri:CAD.cntTri,line:CAD.cntLine/2};
+}
+
+function cadEye(){
+  const c=CAD.cam,d=c.dist,cp=Math.cos(c.phi);
+  return [c.target[0]+d*cp*Math.cos(c.theta),
+          c.target[1]+d*cp*Math.sin(c.theta),
+          c.target[2]+d*Math.sin(c.phi)];
+}
+function cadMatrix(){
+  const eye=cadEye(),ctr=CAD.cam.target;
+  const view=m4lookAt(eye,ctr,[0,0,1]);
+  const near=Math.max(CAD.cam.dist*0.001,0.001),far=CAD.cam.dist*12+1;
+  let proj;
+  if(CAD.persp){
+    const asp=CAD.size.w/CAD.size.h;
+    proj=m4persp(45*Math.PI/180,asp,near,far);
+  }else{
+    const s=CAD.cam.dist*0.62,asp=CAD.size.w/CAD.size.h;
+    proj=m4ortho(-s*asp,s*asp,-s,s,near,far);
+  }
+  const mvp=m4mul(proj,view);
+  const nr=new Float32Array([view[0],view[1],view[2], view[4],view[5],view[6], view[8],view[9],view[10]]);
+  return {mvp,nr};
+}
+function cadRender(){
+  const gl=CAD.gl; if(!gl||!CAD.canvas)return;
+  gl.clearColor(0.016,0.031,0.055,1);
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  if(!CAD.cntTri&&!CAD.cntLine)return;
+  const {mvp,nr}=cadMatrix();
+  gl.useProgram(CAD.prog);
+  gl.uniformMatrix4fv(CAD.loc.mvp,false,mvp);
+  gl.uniformMatrix3fv(CAD.loc.nr,false,nr);
+  const md=CAD.mode==='wire'?1:(CAD.mode==='xray'?2:0);
+  gl.uniform1f(CAD.loc.mode,md);
+  const stride=9*4;
+  const bind=(buf)=>{
+    gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+    gl.enableVertexAttribArray(CAD.loc.pos);
+    gl.vertexAttribPointer(CAD.loc.pos,3,gl.FLOAT,false,stride,0);
+    gl.enableVertexAttribArray(CAD.loc.norm);
+    gl.vertexAttribPointer(CAD.loc.norm,3,gl.FLOAT,false,stride,12);
+    gl.enableVertexAttribArray(CAD.loc.col);
+    gl.vertexAttribPointer(CAD.loc.col,3,gl.FLOAT,false,stride,24);
+  };
+  gl.disable(gl.BLEND);
+  gl.depthMask(true);
+  if(CAD.cntTri&&md!==1){
+    if(md===2){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)}
+    bind(CAD.vboTri);
+    gl.drawArrays(gl.TRIANGLES,0,CAD.cntTri);
+    gl.depthMask(true);gl.disable(gl.BLEND);
+  }
+  if(CAD.cntLine){
+    if(md===2){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)}
+    bind(CAD.vboLine);
+    gl.drawArrays(gl.LINES,0,CAD.cntLine);
+    gl.depthMask(true);gl.disable(gl.BLEND);
+  }
+  CAD.need=false;
+}
+function cadKick(){if(CAD.raf)return;CAD.raf=requestAnimationFrame(cadLoop)}
+function cadLoop(){
+  CAD.raf=0;
+  if(!$('#cadCanvas')){CAD.auto=false;return}
+  if(CAD.auto){CAD.cam.theta+=0.006;CAD.need=true}
+  if(CAD.need)cadRender();
+  if(CAD.auto||CAD.need)CAD.raf=requestAnimationFrame(cadLoop);
+  else CAD.raf=0;
+}
+function cadStop(){
+  if(CAD.raf){cancelAnimationFrame(CAD.raf);CAD.raf=0}
+  CAD.auto=false;CAD.need=false;
+  if($('#cadAuto'))$('#cadAuto').classList.remove('on');
+}
+function cadFitDist(){
+  const b=CAD.geoInfo.bbox;
+  const d=[b.max[0]-b.min[0],b.max[1]-b.min[1],b.max[2]-b.min[2]];
+  const ext=Math.max(d[0],d[1],d[2],1e-6);
+  const R=0.5*Math.hypot(d[0],d[1],d[2])||ext*0.6;
+  const asp=Math.max(0.35,(CAD.size.w||1)/(CAD.size.h||1));
+  const vf=22.5*Math.PI/180, hf=Math.atan(Math.tan(vf)*asp);
+  return Math.max(R/Math.sin(Math.min(vf,hf))*1.2, ext*1.3);
+}
+function cadFit(){
+  if(!CAD.geoInfo)return;
+  const b=CAD.geoInfo.bbox;
+  CAD.cam.target=[(b.min[0]+b.max[0])/2,(b.min[1]+b.max[1])/2,(b.min[2]+b.max[2])/2];
+  CAD.cam.dist=cadFitDist();
+  CAD.lastFit=CAD.cam.dist;
+  const zext=b.max[2]-b.min[2],xext=b.max[0]-b.min[0],yext=b.max[1]-b.min[1];
+  if(zext<Math.max(xext,yext)*0.02){CAD.cam.phi=1.53;CAD.cam.theta=-Math.PI/2}
+  else{CAD.cam.phi=0.62;CAD.cam.theta=0.9}
+  CAD.need=true;cadKick();
+  cadHudRefresh();
+}
+function cadClearModel(){
+  // 解析失败时清掉上一张图，避免看起来"没反应 / 还是旧图"
+  CAD.geoInfo=null; CAD.file='';
+  CAD.cntTri=0; CAD.cntLine=0;
+  const b=$('#cadBadge'); if(b)b.textContent='未加载';
+  const hud=$('#cadHud'); if(hud)hud.textContent='未加载图纸';
+  CAD.need=true;
+  try{cadKick()}catch(e){}
+}
+function cadHudRefresh(){
+  const hud=$('#cadHud'); if(!hud)return;
+  if(!CAD.geoInfo){hud.textContent='未加载图纸';return}
+  const b=CAD.geoInfo.bbox;
+  const d=[b.max[0]-b.min[0],b.max[1]-b.min[1],b.max[2]-b.min[2]];
+  hud.textContent=`${CAD.geoInfo.fmt}  ·  三角面 ${CAD.cntTri/3|0}  ·  线段 ${CAD.cntLine/2|0}\n`
+    +`尺寸 ${d.map(x=>x.toFixed(2)).join(' × ')}`;
+}
+
+/* ---------- 交互 ---------- */
+function cadBindPointer(){
+  const cv=CAD.canvas; if(!cv||cv.dataset.b)return;
+  cv.dataset.b='1';
+  const pts=new Map(); let last=null,lastDist=0;
+  const pos=e=>{const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
+  cv.addEventListener('pointerdown',e=>{
+    cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);
+    pts.set(e.pointerId,pos(e));
+    if(pts.size===1)last=pos(e);
+    if(pts.size===2){const a=[...pts.values()];lastDist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}
+  });
+  cv.addEventListener('pointermove',e=>{
+    if(!pts.has(e.pointerId))return;
+    const prev=pts.get(e.pointerId),cur=pos(e);
+    pts.set(e.pointerId,cur);
+    if(pts.size===1){
+      const dx=cur.x-prev.x,dy=cur.y-prev.y;
+      CAD.cam.theta-=dx*0.0075;
+      CAD.cam.phi=Math.max(-1.50,Math.min(1.50,CAD.cam.phi-dy*0.0075));
+      CAD.need=true;cadKick();
+    }else if(pts.size===2){
+      const a=[...pts.values()];
+      const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+      if(lastDist>0&&d>0){
+        const k=lastDist/d;
+        CAD.cam.dist=Math.max(0.02,Math.min(1e6,CAD.cam.dist*k));
+      }
+      lastDist=d;
+      const dx=cur.x-prev.x,dy=cur.y-prev.y;
+      const eye=cadEye();
+      const fwd=norm3([CAD.cam.target[0]-eye[0],CAD.cam.target[1]-eye[1],CAD.cam.target[2]-eye[2]]);
+      const right=norm3(cross3(fwd,[0,0,1]));
+      const up=cross3(right,fwd);
+      const s=CAD.cam.dist*0.0016;
+      for(let i=0;i<3;i++)CAD.cam.target[i]+= (-right[i]*dx+up[i]*dy)*s;
+      CAD.need=true;cadKick();
+    }
+  });
+  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)lastDist=0;if(!pts.size)last=null};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',up);
+  cv.addEventListener('wheel',e=>{
+    e.preventDefault();
+    CAD.cam.dist=Math.max(0.02,Math.min(1e6,CAD.cam.dist*Math.exp(e.deltaY*0.0012)));
+    CAD.need=true;cadKick();
+  },{passive:false});
+}
+
+/* ---------- 文件装载 ---------- */
+let cadLoadSeq=0;
+function cadClearErrBox(){const e=$('#cadErrBox');if(e)e.remove()}
+async function cadOpenFile(file){
+  if(!file)return;
+  cadClearErrBox();
+  const seq=++cadLoadSeq;
+  if(file.size>150*1024*1024){toast('文件超过 150MB，已停止加载');cadClearModel();cadError('文件过大','超过 150MB 的图纸在手机上无法流畅解析，请先裁切或降精度导出。');return}
+  if(file.size>40*1024*1024){toast('文件较大，解析需要几秒…')}
+  let ext=(file.name.split('.').pop()||'').toLowerCase();
+  if(ext==='dwg'){
+    toast('DWG 为加密二进制格式，请先另存为 DXF');
+    cadClearModel();
+    cadError('DWG 无法直接解析','DWG 是 Autodesk 私有二进制格式，浏览器端无法可靠读取。\n请用 CAD 软件 / 手机看图 App 将图纸「另存为 DXF」，再拖进来即可完整查看（含 3D 实体）。');
+    return;
+  }
+  let fmt=cadFmtByName(file.name);
+  // 扩展名缺失/不认识时按文件头猜格式
+  if(!fmt){
+    try{
+      const head=cadDecode(await file.slice(0,4096).arrayBuffer());
+      const pick=n=>CADFMT.find(f=>f.n===n);
+      if(/^\s*ISO-10303/i.test(head)){fmt=pick('STEP');ext='step'}
+      else if(/^\s*ply\s/i.test(head)){fmt=pick('PLY');ext='ply'}
+      else if(/^\s*solid\s/i.test(head)){fmt=pick('STL');ext='stl'}
+      else if(/<svg[\s>]/i.test(head)){fmt=pick('SVG');ext='svg'}
+      else if(/0\s*\r?\nSECTION/.test(head)||/ENTITIES/.test(head)){fmt=pick('DXF / DWG');ext='dxf'}
+      else if(/^glTF/.test(head)){fmt=pick('GLTF / GLB');ext='glb'}
+      else if(/^\s*v\s+-?[\d.]+/m.test(head)){fmt=pick('OBJ');ext='obj'}
+    }catch(e){}
+  }
+  if(!fmt){toast('暂不支持 .'+ext+' 格式');cadClearModel();cadError('不支持的格式','当前支持：DXF · STL · OBJ · PLY · GLTF/GLB · STEP · IGES · OFF · XYZ 点云 · SVG。DWG 请另存为 DXF。');return}
+  CAD.loading=true;cadHud('正在解析 '+file.name+' …');
+  try{
+    const isText=['dxf','obj','ply','gltf','step','stp','iges','igs','svg','stl'].indexOf(ext)>=0;
+    let geo=null,name=file.name;
+    if(ext==='dxf'){
+      const buf=await file.arrayBuffer();
+      geo=cadParseDXF(cadDecode(buf));
+    }else if(ext==='stl'){
+      const buf=await file.arrayBuffer();
+      geo=cadParseSTL(buf);
+    }else if(ext==='obj'){
+      geo=cadParseOBJ(cadDecode(await file.arrayBuffer()));
+    }else if(ext==='ply'){
+      geo=cadParsePLY(await file.arrayBuffer());
+    }else if(ext==='glb'||ext==='gltf'){
+      geo=await cadParseGLTF(file,ext);
+    }else if(ext==='step'||ext==='stp'){
+      geo=cadParseSTEP(cadDecode(await file.arrayBuffer()));
+    }else if(ext==='iges'||ext==='igs'){
+      geo=cadParseIGES(cadDecode(await file.arrayBuffer()));
+    }else if(ext==='svg'){
+      geo=cadParseSVG(cadDecode(await file.arrayBuffer()));
+    }else if(ext==='off'){
+      geo=cadParseOFF(cadDecode(await file.arrayBuffer()));
+    }else if(ext==='xyz'||ext==='asc'||ext==='pts'){
+      geo=cadParseXYZ(cadDecode(await file.arrayBuffer()));
+    }
+    if(seq!==cadLoadSeq)return;
+    if(!geo||(!geo.tris.length&&!geo.lines.length&&!geo.pts.length)){
+      cadClearModel();
+      cadError('这个文件里没有可显示的几何','可能是空图纸、仅含文字标注，或版本过新（如 DWG 专有实体）。\n试试在 CAD 里另存为 DXF R2013，或导出 STL/OBJ。');
+      CAD.loading=false;return;
+    }
+    geo.fmt=fmt.n;
+    cadClearErrBox();
+    CAD.geoInfo=geo;
+    CAD.file=name;
+    if(!CAD.gl&&!cadInitGL()){CAD.loading=false;return}
+    cadBindPointer();
+    const st=cadBuildBuffers(geo);
+    cadResize();
+    cadFit();
+    const badge=$('#cadBadge');if(badge)badge.textContent=fmt.n;
+    CAD.loading=false;
+    cadHudRefresh();
+    addLog('cad','打开图纸 '+name,`${fmt.n}：面 ${st.tri/3|0}，线 ${st.line|0}`,`文件：${name}\n格式：${fmt.n}\n三角面：${st.tri/3|0}\n线段：${st.line|0}`,null);
+    toast('已打开 '+name);
+  }catch(err){
+    CAD.loading=false;
+    console.error(err);
+    cadClearModel();
+    cadError('解析失败：'+(err&&err.message||err),'文件可能已损坏、加密，或使用了不支持的子类型。\n建议在 CAD 软件中另存为 DXF / STL 后重试。');
+  }
+}
+function cadHud(txt){const h=$('#cadHud');if(h)h.textContent=txt}
+function cadError(title,detail){
+  const main=$('#main'); if(!main)return;
+  if(CAD.geoInfo)cadHudRefresh();else cadHud('未加载图纸');
+  const old=$('#cadErrBox'); if(old)old.remove();
+  const d=document.createElement('div');
+  d.id='cadErrBox';d.className='cad-err';
+  d.innerHTML=`<h4>⚠ ${esc(title)}</h4><div>${esc(detail)}</div><button id="cadErrClose">知道了</button>`;
+  const w=$('#cadWrap'); if(w)w.parentNode.insertBefore(d,w);
+  d.querySelector('#cadErrClose').onclick=()=>d.remove();
+  toast(title);
+}
+function cadDecode(buf){
+  const u8=new Uint8Array(buf);
+  let s='';
+  try{s=new TextDecoder('utf-8',{fatal:false}).decode(u8)}
+  catch(e){s=''}
+  if(s.indexOf('\uFFFD')>=0&&s.indexOf('\uFFFD')<4000){
+    try{s=new TextDecoder('gbk').decode(u8)}catch(e){}
+  }
+  return s.replace(/^\uFEFF/,'');
+}
+
+/* ---------- DXF ---------- */
+function cadParseDXF(text){
+  const L=text.split(/\r\n|\r|\n/);
+  const P=[];
+  for(let i=0;i+1<L.length;i+=2){
+    const c=parseInt(L[i].trim(),10);
+    if(isNaN(c)){i--;continue}
+    P.push([c,String(L[i+1]===undefined?'':L[i+1]).trim()]);
+  }
+  const geo=newGeo();
+  const layers={}, blocks={};
+  let section=null, cur=null, sectionTarget=null;
+  const DEF={r:1,g:1,b:1};
+  let layerName='0';
+
+  const getBody=(i)=>{
+    const type=P[i][1], body=[];
+    let j=i+1;
+    while(j<P.length&&P[j][0]!==0){body.push(P[j]);j++}
+    return {type,body,next:j};
+  };
+  const one=(body,code,def)=>{for(let i=0;i<body.length;i++)if(body[i][0]===code)return parseFloat(body[i][1]);return def};
+  const str=(body,code,def)=>{for(let i=0;i<body.length;i++)if(body[i][0]===code)return body[i][1];return def};
+
+  const colorOf=(body,blockName)=>{
+    const tc=str(body,420,null);
+    if(tc!=null)return rgbOf(aciRGB(7,parseInt(tc,10)));
+    const c=one(body,62,null);
+    if(c!=null&&c!==0&&c!==256)return rgbOf(aciRGB(Math.abs(c)|0,null));
+    const ln=str(body,8,null)||layerName;
+    const L2=layers[ln];
+    if(L2)return rgbOf(L2.rgb);
+    return [0.92,0.95,1];
+  };
+
+  function emitPoly(pts,closed,body,m,blockName){
+    const out=pts.map(p=>m?m4apply(m,p):p);
+    const col=colorOf(body,blockName);
+    for(let i=0;i<out.length-1;i++)addLine(geo,out[i],out[i+1],col);
+    if(closed&&out.length>2)addLine(geo,out[out.length-1],out[0],col);
+  }
+  function arcPts(cx,cy,r,a0,a1,seg,z){
+    const n=Math.max(8,Math.min(180,Math.ceil(Math.abs(a1-a0)/(2*Math.PI)*seg)));
+    const out=[];
+    for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;out.push([cx+r*Math.cos(a),cy+r*Math.sin(a),(z||0)])}
+    return out;
+  }
+  function bulgePts(p1,p2,b,seg){
+    if(!b)return [p1,p2];
+    const dx=p2[0]-p1[0],dy=p2[1]-p1[1],d=Math.hypot(dx,dy);
+    if(d<1e-9)return [p1,p2];
+    const th=4*Math.atan(b);
+    const r=d/(2*Math.sin(Math.abs(th)/2));
+    const mx=(p1[0]+p2[0])/2,my=(p1[1]+p2[1])/2;
+    const h=Math.sqrt(Math.max(0,r*r-d*d/4));
+    const ux=-dy/d,uy=dx/d;
+    const sgn=b>0?1:-1;
+    const cx=mx+ux*h*sgn,cy=my+uy*h*sgn;
+    const a0=Math.atan2(p1[1]-cy,p1[0]-cx),a1=Math.atan2(p2[1]-cy,p2[0]-cx);
+    let da=a1-a0;
+    if(th>0&&da<0)da+=2*Math.PI;
+    if(th<0&&da>0)da-=2*Math.PI;
+    const n=Math.max(4,Math.min(96,Math.ceil(Math.abs(da)/(2*Math.PI)*seg)));
+    const out=[];
+    for(let i=0;i<=n;i++){const a=a0+da*i/n;out.push([cx+r*Math.cos(a),cy+r*Math.sin(a),p1[2]||0])}
+    return out;
+  }
+
+  function splinePts(body){
+    const ctrl=[],fit=[];
+    for(let i=0;i<body.length;i++){
+      const c=body[i][0];
+      if(c===10)ctrl.push([parseFloat(body[i][1])||0,0,0]);
+      if(c===20&&ctrl.length)ctrl[ctrl.length-1][1]=parseFloat(body[i][1])||0;
+      if(c===30&&ctrl.length)ctrl[ctrl.length-1][2]=parseFloat(body[i][1])||0;
+      if(c===11)fit.push([parseFloat(body[i][1])||0,0,0]);
+      if(c===21&&fit.length)fit[fit.length-1][1]=parseFloat(body[i][1])||0;
+      if(c===31&&fit.length)fit[fit.length-1][2]=parseFloat(body[i][1])||0;
+    }
+    const src=(fit.length>1?fit:ctrl);
+    if(src.length<2)return [];
+    if(src.length===2)return src;
+    // Catmull-Rom 采样
+    const out=[],n=Math.min(400,src.length*12);
+    for(let i=0;i<=n;i++){
+      const t=i/n*(src.length-1),k=Math.min(Math.floor(t),src.length-2),f=t-k;
+      const p0=src[Math.max(0,k-1)],p1=src[k],p2=src[k+1],p3=src[Math.min(src.length-1,k+2)];
+      const q=[0,0,0];
+      for(let j=0;j<3;j++){
+        const f2=f*f,f3=f2*f;
+        q[j]=0.5*((2*p1[j])+(-p0[j]+p2[j])*f+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*f2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*f3);
+      }
+      out.push(q);
+    }
+    return out;
+  }
+
+  function entity(type,body,m,blockName){
+    const seg=48;
+    if(type==='LINE'){
+      const a=m4apply(m||m4id(),[one(body,10,0),one(body,20,0),one(body,30,0)]);
+      const b=(m||m4id());const bb=m4apply(b,[one(body,11,0),one(body,21,0),one(body,31,0)]);
+      addLine(geo,a,bb,colorOf(body,blockName));
+    }else if(type==='CIRCLE'){
+      const c=[one(body,10,0),one(body,20,0),one(body,30,0)],r=one(body,40,1);
+      const pts=arcPts(0,0,r,0,2*Math.PI,96,0).map(p=>m4apply(m||m4id(),[p[0]+c[0],p[1]+c[1],c[2]]));
+      const col=colorOf(body,blockName);
+      for(let i=0;i<pts.length-1;i++)addLine(geo,pts[i],pts[i+1],col);
+    }else if(type==='ARC'){
+      const c=[one(body,10,0),one(body,20,0),one(body,30,0)],r=one(body,40,1);
+      const a0=one(body,50,0)*Math.PI/180,a1=one(body,51,0)*Math.PI/180;
+      const pts=arcPts(0,0,r,a0,a1,72,0).map(p=>m4apply(m||m4id(),[p[0]+c[0],p[1]+c[1],c[2]]));
+      const col=colorOf(body,blockName);
+      for(let i=0;i<pts.length-1;i++)addLine(geo,pts[i],pts[i+1],col);
+    }else if(type==='ELLIPSE'){
+      const c=[one(body,10,0),one(body,20,0),one(body,30,0)];
+      const ex=one(body,11,1),ey=one(body,21,0),ez=one(body,31,0);
+      const ratio=one(body,40,1),t0=one(body,41,0),t1=one(body,42,2*Math.PI);
+      const col=colorOf(body,blockName);
+      const n=96,pts=[];
+      for(let i=0;i<=n;i++){
+        const t=t0+(t1-t0)*i/n;
+        const x=ex*Math.cos(t),y=ey*Math.cos(t);
+        const mj=Math.hypot(ex,ey)||1;
+        const px=x+(-ey/mj)*ratio*mj*Math.sin(t);
+        const py=y+(ex/mj)*ratio*mj*Math.sin(t);
+        pts.push(m4apply(m||m4id(),[c[0]+px,c[1]+py,c[2]+ez*Math.sin(t)*0.0]));
+      }
+      for(let i=0;i<pts.length-1;i++)addLine(geo,pts[i],pts[i+1],col);
+    }else if(type==='LWPOLYLINE'){
+      const closed=(one(body,70,0)&1)===1;
+      const col=colorOf(body,blockName);
+      const raw=[];
+      for(let i=0;i<body.length;i++){
+        if(body[i][0]===10){
+          let x=parseFloat(body[i][1])||0,y=0,z=0,b=0;
+          for(let j=i+1;j<body.length&&body[j][0]!==10;j++){
+            if(body[j][0]===20)y=parseFloat(body[j][1])||0;
+            if(body[j][0]===30)z=parseFloat(body[j][1])||0;
+            if(body[j][0]===42)b=parseFloat(body[j][1])||0;
+          }
+          raw.push({x,y,z,b});
+        }
+      }
+      let pts=[];
+      for(let i=0;i<raw.length;i++){
+        const a=raw[i],b2=raw[i+1]||(closed?raw[0]:null);
+        if(!b2){pts.push([a.x,a.y,a.z]);break}
+        const seg2=bulgePts([a.x,a.y,a.z],[b2.x,b2.y,b2.z],a.b,48);
+        pts=pts.concat(i===0?seg2:seg2.slice(1));
+      }
+      if(closed&&pts.length>2&&(raw.length&&raw[raw.length-1].b)){
+        // 闭合段已含
+      }
+      emitPoly(pts,closed,body,m,blockName);
+    }else if(type==='POLYLINE'||type==='POLYLINE2'){
+      // handled outside
+    }else if(type==='POINT'){
+      addPt(geo,m4apply(m||m4id(),[one(body,10,0),one(body,20,0),one(body,30,0)]),colorOf(body,blockName));
+    }else if(type==='3DFACE'){
+      const p1=[one(body,10,0),one(body,20,0),one(body,30,0)];
+      const p2=[one(body,11,0),one(body,21,0),one(body,31,0)];
+      const p3=[one(body,12,0),one(body,22,0),one(body,32,0)];
+      const p4=[one(body,13,0),one(body,23,0),one(body,33,0)];
+      const col=colorOf(body,blockName),M=m||m4id(),fc=dampFace(col);
+      const a=m4apply(M,p1),b2=m4apply(M,p2),c=m4apply(M,p3),d=m4apply(M,p4);
+      addTri(geo,a,b2,c,fc);
+      if(Math.hypot(p3[0]-p4[0],p3[1]-p4[1],p3[2]-p4[2])>1e-9)addTri(geo,a,c,d,fc);
+      addLine(geo,a,b2,col);addLine(geo,b2,c,col);addLine(geo,c,a,col);
+      if(Math.hypot(p3[0]-p4[0],p3[1]-p4[1],p3[2]-p4[2])>1e-9){addLine(geo,c,d,col);addLine(geo,d,a,col)}
+    }else if(type==='SOLID'||type==='TRACE'){
+      const p1=[one(body,10,0),one(body,20,0),one(body,30,0)];
+      const p2=[one(body,11,0),one(body,21,0),one(body,31,0)];
+      const p3=[one(body,12,0),one(body,22,0),one(body,32,0)];
+      const p4=[one(body,13,0),one(body,23,0),one(body,33,0)];
+      const col=colorOf(body,blockName),M=m||m4id(),fc=dampFace(col);
+      const a=m4apply(M,p1),b2=m4apply(M,p2),c=m4apply(M,p3),d=m4apply(M,p4);
+      addTri(geo,a,b2,c,fc);
+      if(Math.hypot(p3[0]-p4[0],p3[1]-p4[1])>1e-9)addTri(geo,a,c,d,fc);
+    }else if(type==='SPLINE'){
+      const pts=splinePts(body);
+      if(pts.length>1){
+        const out=pts.map(p=>m4apply(m||m4id(),p)),col=colorOf(body,blockName);
+        for(let i=0;i<out.length-1;i++)addLine(geo,out[i],out[i+1],col);
+      }
+    }else if(type==='INSERT'){
+      const bn=str(body,2,null)||str(body,3,null);
+      const blk=blocks[bn];
+      if(!blk)return;
+      const x=one(body,10,0),y=one(body,20,0),z=one(body,30,0);
+      const sx=one(body,41,1)||1,sy=one(body,42,1)||1,sz=one(body,43,1)||1;
+      const rot=(one(body,50,0)||0)*Math.PI/180;
+      const base=blk.base||[0,0,0];
+      let M=m4trans(x,y,z);
+      M=m4mul(M,m4rotZ(rot));
+      M=m4mul(M,m4scale(sx,sy,sz));
+      M=m4mul(M,m4trans(-base[0],-base[1],-base[2]));
+      if(m)M=m4mul(m,M);
+      blk.entities.forEach(e=>entity(e.type,e.body,M,bn));
+    }else if(type==='HATCH'){
+      // 仅取边界近似
+      const pts=[];
+      for(let i=0;i<body.length;i++){
+        if(body[i][0]===10){pts.push([parseFloat(body[i][1])||0,0,0])}
+        if(body[i][0]===20&&pts.length)pts[pts.length-1][1]=parseFloat(body[i][1])||0;
+      }
+      if(pts.length>2){
+        const out=pts.map(p=>m4apply(m||m4id(),p)),col=dampFace(colorOf(body,blockName));
+        for(let i=1;i<out.length-1;i++)addTri(geo,out[0],out[i],out[i+1],col);
+      }
+    }
+  }
+
+  let i=0;
+  while(i<P.length){
+    const [c,v]=P[i];
+    if(c===0&&v==='SECTION'){section=P[i+1]?P[i+1][1]:null;sectionTarget=null;i+=2;continue}
+    if(c===0&&v==='ENDSEC'){section=null;sectionTarget=null;i++;continue}
+    if(section==='TABLES'&&c===0&&v==='LAYER'){
+      const {body,next}=getBody(i);
+      const name=str(body,2,'0'),cc=one(body,62,7),tc=str(body,420,null);
+      layers[name]={rgb:aciRGB(Math.abs(cc)|0,tc!=null?parseInt(tc,10):null)};
+      i=next;continue;
+    }
+    if(section==='BLOCKS'){
+      if(c===0&&v==='BLOCK'){
+        const {body,next}=getBody(i);
+        const name=str(body,2,null)||str(body,3,'');
+        const base=[one(body,10,0),one(body,20,0),one(body,30,0)];
+        blocks[name]={entities:[],base};
+        sectionTarget=blocks[name].entities;
+        i=next;continue;
+      }
+      if(c===0&&v==='ENDBLK'){sectionTarget=null;i++;continue}
+      if(c===0&&sectionTarget){
+        const {type,body,next}=getBody(i);
+        if(type==='POLYLINE'){
+          const closed=(one(body,70,0)&1)===1,pts=[];
+          let j=next;
+          while(j<P.length&&P[j][0]===0&&P[j][1]==='VERTEX'){
+            const vb=getBody(j);
+            pts.push([one(vb.body,10,0),one(vb.body,20,0),one(vb.body,30,0)]);
+            j=vb.next;
+          }
+          if(j<P.length&&P[j][0]===0&&P[j][1]==='SEQEND'){const sb=getBody(j);j=sb.next}
+          if(pts.length>1){
+            const col=colorOf(body,'');
+            for(let k=0;k<pts.length-1;k++)addLine(geo,pts[k],pts[k+1],col);
+            if(closed)addLine(geo,pts[pts.length-1],pts[0],col);
+          }
+          i=j;continue;
+        }
+        sectionTarget.push({type,body});
+        i=next;continue;
+      }
+    }
+    if(section==='ENTITIES'&&c===0){
+      if(v==='POLYLINE'){
+        const {body,next}=getBody(i);
+        const closed=(one(body,70,0)&1)===1;
+        const col=colorOf(body,'');
+        const pts=[];
+        let j=next;
+        while(j<P.length&&P[j][0]===0&&P[j][1]==='VERTEX'){
+          const vb=getBody(j);
+          pts.push([one(vb.body,10,0),one(vb.body,20,0),one(vb.body,30,0)]);
+          j=vb.next;
+        }
+        if(j<P.length&&P[j][0]===0&&P[j][1]==='SEQEND'){const sb=getBody(j);j=sb.next}
+        if(pts.length>1){
+          for(let k=0;k<pts.length-1;k++)addLine(geo,pts[k],pts[k+1],col);
+          if(closed)addLine(geo,pts[pts.length-1],pts[0],col);
+        }
+        i=j;continue;
+      }
+      if(v==='MTEXT'||v==='TEXT'||v==='ATTRIB'||v==='DIMENSION'||v==='LEADER'){
+        const {next}=getBody(i);i=next;continue;
+      }
+      const {type,body,next}=getBody(i);
+      entity(type,body,null,'');
+      i=next;continue;
+    }
+    i++;
+  }
+  return geo;
+}
+
+/* ---------- STL ---------- */
+function cadParseSTL(buf){
+  const geo=newGeo();
+  const dv=new DataView(buf);
+  if(buf.byteLength>84){
+    const n=dv.getUint32(80,true);
+    if(84+n*50===buf.byteLength&&n>0){
+      const col=[0.55,0.74,0.95];
+      let off=84;
+      for(let i=0;i<n;i++){
+        off+=12;
+        const a=[dv.getFloat32(off,true),dv.getFloat32(off+4,true),dv.getFloat32(off+8,true)];off+=12;
+        const b=[dv.getFloat32(off,true),dv.getFloat32(off+4,true),dv.getFloat32(off+8,true)];off+=12;
+        const c=[dv.getFloat32(off,true),dv.getFloat32(off+4,true),dv.getFloat32(off+8,true)];off+=12;
+        off+=2;
+        addTri(geo,a,b,c,col);
+      }
+      geo.counts.stl='binary';
+      return geo;
+    }
+  }
+  const txt=cadDecode(buf),verts=[];
+  const re=/vertex\s+(-?[\d.eE+]+)\s+(-?[\d.eE+]+)\s+(-?[\d.eE+]+)/g;
+  let m;
+  while((m=re.exec(txt))){verts.push([+m[1],+m[2],+m[3]]);if(verts.length>3e6)break}
+  for(let i=0;i+2<verts.length;i+=3){
+    addTri(geo,verts[i],verts[i+1],verts[i+2],[0.56,0.72,0.92]);
+  }
+  return geo;
+}
+
+/* ---------- OBJ ---------- */
+function cadParseOBJ(text){
+  const geo=newGeo();
+  const V=[],col=[0.58,0.75,0.95];
+  const lines=text.split(/\r?\n/);
+  for(let i=0;i<lines.length;i++){
+    const ln=lines[i].trim();
+    if(!ln||ln[0]==='#')continue;
+    const p=ln.split(/\s+/);
+    if(p[0]==='v'){
+      V.push([+p[1]||0,+p[2]||0,+p[3]||0]);
+      if(p.length>=7){col=[+p[4]||0.6,+p[5]||0.7,+p[6]||0.95]}
+    }else if(p[0]==='f'){
+      const idx=[];
+      for(let k=1;k<p.length;k++){
+        const t=p[k].split('/')[0];
+        let n=parseInt(t,10);
+        if(isNaN(n))continue;
+        if(n<0)n=V.length+n;else n=n-1;
+        if(V[n])idx.push(V[n]);
+      }
+      for(let k=1;k<idx.length-1;k++)addTri(geo,idx[0],idx[k],idx[k+1],col);
+    }else if(p[0]==='l'){
+      for(let k=1;k<p.length-1;k++){
+        const a=parseInt(p[k],10),b=parseInt(p[k+1],10);
+        const pa=V[a<0?V.length+a:a-1],pb=V[b<0?V.length+b:b-1];
+        if(pa&&pb)addLine(geo,pa,pb,[0.85,0.9,1]);
+      }
+    }
+  }
+  return geo;
+}
+
+/* ---------- PLY ---------- */
+function cadParsePLY(buf){
+  const geo=newGeo();
+  const u8=new Uint8Array(buf);
+  // 精确定位 end_header
+  const key='end_header';
+  let hEnd=-1;
+  outer:
+  for(let i=0;i<Math.min(u8.length,400000);i++){
+    if(u8[i]!==101)continue;
+    let ok=true;
+    for(let k=0;k<key.length;k++){if(u8[i+k]!==key.charCodeAt(k)){ok=false;break}}
+    if(ok){hEnd=i+key.length;break outer}
+  }
+  if(hEnd<0)throw new Error('PLY 头缺失');
+  while(u8[hEnd]===13||u8[hEnd]===10)hEnd++;
+  const head=new TextDecoder('latin1').decode(u8.slice(0,hEnd));
+  const hl=head.split(/\r?\n/);
+  let fmt='ascii',vCount=0,fCount=0,curEl='';
+  const vProps=[];
+  for(const ln of hl){
+    const p=ln.trim().split(/\s+/);
+    if(p[0]==='format')fmt=p[1]||'ascii';
+    if(p[0]==='element'){curEl=p[1];if(p[1]==='vertex')vCount=parseInt(p[2],10)||0;if(p[1]==='face')fCount=parseInt(p[2],10)||0}
+    if(p[0]==='property'&&curEl==='vertex'&&p[1]!=='list')vProps.push(p[2]);
+  }
+  const col=[0.55,0.75,0.95];
+  const sizeOf=t=>(t==='float'||t==='float32')?4:(t==='double'||t==='float64'?8:(t==='char'||t==='uchar'||t==='int8'||t==='uint8'?1:(t==='short'||t==='ushort'||t==='int16'||t==='uint16'?2:4)));
+  if(fmt.indexOf('ascii')>=0){
+    const rest=new TextDecoder().decode(u8.slice(hEnd));
+    const toks=rest.split(/\s+/).filter(x=>x);
+    let i=0;const V=[];
+    for(let v=0;v<vCount;v++){
+      const rec={};
+      for(const pr of vProps)rec[pr]=parseFloat(toks[i++]);
+      V.push([rec.x||0,rec.y||0,rec.z||0]);
+      if(v%25===0)addPt(geo,[rec.x||0,rec.y||0,rec.z||0],[0.4,0.7,1]);
+    }
+    for(let f=0;f<fCount;f++){
+      const n=parseInt(toks[i++],10)||0;
+      const idx=[];
+      for(let k=0;k<n;k++)idx.push(parseInt(toks[i++],10));
+      for(let k=1;k<idx.length-1;k++){
+        if(V[idx[0]]&&V[idx[k]]&&V[idx[k+1]])addTri(geo,V[idx[0]],V[idx[k]],V[idx[k+1]],col);
+      }
+    }
+  }else if(fmt.indexOf('binary_little_endian')>=0){
+    const dv=new DataView(buf,hEnd);
+    // 属性类型（vertex 元素内的 property 顺序）
+    const types=vProps.map(()=>'float');
+    let inV=false,pIdx=0;
+    for(const ln of hl){
+      const p=ln.trim().split(/\s+/);
+      if(p[0]==='element')inV=(p[1]==='vertex');
+      if(p[0]==='property'&&inV&&p[1]!=='list'){
+        const ix=vProps.indexOf(p[2]);
+        if(ix>=0&&p[1])types[ix]=p[1];
+      }
+    }
+    const readV=(t,o)=>t==='double'?dv.getFloat64(o,true):t==='int8'?dv.getInt8(o):t==='uint8'?dv.getUint8(o):t==='int16'?dv.getInt16(o,true):t==='uint16'?dv.getUint16(o,true):t==='int32'?dv.getInt32(o,true):t==='uint32'?dv.getUint32(o,true):dv.getFloat32(o,true);
+    const vStride=types.reduce((s2,t)=>s2+sizeOf(t),0);
+    let off=0;const V=[];
+    for(let v=0;v<vCount;v++){
+      let o=off;const rec={};
+      types.forEach((t,k)=>{rec[vProps[k]]=readV(t,o);o+=sizeOf(t)});
+      V.push([rec.x||0,rec.y||0,rec.z||0]);
+      if(v%25===0)addPt(geo,[rec.x||0,rec.y||0,rec.z||0],[0.4,0.7,1]);
+      off+=vStride;
+    }
+    for(let f=0;f<fCount;f++){
+      if(off>=dv.byteLength)break;
+      const n=dv.getUint8(off);off+=1;
+      const idx=[];
+      for(let k=0;k<n;k++){idx.push(dv.getInt32(off,true));off+=4}
+      for(let k=1;k<idx.length-1;k++){
+        if(V[idx[0]]&&V[idx[k]]&&V[idx[k+1]])addTri(geo,V[idx[0]],V[idx[k]],V[idx[k+1]],col);
+      }
+    }
+  }else{
+    throw new Error('暂不支持该 PLY 编码（需 ascii 或 binary_little_endian）');
+  }
+  return geo;
+}
+
+/* ---------- OFF ---------- */
+function cadParseOFF(text){
+  const geo=newGeo();
+  const rows=text.split(/\r?\n/).map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
+  if(!rows.length)throw new Error('OFF 内容为空');
+  let i=0;
+  const first=rows[0].replace(/\s+/g,' ');
+  if(/^OFF\b/i.test(first)){
+    const rest=first.replace(/^OFF\s*/i,'').trim();
+    i=1;
+    if(rest&&/^\d/.test(rest))rows.splice(1,0,rest);
+  }else throw new Error('不是有效的 OFF 文件（缺少 OFF 头）');
+  const cnt=(rows[i++]||'').trim().split(/\s+/).map(Number);
+  const nv=cnt[0]|0,nf=cnt[1]|0;
+  if(!nv)throw new Error('OFF 中顶点数为 0');
+  const V=[];
+  for(let k=0;k<nv&&i<rows.length;k++,i++){
+    const p=rows[i].split(/\s+/).map(Number);
+    const v=[p[0]||0,p[1]||0,p[2]||0];
+    V.push(v);geoBBox(geo,v);
+    if(k%20===0)addPt(geo,v,[0.4,0.72,1]);
+  }
+  const col=[0.55,0.75,0.95];
+  for(let k=0;k<nf&&i<rows.length;k++,i++){
+    const t=rows[i].split(/\s+/).map(Number);
+    const n=t[0]|0, idx=t.slice(1,1+n);
+    for(let m=1;m<idx.length-1;m++){
+      const a=V[idx[0]],b=V[idx[m]],c=V[idx[m+1]];
+      if(a&&b&&c)addTri(geo,a,b,c,col);
+    }
+  }
+  if(!geo.tris.length&&!geo.pts.length)throw new Error('OFF 中未找到可显示的几何');
+  return geo;
+}
+
+/* ---------- XYZ / ASC 点云 ---------- */
+function cadParseXYZ(text){
+  const geo=newGeo();
+  const rows=text.split(/\r?\n/);
+  let n=0;
+  for(const r of rows){
+    const t=r.trim();
+    if(!t||t[0]==='#'||t[0]==='/'||t[0]===';')continue;
+    const p=t.split(/[,\s]+/).map(Number);
+    if(p.length>=3&&isFinite(p[0])&&isFinite(p[1])&&isFinite(p[2])){
+      addPt(geo,[p[0],p[1],p[2]],[0.45,0.8,1]);n++;
+    }
+  }
+  if(!n)throw new Error('没有读到有效的 XYZ 点坐标');
+  return geo;
+}
+
+/* ---------- GLTF / GLB ---------- */
+function cadB64ToBuf(b64){
+  const bin=atob(b64);
+  const u8=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  return u8.buffer;
+}
+async function cadParseGLTF(file,ext){
+  const geo=newGeo();
+  let json=null,bin=null;
+  if(ext==='gltf'){
+    json=JSON.parse(cadDecode(await file.arrayBuffer()));
+  }else{
+    const buf=await file.arrayBuffer();
+    const dv=new DataView(buf);
+    if(dv.getUint32(0,true)!==0x46546C67)throw new Error('不是有效的 GLB 文件');
+    let off=12;
+    while(off+8<=buf.byteLength){
+      const len=dv.getUint32(off,true),type=dv.getUint32(off+4,true);
+      const data=buf.slice(off+8,off+8+len);
+      if(type===0x4E4F534A)json=JSON.parse(new TextDecoder().decode(new Uint8Array(data)));
+      if(type===0x004E4942)bin=data;
+      off+=8+len+((4-(len%4))%4);
+    }
+  }
+  if(!json)throw new Error('GLTF 解析失败');
+  const bufs=json.buffers||[];
+  const bdata=[];
+  for(let i=0;i<bufs.length;i++){
+    const b=bufs[i];
+    if(b.uri){
+      if(b.uri.indexOf('data:')===0)bdata[i]=cadB64ToBuf(b.uri.split(',')[1]);
+      else bdata[i]=null;
+    }else bdata[i]=bin;
+  }
+  const accData=(idx)=>{
+    const a=json.accessors[idx];if(!a)return null;
+    const bv=json.bufferViews[a.bufferView];if(!bv)return null;
+    const buf=bdata[bv.buffer];if(!buf)return null;
+    const comp={5120:Int8Array,5121:Uint8Array,5122:Int16Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array}[a.componentType];
+    const num={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16}[a.type];
+    const off=(bv.byteOffset||0)+(a.byteOffset||0);
+    const len=a.count*num;
+    try{return new comp(buf,off,len)}catch(e){
+      return new comp(buf.slice(off,off+len*comp.BYTES_PER_ELEMENT));
+    }
+  };
+  const NODES=json.nodes||[];
+  const walk=(ni,m,deep)=>{
+    const nd=NODES[ni];if(!nd||deep>32)return;
+    let M=m;
+    if(nd.matrix)M=m4mul(m,new Float32Array(nd.matrix));
+    else{
+      let t=m4trans(...(nd.translation||[0,0,0]));
+      const rot=nd.rotation;
+      let R=m4id();
+      if(rot&&rot.length===4){
+        const [x,y,z,w]=rot;
+        R=new Float32Array([1-2*(y*y+z*z),2*(x*y+z*w),2*(x*z-y*w),0,
+          2*(x*y-z*w),1-2*(x*x+z*z),2*(y*z+x*w),0,
+          2*(x*z+y*w),2*(y*z-x*w),1-2*(x*x+y*y),0,0,0,0,1]);
+      }
+      const s=m4scale(...(nd.scale||[1,1,1]));
+      M=m4mul(m,m4mul(t,m4mul(R,s)));
+    }
+    if(nd.mesh!=null){
+      const mesh=json.meshes[nd.mesh];
+      (mesh.primitives||[]).forEach(pr=>{
+        const pos=accData(pr.attributes.POSITION);
+        if(!pos)return;
+        const idxs=pr.indices!=null?accData(pr.indices):null;
+        const col=[0.56,0.74,0.95];
+        const getV=i=>m4apply(M,[pos[i*3],pos[i*3+1],pos[i*3+2]]);
+        const mode=pr.mode==null?4:pr.mode;
+        if(mode===4||mode===5||mode===6){
+          const cnt=idxs?idxs.length:pos.length/3;
+          for(let i=0;i<cnt;i+=3){
+            const a=idxs?idxs[i]:i,b=idxs?idxs[i+1]:i+1,c=idxs?idxs[i+2]:i+2;
+            if(a==null||b==null||c==null)continue;
+            addTri(geo,getV(a),getV(b),getV(c),col);
+          }
+        }else if(mode===1||mode===3){
+          const cnt=idxs?idxs.length:pos.length/3;
+          for(let i=0;i+1<cnt;i+=2){
+            const a=idxs?idxs[i]:i,b=idxs?idxs[i+1]:i+1;
+            addLine(geo,getV(a),getV(b),[0.8,0.88,1]);
+          }
+        }else if(mode===0){
+          const cnt=pos.length/3;
+          for(let i=0;i<cnt;i++)addPt(geo,getV(i),[0.4,0.7,1]);
+        }
+      });
+    }
+    (nd.children||[]).forEach(ci=>walk(ci,M,deep+1));
+  };
+  const scene=(json.scenes&&json.scenes[json.scene||0]);
+  if(scene&&scene.nodes)scene.nodes.forEach(n=>walk(n,m4id(),0));
+  else NODES.forEach((n,i)=>walk(i,m4id(),0));
+  return geo;
+}
+
+/* ---------- STEP ---------- */
+function cadParseSTEP(text){
+  const geo=newGeo();
+  const isEntity=/CARTESIAN_POINT|POLYLINE|EDGE_CURVE|VERTEX_POINT/.test(text);
+  if(!isEntity)throw new Error('未找到 STEP 几何实体');
+  const pts={};
+  const reP=/#(\d+)\s*=\s*CARTESIAN_POINT\s*\(\s*'[^']*'\s*,\s*\(([^)]*)\)\s*\)/g;
+  let m;
+  while((m=reP.exec(text))){
+    const v=m[2].split(',').map(x=>parseFloat(x));
+    if(v.length>=2&&v.every(x=>!isNaN(x))){pts[m[1]]=[v[0],v[1],v[2]||0]}
+  }
+  const verts={};
+  const reV=/#(\d+)\s*=\s*VERTEX_POINT\s*\(\s*'[^']*'\s*,\s*#(\d+)\s*\)/g;
+  while((m=reV.exec(text))){if(pts[m[2]])verts[m[1]]=pts[m[2]]}
+  const edgePts={};
+  const reE=/#(\d+)\s*=\s*EDGE_CURVE\s*\(\s*'[^']*'\s*,\s*#(\d+)\s*,\s*#(\d+)\s*,\s*#(\d+)\s*,\s*\.T\.\s*\)/g;
+  while((m=reE.exec(text))){
+    const a=verts[m[2]],b=verts[m[3]];
+    if(a&&b){
+      addLine(geo,a,b,[0.62,0.82,1]);
+      edgePts[m[1]]=[a,b];
+    }
+  }
+  // 无 VERTEX_POINT 时，按 CARTESIAN_POINT 顺序连成折线（近似）
+  if(!geo.lines.length){
+    const arr=Object.keys(pts).map(k=>pts[k]).filter(p=>isFinite(p[0]));
+    for(let i=0;i+1<arr.length;i++)addLine(geo,arr[i],arr[i+1],[0.55,0.7,0.9]);
+    arr.forEach(p=>addPt(geo,p,[0.35,0.6,0.9]));
+  }
+  // 顶点也显示
+  Object.keys(verts).forEach(k=>addPt(geo,verts[k],[0.35,0.62,0.95]));
+  return geo;
+}
+
+/* ---------- IGES ---------- */
+function cadParseIGES(text){
+  const geo=newGeo();
+  const L=text.split(/\r?\n/);
+  const D=[],Pdata=[];
+  L.forEach(raw=>{
+    const ln=raw.replace(/\r$/,'');
+    if(!ln)return;
+    // IGES 的段标识在每行第 81 列（少数文件写在 73 列），不能只看第 73 列
+    let sec=(ln.replace(/\s+$/,'').slice(-1)||'').toUpperCase();
+    if('SGDPT'.indexOf(sec)<0){
+      const c=(ln.length>=73?ln[72]:'').toUpperCase();
+      sec='SGDPT'.indexOf(c)>=0?c:'';
+    }
+    if(!sec)return;
+    if(sec==='D')D.push(ln);
+    else if(sec==='P')Pdata.push(ln.substring(0,64));
+  });
+  const numOf=(ln,i)=>{const t=ln.substr(i*8,8).trim();return t===''?0:parseInt(t,10)||0};
+  const ents=[];
+  for(let i=0;i+1<D.length;i+=2){
+    const type=numOf(D[i],0),pStart=numOf(D[i],1);
+    ents.push({type,pStart});
+  }
+  const allParams=Pdata.join('');
+  const recs=allParams.split(';');
+  const parseRec=(str)=>{
+    const out=[];let cur='',q=false;
+    for(let i=0;i<str.length;i++){
+      const ch=str[i];
+      if(ch===','&&!q){out.push(cur);cur=''}
+      else{cur+=ch}
+    }
+    out.push(cur);
+    return out.map(v=>{
+      const t=v.trim();
+      return /^[-+.\dEeDd]+$/.test(t)?parseFloat(t.replace(/[Dd]/,'E')):t;
+    });
+  };
+  let used=0;
+  ents.forEach((e,k)=>{
+    const rec=recs[k];
+    if(rec==null)return;
+    const v=parseRec(rec);
+    const N=i=>typeof v[i]==='number'?v[i]:0;
+    if(e.type===110&&v.length>=6){
+      addLine(geo,[N(0),N(1),N(2)],[N(3),N(4),N(5)],[0.6,0.8,1]);used++;
+    }else if(e.type===116&&v.length>=3){
+      addPt(geo,[N(0),N(1),N(2)],[0.4,0.72,1]);used++;
+    }else if(e.type===100&&v.length>=8){
+      const zt=N(0),cx=N(1),cy=N(2),x2=N(3),y2=N(4),zz=N(5),zx=N(6),zy=N(7),r=N(8);
+      const r2=(v.length>=9?N(8):Math.hypot(x2-cx,y2-cy))||1;
+      const a0=Math.atan2(0,1),a1=Math.atan2(y2-cy,x2-cx)||2*Math.PI;
+      let pts=[];
+      const n=48;
+      for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;pts.push([cx+r2*Math.cos(a),cy+r2*Math.sin(a),zx])}
+      for(let i=0;i<pts.length-1;i++)addLine(geo,pts[i],pts[i+1],[0.6,0.8,1]);
+      used++;
+    }else if(e.type===106&&v.length>=6){
+      const ip=N(0),cnt=N(1);
+      if(ip===1&&v.length>=2+cnt*2){
+        let prev=null;
+        for(let i=0;i<cnt;i++){
+          const p=[N(2+i*2),N(3+i*2),0];
+          if(prev)addLine(geo,prev,p,[0.6,0.8,1]);
+          prev=p;
+        }
+        used++;
+      }else if(ip===2&&v.length>=2+cnt*3){
+        let prev=null;
+        for(let i=0;i<cnt;i++){
+          const p=[N(2+i*3),N(3+i*3),N(4+i*3)];
+          if(prev)addLine(geo,prev,p,[0.6,0.8,1]);
+          prev=p;
+        }
+        used++;
+      }
+    }else if(e.type===102){
+      // 复合曲线：收集所有 CARTESIAN 点近似
+    }
+  });
+  // 兜底：抓取全部数字三元组当点云
+  if(!used){
+    const nums=[];
+    allParams.split(/[;,\s]+/).forEach(t=>{const f=parseFloat(t);if(isFinite(f))nums.push(f)});
+    for(let i=0;i+2<nums.length;i+=3){
+      const p=[nums[i],nums[i+1],nums[i+2]];
+      if(p.every(x=>isFinite(x)))addPt(geo,p,[0.4,0.7,1]);
+    }
+  }
+  if(!geo.lines.length&&!geo.pts.length)throw new Error('未解析出 IGES 几何');
+  return geo;
+}
+
+/* ---------- SVG ---------- */
+function cadParseSVG(text){
+  const geo=newGeo();
+  const doc=new DOMParser().parseFromString(text,'image/svg+xml');
+  const svg=doc.querySelector('svg');
+  if(!svg)throw new Error('SVG 解析失败');
+  const host=document.createElement('div');
+  host.style.cssText='position:fixed;left:-9999px;top:0;width:800px;height:800px;overflow:hidden';
+  host.innerHTML=new XMLSerializer().serializeToString(svg);
+  document.body.appendChild(host);
+  const live=host.querySelector('svg');
+  const N=140;
+  let invRoot=null;
+  try{
+    const rc=live.getCTM();
+    if(rc){
+      const det=rc.a*rc.d-rc.b*rc.c||1;
+      invRoot={a:rc.d/det,b:-rc.b/det,c:-rc.c/det,d:rc.a/det,
+        e:(rc.c*rc.f-rc.d*rc.e)/det,f:(rc.b*rc.e-rc.a*rc.f)/det};
+    }
+  }catch(e){}
+  const walk=(el)=>{
+    const tag=el.tagName.toLowerCase();
+    if(['path','polyline','polygon','line','circle','ellipse','rect'].indexOf(tag)>=0&&el.getTotalLength){
+      try{
+        const len=el.getTotalLength();
+        if(len>0){
+          const steps=Math.max(8,Math.min(600,Math.ceil(len/6)));
+          let prev=null;
+          let ctm=null;
+          try{ctm=el.getCTM&&el.getCTM()}catch(e){}
+          for(let i=0;i<=steps;i++){
+            const p=el.getPointAtLength(len*i/steps);
+            let px=p.x,py=p.y;
+            if(ctm){px=ctm.a*p.x+ctm.c*p.y+ctm.e;py=ctm.b*p.x+ctm.d*p.y+ctm.f}
+            if(invRoot){const tx=invRoot.a*px+invRoot.c*py+invRoot.e,ty=invRoot.b*px+invRoot.d*py+invRoot.f;px=tx;py=ty}
+            const cur=[px,-py,0];
+            if(prev)addLine(geo,prev,cur,[0.45,0.78,1]);
+            prev=cur;
+          }
+        }
+      }catch(e){}
+    }
+    Array.from(el.children||[]).forEach(walk);
+  };
+  walk(live);
+  host.remove();
+  if(!geo.lines.length)throw new Error('SVG 中没有可显示的矢量线条');
+  return geo;
+}
+
+/* ---------- 示例图纸 ---------- */
+function cadDemo(){
+  const geo=newGeo();
+  const col=[0.46,0.68,0.94],col2=[0.46,0.68,0.94];
+  const W=8,H=5,D=3;
+  const v=[[-W/2,-D/2,0],[W/2,-D/2,0],[W/2,D/2,0],[-W/2,D/2,0],
+           [-W/2,-D/2,H],[W/2,-D/2,H],[W/2,D/2,H],[-W/2,D/2,H]];
+  const F=[[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]];
+  F.forEach((f,i)=>{
+    const a=v[f[0]],b=v[f[1]],c=v[f[2]],d=v[f[3]];
+    addTri(geo,a,b,c,col);
+    addTri(geo,a,c,d,col);
+  });
+  // 顶部开孔（圆柱）
+  const cx=0,cy=0,r=1.2;
+  for(let i=0;i<48;i++){
+    const a1=i/48*Math.PI*2,a2=(i+1)/48*Math.PI*2;
+    addLine(geo,[cx+r*Math.cos(a1),cy+r*Math.sin(a1),H],[cx+r*Math.cos(a2),cy+r*Math.sin(a2),H],[1,0.85,0.3]);
+    addLine(geo,[cx+r*Math.cos(a1),cy+r*Math.sin(a1),0.02],[cx+r*Math.cos(a2),cy+r*Math.sin(a2),0.02],[1,0.85,0.3]);
+  }
+  return geo;
+}
+
+/* ---------- 模式接线 ---------- */
+function cadEnter(){
+  const main=$('#main');
+  if(!main)return;
+  // 页面重绘后画布是全新元素，必须重建 WebGL 上下文与缓冲
+  CAD.gl=null;CAD.prog=null;CAD.canvas=null;CAD.vboTri=null;CAD.vboLine=null;
+  main.innerHTML=cadUIHTML();
+  CAD.model=null;
+  if(cadInitGL()){
+    cadBindPointer();
+    cadWatchSize();
+    if(!CAD.geoInfo){
+      CAD.geoInfo=cadDemo();
+      CAD.geoInfo.fmt='示例';
+      cadBuildBuffers(CAD.geoInfo);
+      CAD.file='示例零件';
+      const bd=$('#cadBadge');if(bd)bd.textContent='示例';
+    }else{
+      cadBuildBuffers(CAD.geoInfo);
+      const bd=$('#cadBadge');if(bd)bd.textContent=CAD.geoInfo.fmt||'已加载';
+    }
+    cadResize();
+    if(!CAD.cam.init){cadFit();CAD.cam.init=true}else{cadFit()}
+  }
+  $('#cadOpen2').onclick=()=>$('#cadFile').click();
+  $('#cadFit').onclick=()=>cadFit();
+  $('#cadProj').onclick=()=>{CAD.persp=!CAD.persp;$('#cadProj').textContent=CAD.persp?'🔭 透视':'📐 正交';$('#cadProj').classList.toggle('on',!CAD.persp);CAD.need=true;cadKick()};
+  $('#cadProj').textContent=CAD.persp?'🔭 透视':'📐 正交';
+  $('#cadModeBtn').onclick=()=>{
+    const seq=[['solid','🎨 实体+边'],['wire','🧵 线框'],['xray','👻 透视']];
+    let i=seq.findIndex(s=>s[0]===CAD.mode);i=(i+1)%seq.length;
+    CAD.mode=seq[i][0];$('#cadModeBtn').textContent=seq[i][1];
+    CAD.need=true;cadKick();
+  };
+  $('#cadModeBtn').textContent={solid:'🎨 实体+边',wire:'🧵 线框',xray:'👻 透视'}[CAD.mode];
+  $('#cadAuto').onclick=()=>{
+    CAD.auto=!CAD.auto;
+    $('#cadAuto').classList.toggle('on',CAD.auto);
+    $('#cadAuto').textContent=CAD.auto?'⏸ 自动旋转':'▶ 自动旋转';
+    CAD.need=true;cadKick();
+  };
+  $('#cadShot').onclick=async()=>{
+    try{
+      cadRender();
+      const url=CAD.canvas.toDataURL('image/png');
+      const b64=url.split(',')[1];
+      const fn='CAD截图_'+(CAD.file||'view').replace(/\.[^.]+$/,'')+'_'+Date.now()+'.png';
+      const Cap=window.Capacitor;
+      if(Cap&&Cap.Plugins&&Cap.Plugins.Filesystem){
+        for(const dir of ['DOCUMENTS','CACHE']){
+          try{
+            const res=await Cap.Plugins.Filesystem.writeFile({path:fn,data:b64,directory:dir});
+            toast('已保存截图：'+fn);
+            if(Cap.Plugins.Share){try{await Cap.Plugins.Share.share({files:[res.uri],dialogTitle:'保存或发送截图'})}catch(e){}}
+            return;
+          }catch(e){}
+        }
+      }
+      const a=document.createElement('a');
+      a.href=url;a.download=fn;
+      document.body.appendChild(a);a.click();document.body.removeChild(a);
+      toast('已保存截图');
+    }catch(e){toast('截图失败：'+e.message)}
+  };
+  $('#cadFull').onclick=()=>{
+    const w=$('#cadWrap');if(!w)return;
+    w.classList.toggle('fs');
+    document.body.classList.toggle('fs-lock',w.classList.contains('fs'));
+    $('#cadFull').textContent=w.classList.contains('fs')?'✕ 退出全屏':'⛶ 全屏查看';
+    setTimeout(()=>{cadResize();CAD.need=true;cadKick()},80);
+  };
+  // 拖拽文件
+  const stage=$('#cadStage'),drop=$('#cadDrop');
+  ['dragenter','dragover'].forEach(ev=>stage.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('on')}));
+  ['dragleave','drop'].forEach(ev=>stage.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('on')}));
+  stage.addEventListener('drop',e=>{
+    const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+    if(f)cadOpenFile(f);
+  });
+  cadHudRefresh();
+  if(CAD.auto){CAD.auto=false;$('#cadAuto').textContent='▶ 自动旋转';$('#cadAuto').classList.remove('on')}
+}
+function cadExit(){
+  cadStop();
+  const w=$('#cadWrap');
+  if(w&&w.classList.contains('fs')){w.classList.remove('fs');document.body.classList.remove('fs-lock')}
+  if(CAD.ro){try{CAD.ro.disconnect()}catch(e){}CAD.ro=null}
+  window.removeEventListener('resize',cadResize);
+  const gl=CAD.gl;
+  if(gl){
+    try{
+      if(CAD.vboTri)gl.deleteBuffer(CAD.vboTri);
+      if(CAD.vboLine)gl.deleteBuffer(CAD.vboLine);
+      if(CAD.prog)gl.deleteProgram(CAD.prog);
+      const ext=gl.getExtension('WEBGL_lose_context');
+      if(ext)ext.loseContext();
+    }catch(e){}
+  }
+  CAD.gl=null;CAD.prog=null;CAD.canvas=null;CAD.vboTri=null;CAD.vboLine=null;
+  CAD.cntTri=0;CAD.cntLine=0;
+  CAD.size={w:2,h:2};
+}
+function cadFullOpen(){const w=$('#cadWrap');return !!(w&&w.classList.contains('fs'))}
+function cadFullClose(){
+  const w=$('#cadWrap');if(!w)return;
+  w.classList.remove('fs');document.body.classList.remove('fs-lock');
+  const b=$('#cadFull');if(b)b.textContent='⛶ 全屏查看';
+  setTimeout(()=>{cadResize();cadKick()},60);
+}
+
+/* 文件输入绑定 */
+(function(){
+  const inp=$('#cadFile');
+  if(inp)inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f)cadOpenFile(f);inp.value=''};
+  const op=$('#cadOpen');
+  if(op)op.onclick=()=>$('#cadFile').click();
+  const dm=$('#cadDemoBtn');
+  if(dm)dm.onclick=()=>{cadClearErrBox();CAD.geoInfo=cadDemo();CAD.geoInfo.fmt='示例';CAD.file='示例零件';setMode('cad');const bd=$('#cadBadge');if(bd)bd.textContent='示例';cadHudRefresh();CAD.need=true;cadKick();toast('已载入示例')};
+})();
 
 // 只观察画布自身尺寸变化，不再用全局 resize 访问隐藏元素
 if(window.ResizeObserver){
