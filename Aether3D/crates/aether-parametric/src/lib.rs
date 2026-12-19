@@ -135,18 +135,18 @@ impl FeatureGraph {
         if node.name.trim().is_empty() {
             return Err(FeatureGraphError::EmptyName(node.id));
         }
-        let valid = match node.operation {
-            FeatureOperation::Sketch { closed_profile } => closed_profile,
-            FeatureOperation::Extrude { distance, .. } => distance.is_finite() && distance != 0.0,
+        let valid = match &node.operation {
+            FeatureOperation::Sketch { closed_profile } => *closed_profile,
+            FeatureOperation::Extrude { distance, .. } => distance.is_finite() && *distance != 0.0,
             FeatureOperation::Revolve { angle_radians } => {
                 angle_radians.is_finite() && angle_radians.abs() > 0.0 && angle_radians.abs() <= std::f64::consts::TAU
             }
-            FeatureOperation::Fillet { radius } => radius.is_finite() && radius > 0.0,
-            FeatureOperation::Chamfer { distance } => distance.is_finite() && distance > 0.0,
+            FeatureOperation::Fillet { radius } => radius.is_finite() && *radius > 0.0,
+            FeatureOperation::Chamfer { distance } => distance.is_finite() && *distance > 0.0,
             FeatureOperation::Boolean { .. } => true,
         };
         if !valid { return Err(FeatureGraphError::InvalidParameter(node.id)); }
-        let expected = match node.operation {
+        let expected = match &node.operation {
             FeatureOperation::Sketch { .. } => 0,
             FeatureOperation::Boolean { .. } => 2,
             _ => 1,
