@@ -1,0 +1,94 @@
+name: Aether3D CI and packaging
+
+on:
+  push:
+    branches:
+      - feature/rust-3d-studio
+    paths:
+      - "Aether3D/**"
+      - ".github/workflows/aether3d.yml"
+  pull_request:
+    paths:
+      - "Aether3D/**"
+      - ".github/workflows/aether3d.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aether3d-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    name: Rust validation — ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: Aether3D
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Aether3D -> target
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Compile workspace
+        run: cargo build --workspace --all-targets --verbose
+      - name: Run unit and integration tests
+        run: cargo test --workspace --all-targets --verbose
+      - name: Run Clippy
+        run: cargo clippy --workspace --all-targets
+      - name: Upload source package
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aether3D-source
+          path: Aether3D/
+          if-no-files-found: error
+          retention-days: 14
+
+  android-library-check:
+    name: Android ARM64 Rust target check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Aether3D
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Aether3D -> target
+      - name: Check workspace for Android ARM64
+        run: cargo check --workspace --target aarch64-linux-android
+
+  ios-library-check:
+    name: iOS ARM64 Rust target check
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: Aether3D
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Aether3D -> target
+      - name: Check workspace for iOS ARM64
+        run: cargo check --workspace --target aarch64-apple-ios
