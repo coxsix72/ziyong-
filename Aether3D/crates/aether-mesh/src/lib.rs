@@ -1,4 +1,8 @@
-//! Indexed triangle-mesh data and topology validation.
+//! Indexed triangle-mesh data, topology validation and primitive construction.
+
+mod primitives;
+
+pub use primitives::{PrimitiveError, cuboid};
 
 use aether_geometry::{Aabb3, GeometryError, Vec3};
 use std::collections::BTreeMap;
