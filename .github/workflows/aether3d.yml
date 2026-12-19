@@ -92,3 +92,22 @@ jobs:
           workspaces: Aether3D -> target
       - name: Check workspace for iOS ARM64
         run: cargo check --workspace --target aarch64-apple-ios
+
+  desktop-ui-validation:
+    name: Native Slint desktop UI compile
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Linux UI build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libwayland-dev libegl1-mesa-dev libfontconfig1-dev libfreetype6-dev
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Cache desktop dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Aether3D/desktop -> target
+      - name: Compile native Slint desktop shell
+        run: cargo check --manifest-path Aether3D/desktop/Cargo.toml --verbose
