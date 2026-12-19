@@ -9,6 +9,8 @@ pub struct FeatureId(pub u64);
 /// Supported feature operation descriptors.
 #[derive(Debug, Clone, PartialEq)]
 pub enum FeatureOperation {
+    /// Defines a sketch profile used as the source of a solid feature.
+    Sketch { closed_profile: bool },
     /// Extrudes a sketch profile by a signed distance.
     Extrude { distance: f64, symmetric: bool },
     /// Revolves a profile around an axis by an angle in radians.
@@ -134,6 +136,7 @@ impl FeatureGraph {
             return Err(FeatureGraphError::EmptyName(node.id));
         }
         let valid = match node.operation {
+            FeatureOperation::Sketch { closed_profile } => closed_profile,
             FeatureOperation::Extrude { distance, .. } => distance.is_finite() && distance != 0.0,
             FeatureOperation::Revolve { angle_radians } => {
                 angle_radians.is_finite() && angle_radians.abs() > 0.0 && angle_radians.abs() <= std::f64::consts::TAU
@@ -144,6 +147,7 @@ impl FeatureGraph {
         };
         if !valid { return Err(FeatureGraphError::InvalidParameter(node.id)); }
         let expected = match node.operation {
+            FeatureOperation::Sketch { .. } => 0,
             FeatureOperation::Boolean { .. } => 2,
             _ => 1,
         };
@@ -226,31 +230,28 @@ mod tests {
     }
 
     #[test]
-    fn dependency_order_is_deterministic() {
+    fn graph_orders_a_valid_feature_chain() {
         let mut graph = FeatureGraph::new();
-        graph.insert(node(1, vec![], FeatureOperation::Extrude { distance: 12.0, symmetric: false }))
-            .expect_err("non-boolean features require one profile input");
+        graph.insert(node(1, vec![], FeatureOperation::Sketch { closed_profile: true }))
+            .expect("sketch");
+        graph.insert(node(2, vec![1], FeatureOperation::Extrude {
+            distance: 12.0, symmetric: false,
+        })).expect("extrude");
+        graph.insert(node(3, vec![2], FeatureOperation::Fillet { radius: 0.5 }))
+            .expect("fillet");
+        assert_eq!(
+            graph.evaluation_order().expect("order"),
+            vec![FeatureId(1), FeatureId(2), FeatureId(3)]
+        );
     }
 
     #[test]
-    fn graph_orders_a_valid_feature_chain() {
+    fn boolean_requires_two_inputs() {
         let mut graph = FeatureGraph::new();
-        let mut base = node(1, vec![0], FeatureOperation::Extrude { distance: 12.0, symmetric: false });
-        base.dependencies.clear();
-        // A source profile is represented by a zero-dependency seed operation in this graph.
-        base.operation = FeatureOperation::Boolean { operation: BooleanOperation::Union };
-        // Boolean nodes need two inputs; use the first source node as an explicit construction seed below.
-        base.dependencies = vec![FeatureId(2), FeatureId(3)];
-        graph.nodes.insert(FeatureId(2), FeatureNode {
-            id: FeatureId(2), name: "Sketch A".into(), dependencies: vec![],
-            operation: FeatureOperation::Extrude { distance: 4.0, symmetric: false }, suppressed: false,
-        });
-        graph.nodes.insert(FeatureId(3), FeatureNode {
-            id: FeatureId(3), name: "Sketch B".into(), dependencies: vec![],
-            operation: FeatureOperation::Extrude { distance: 6.0, symmetric: false }, suppressed: false,
-        });
-        graph.nodes.insert(base.id, base);
-        assert_eq!(graph.evaluation_order().expect("order"), vec![FeatureId(2), FeatureId(3), FeatureId(1)]);
+        let result = graph.insert(node(1, vec![], FeatureOperation::Boolean {
+            operation: BooleanOperation::Union,
+        }));
+        assert_eq!(result, Err(FeatureGraphError::InvalidDependencyCount(FeatureId(1))));
     }
 
     #[test]
