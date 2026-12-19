@@ -32,6 +32,6 @@ A cross-platform professional 3D/CAD application foundation using Rust, C++/Open
 4. Platform-specific code stays behind narrow interfaces.
 5. The original repository root application and `main` branch remain untouched.
 
-## Current status
+## Automated build pipeline\n\nGitHub Actions workflow: `.github/workflows/aether3d.yml`. It runs formatting, workspace compilation, tests and Clippy on Linux, Windows and macOS, plus Rust library target checks for Android ARM64 and iOS ARM64. The uploaded `Aether3D-source` artifact is a source bundle, not an installable app.\n\n## Current status
 
 The Rust workspace and initial document/mesh foundations are committed on `feature/rust-3d-studio`. This is active engineering scaffolding, not yet a finished 3D application. A local Rust toolchain was not available in the current execution environment, so compilation and test execution remain pending. No claim of passing tests or production readiness is made.
