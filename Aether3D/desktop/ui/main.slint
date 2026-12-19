@@ -1,0 +1,182 @@
+import { Button, LineEdit, ScrollView } from "std-widgets.slint";
+
+export component MainWindow inherits Window {
+    title: "Aether 3D Studio";
+    width: 1440px;
+    height: 900px;
+    min-width: 980px;
+    min-height: 640px;
+    background: #080f1c;
+
+    in-out property <int> object-count: 0;
+    in-out property <string> selected-object: "No object selected";
+    in-out property <string> status-text: "Ready · Aether document initialized";
+    in-out property <string> history-text: "No operations yet";
+    callback add-cube();
+    callback delete-selected();
+    callback undo-command();
+    callback redo-command();
+
+    VerticalLayout {
+        spacing: 0px;
+
+        Rectangle {
+            height: 58px;
+            background: #111d30;
+            HorizontalLayout {
+                padding-left: 18px;
+                padding-right: 18px;
+                spacing: 14px;
+                Text { text: "◈"; color: #49baff; font-size: 26px; vertical-alignment: center; }
+                Text { text: "AETHER 3D"; color: #f1f6ff; font-size: 18px; font-weight: 700; vertical-alignment: center; }
+                Text { text: "STUDIO"; color: #6e91b8; font-size: 11px; vertical-alignment: center; }
+                Rectangle { background: transparent; }
+                Text { text: "文件   编辑   视图   建模   装配   分析   工具   帮助"; color: #a9bdd6; vertical-alignment: center; }
+                Rectangle { width: 1px; background: #2a3a50; }
+                Text { text: "● LOCAL PROJECT"; color: #62d9b0; font-size: 10px; vertical-alignment: center; }
+            }
+        }
+
+        Rectangle {
+            height: 62px;
+            background: #0d1727;
+            HorizontalLayout {
+                padding: 8px;
+                spacing: 8px;
+                Button { text: "＋  Add Cube"; clicked => { root.add-cube(); } }
+                Button { text: "Delete"; clicked => { root.delete-selected(); } }
+                Rectangle { width: 1px; background: #2a3a50; }
+                Button { text: "↶  Undo"; clicked => { root.undo-command(); } }
+                Button { text: "↷  Redo"; clicked => { root.redo-command(); } }
+                Rectangle { background: transparent; }
+                Text { text: "SELECT  ·  MOVE  ·  ROTATE  ·  SCALE"; color: #7590b2; font-size: 11px; vertical-alignment: center; }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 1px;
+
+            Rectangle {
+                width: 248px;
+                background: #101b2c;
+                VerticalLayout {
+                    padding: 14px;
+                    spacing: 10px;
+                    Text { text: "MODEL TREE"; color: #83a9d4; font-size: 11px; font-weight: 700; }
+                    Rectangle { height: 1px; background: #273950; }
+                    Text { text: "▾  Scene"; color: #dce8f8; font-size: 13px; }
+                    Text { text: "    ◈  Aether Document"; color: #8fa9c9; font-size: 12px; }
+                    Rectangle { height: 1px; background: #273950; }
+                    Text { text: "OBJECTS"; color: #6885a9; font-size: 10px; }
+                    Text { text: "    ◇  " + root.selected-object; color: #e4f1ff; font-size: 12px; wrap: word-wrap; }
+                    Text { text: "    Total objects: " + root.object-count; color: #7f9bbb; font-size: 11px; }
+                    Rectangle { background: transparent; }
+                    Text { text: "FEATURES"; color: #6885a9; font-size: 10px; }
+                    Text { text: "    •  Parametric history"; color: #8fa9c9; font-size: 12px; }
+                    Text { text: "    •  Undo / Redo stack"; color: #8fa9c9; font-size: 12px; }
+                }
+            }
+
+            Rectangle {
+                background: #080f1c;
+                VerticalLayout {
+                    spacing: 0px;
+                    Rectangle {
+                        height: 38px;
+                        background: #0e1929;
+                        HorizontalLayout {
+                            padding-left: 14px;
+                            spacing: 14px;
+                            Text { text: "3D VIEWPORT"; color: #8eafd4; font-size: 11px; vertical-alignment: center; }
+                            Text { text: "Perspective"; color: #6885a9; font-size: 11px; vertical-alignment: center; }
+                            Rectangle { background: transparent; }
+                            Text { text: "XYZ  |  mm  |  Grid"; color: #6e8db3; font-size: 10px; vertical-alignment: center; }
+                        }
+                    }
+                    Rectangle {
+                        background: #0a1423;
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 12px;
+                            Text { text: "AETHER 3D WORKSPACE"; color: #315477; font-size: 12px; letter-spacing: 3px; horizontal-alignment: center; }
+                            Text { text: "◇"; color: #2789d8; font-size: 104px; horizontal-alignment: center; }
+                            Text { text: "Native viewport integration is the next rendering milestone"; color: #6f8ba9; font-size: 13px; horizontal-alignment: center; }
+                            Text { text: "Add a cube to begin building the scene document"; color: #496986; font-size: 11px; horizontal-alignment: center; }
+                        }
+                    }
+                    Rectangle {
+                        height: 32px;
+                        background: #0e1929;
+                        HorizontalLayout {
+                            padding-left: 12px;
+                            Text { text: "X  0.000      Y  0.000      Z  0.000"; color: #7292b8; font-size: 10px; vertical-alignment: center; }
+                            Rectangle { background: transparent; }
+                            Text { text: "VIEW: PERSPECTIVE"; color: #7292b8; font-size: 10px; vertical-alignment: center; }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                width: 278px;
+                background: #101b2c;
+                VerticalLayout {
+                    padding: 14px;
+                    spacing: 12px;
+                    Text { text: "PROPERTIES"; color: #83a9d4; font-size: 11px; font-weight: 700; }
+                    Rectangle { height: 1px; background: #273950; }
+                    Text { text: "SELECTION"; color: #6885a9; font-size: 10px; }
+                    Text { text: root.selected-object; color: #e1edfc; font-size: 13px; wrap: word-wrap; }
+                    Text { text: "SCENE"; color: #6885a9; font-size: 10px; }
+                    Text { text: "Object count     " + root.object-count; color: #a9bfd9; font-size: 12px; }
+                    Rectangle { height: 1px; background: #273950; }
+                    Text { text: "TRANSFORM"; color: #6885a9; font-size: 10px; }
+                    Text { text: "Position     X 0.000   Y 0.000   Z 0.000"; color: #a9bfd9; font-size: 10px; }
+                    Text { text: "Rotation     X 0.000   Y 0.000   Z 0.000"; color: #a9bfd9; font-size: 10px; }
+                    Text { text: "Scale          X 1.000   Y 1.000   Z 1.000"; color: #a9bfd9; font-size: 10px; }
+                    Rectangle { height: 1px; background: #273950; }
+                    Text { text: "DISPLAY"; color: #6885a9; font-size: 10px; }
+                    Text { text: "Units: millimeters"; color: #a9bfd9; font-size: 11px; }
+                    Text { text: "Coordinate system: World"; color: #a9bfd9; font-size: 11px; }
+                    Rectangle { background: transparent; }
+                    Text { text: "ENGINE STATUS"; color: #6885a9; font-size: 10px; }
+                    Text { text: root.status-text; color: #62d9b0; font-size: 10px; wrap: word-wrap; }
+                }
+            }
+        }
+
+        Rectangle {
+            height: 132px;
+            background: #0d1727;
+            VerticalLayout {
+                padding: 12px;
+                spacing: 8px;
+                HorizontalLayout {
+                    Text { text: "DESIGN HISTORY"; color: #83a9d4; font-size: 11px; font-weight: 700; }
+                    Rectangle { background: transparent; }
+                    Text { text: root.history-text; color: #8aa6c7; font-size: 10px; }
+                }
+                Rectangle { height: 1px; background: #273950; }
+                HorizontalLayout {
+                    spacing: 18px;
+                    Text { text: "01  Document"; color: #b7cbe2; font-size: 11px; }
+                    Text { text: "02  Add / Delete"; color: #b7cbe2; font-size: 11px; }
+                    Text { text: "03  Undo / Redo"; color: #b7cbe2; font-size: 11px; }
+                    Rectangle { background: transparent; }
+                    Text { text: "COMMAND HISTORY"; color: #5f7d9e; font-size: 10px; }
+                }
+            }
+        }
+
+        Rectangle {
+            height: 28px;
+            background: #07101c;
+            HorizontalLayout {
+                padding-left: 12px;
+                Text { text: "● READY"; color: #62d9b0; font-size: 10px; vertical-alignment: center; }
+                Rectangle { background: transparent; }
+                Text { text: "Aether 3D Studio  ·  Native desktop shell"; color: #58718f; font-size: 10px; vertical-alignment: center; }
+            }
+        }
+    }
+}
