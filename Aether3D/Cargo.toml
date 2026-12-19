@@ -3,6 +3,7 @@ resolver = "2"
 members = [
   "crates/aether-core",
   "crates/aether-geometry",
+  "crates/aether-document",
 ]
 
 [workspace.package]
