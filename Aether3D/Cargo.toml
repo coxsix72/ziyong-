@@ -4,6 +4,7 @@ members = [
   "crates/aether-core",
   "crates/aether-geometry",
   "crates/aether-document",
+  "crates/aether-mesh",
 ]
 
 [workspace.package]
