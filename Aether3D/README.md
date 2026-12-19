@@ -14,7 +14,9 @@ A cross-platform professional 3D/CAD application foundation using Rust, C++/Open
 - `crates/aether-core`: stable object identifiers and shared domain primitives.
 - `crates/aether-geometry`: finite 3D vectors and validated axis-aligned bounds.
 - `crates/aether-document`: scene objects, hierarchy validation, transform validation, reversible commands and undo/redo.
-- `crates/aether-mesh`: indexed triangle meshes, index/degeneracy validation, face normals, bounds and edge-topology diagnostics.\n- `native/occt`: C++ Open CASCADE bridge contract and initial exact-solid primitives, boolean operations, volume query and STEP export.\n- `ARCHITECTURE.md`: product layering, technology choices, engineering contracts and verification strategy.
+- `crates/aether-mesh`: indexed triangle meshes, index/degeneracy validation, face normals, bounds and edge-topology diagnostics.
+- `crates/aether-io`: Wavefront OBJ and ASCII STL mesh exporters, with export-format tests.
+- `crates/aether-app`: runnable command-line sample application that validates and exports a 2×2×2 cube to OBJ or STL and reports mesh bounds/topology.\n- `native/occt`: C++ Open CASCADE bridge contract and initial exact-solid primitives, boolean operations, volume query and STEP export.\n- `ARCHITECTURE.md`: product layering, technology choices, engineering contracts and verification strategy.
 
 ## Planned architecture
 
@@ -34,4 +36,4 @@ A cross-platform professional 3D/CAD application foundation using Rust, C++/Open
 
 ## Automated build pipeline\n\nGitHub Actions workflow: `.github/workflows/aether3d.yml`. It runs formatting, workspace compilation, tests and Clippy on Linux, Windows and macOS, plus Rust library target checks for Android ARM64 and iOS ARM64. The uploaded `Aether3D-source` artifact is a source bundle, not an installable app.\n\n## Current status
 
-The Rust workspace and initial document/mesh foundations are committed on `feature/rust-3d-studio`. This is active engineering scaffolding, not yet a finished 3D application. A local Rust toolchain was not available in the current execution environment, so compilation and test execution remain pending. No claim of passing tests or production readiness is made.
+The Rust workspace now includes a runnable command-line sample exporter and tested OBJ/STL interchange functions. The latest GitHub Actions run completed successfully across Windows, macOS and Linux; Android ARM64 and iOS ARM64 Rust target checks also passed. This remains an engineering milestone, not a finished interactive 3D application: native viewport, parametric UI, OCCT integration and installable platform packages are still in development.
