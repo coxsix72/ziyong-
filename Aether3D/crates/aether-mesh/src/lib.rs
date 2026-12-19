@@ -1,0 +1,199 @@
+//! Indexed triangle-mesh data and topology validation.
+
+use aether_geometry::{Aabb3, GeometryError, Vec3};
+use std::collections::BTreeMap;
+
+/// A triangle mesh stored as positions and indexed triangles.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TriangleMesh {
+    vertices: Vec<Vec3>,
+    triangles: Vec<[u32; 3]>,
+}
+
+/// Errors found while constructing or validating a mesh.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum MeshError {
+    /// The mesh has no vertices.
+    EmptyVertices,
+    /// The mesh has no triangles.
+    EmptyTriangles,
+    /// A vertex contains a non-finite coordinate.
+    NonFiniteVertex(usize),
+    /// A triangle references a vertex outside the vertex array.
+    IndexOutOfBounds { triangle: usize, index: u32 },
+    /// A triangle repeats one of its vertex indices.
+    RepeatedIndex { triangle: usize },
+    /// A triangle has zero or near-zero area.
+    DegenerateTriangle { triangle: usize },
+    /// The bounds could not be constructed.
+    InvalidBounds(GeometryError),
+}
+
+/// Summary of undirected edge usage in a triangle mesh.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TopologyReport {
+    /// Number of unique undirected edges.
+    pub unique_edges: usize,
+    /// Edges used by exactly one triangle.
+    pub boundary_edges: usize,
+    /// Edges used by exactly two triangles.
+    pub manifold_edges: usize,
+    /// Edges used by more than two triangles.
+    pub non_manifold_edges: usize,
+}
+
+impl TriangleMesh {
+    /// Constructs a mesh and validates every triangle.
+    pub fn new(vertices: Vec<Vec3>, triangles: Vec<[u32; 3]>) -> Result<Self, MeshError> {
+        if vertices.is_empty() { return Err(MeshError::EmptyVertices); }
+        if triangles.is_empty() { return Err(MeshError::EmptyTriangles); }
+        for (index, vertex) in vertices.iter().enumerate() {
+            if !vertex.is_finite() { return Err(MeshError::NonFiniteVertex(index)); }
+        }
+        for (triangle_index, triangle) in triangles.iter().enumerate() {
+            if triangle[0] == triangle[1] || triangle[1] == triangle[2] || triangle[2] == triangle[0] {
+                return Err(MeshError::RepeatedIndex { triangle: triangle_index });
+            }
+            for index in triangle {
+                if index as usize >= vertices.len() {
+                    return Err(MeshError::IndexOutOfBounds { triangle: triangle_index, index });
+                }
+            }
+            let a = vertices[triangle[0] as usize];
+            let b = vertices[triangle[1] as usize];
+            let c = vertices[triangle[2] as usize];
+            let ab = subtract(b, a);
+            let ac = subtract(c, a);
+            if length(cross(ab, ac)) <= 1.0e-12 {
+                return Err(MeshError::DegenerateTriangle { triangle: triangle_index });
+            }
+        }
+        Ok(Self { vertices, triangles })
+    }
+
+    /// Returns the vertex positions.
+    pub fn vertices(&self) -> &[Vec3] { &self.vertices }
+
+    /// Returns the triangle index buffer.
+    pub fn triangles(&self) -> &[[u32; 3]] { &self.triangles }
+
+    /// Returns the axis-aligned bounds.
+    pub fn bounds(&self) -> Result<Aabb3, MeshError> {
+        let first = self.vertices[0];
+        let mut min = first;
+        let mut max = first;
+        for vertex in &self.vertices[1..] {
+            min.x = min.x.min(vertex.x);
+            min.y = min.y.min(vertex.y);
+            min.z = min.z.min(vertex.z);
+            max.x = max.x.max(vertex.x);
+            max.y = max.y.max(vertex.y);
+            max.z = max.z.max(vertex.z);
+        }
+        Aabb3::new(min, max).map_err(MeshError::InvalidBounds)
+    }
+
+    /// Computes normalized face normals in triangle order.
+    pub fn face_normals(&self) -> Vec<Vec3> {
+        self.triangles.iter().map(|triangle| {
+            let a = self.vertices[triangle[0] as usize];
+            let b = self.vertices[triangle[1] as usize];
+            let c = self.vertices[triangle[2] as usize];
+            normalize(cross(subtract(b, a), subtract(c, a)))
+        }).collect()
+    }
+
+    /// Counts boundary, manifold and non-manifold edges.
+    pub fn topology_report(&self) -> TopologyReport {
+        let mut edges: BTreeMap<(u32, u32), usize> = BTreeMap::new();
+        for triangle in &self.triangles {
+            for (a, b) in [(triangle[0], triangle[1]), (triangle[1], triangle[2]), (triangle[2], triangle[0])] {
+                let key = if a < b { (a, b) } else { (b, a) };
+                *edges.entry(key).or_insert(0) += 1;
+            }
+        }
+        let mut report = TopologyReport {
+            unique_edges: edges.len(),
+            boundary_edges: 0,
+            manifold_edges: 0,
+            non_manifold_edges: 0,
+        };
+        for uses in edges.values() {
+            match uses {
+                1 => report.boundary_edges += 1,
+                2 => report.manifold_edges += 1,
+                _ => report.non_manifold_edges += 1,
+            }
+        }
+        report
+    }
+}
+
+fn subtract(a: Vec3, b: Vec3) -> Vec3 {
+    Vec3::new(a.x - b.x, a.y - b.y, a.z - b.z)
+}
+
+fn cross(a: Vec3, b: Vec3) -> Vec3 {
+    Vec3::new(
+        a.y * b.z - a.z * b.y,
+        a.z * b.x - a.x * b.z,
+        a.x * b.y - a.y * b.x,
+    )
+}
+
+fn length(value: Vec3) -> f64 {
+    (value.x * value.x + value.y * value.y + value.z * value.z).sqrt()
+}
+
+fn normalize(value: Vec3) -> Vec3 {
+    let magnitude = length(value);
+    Vec3::new(value.x / magnitude, value.y / magnitude, value.z / magnitude)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn square() -> TriangleMesh {
+        TriangleMesh::new(
+            vec![
+                Vec3::new(0.0, 0.0, 0.0),
+                Vec3::new(1.0, 0.0, 0.0),
+                Vec3::new(1.0, 1.0, 0.0),
+                Vec3::new(0.0, 1.0, 0.0),
+            ],
+            vec![[0, 1, 2], [0, 2, 3]],
+        ).expect("valid square")
+    }
+
+    #[test]
+    fn square_reports_boundary_and_shared_edges() {
+        let report = square().topology_report();
+        assert_eq!(report.unique_edges, 5);
+        assert_eq!(report.boundary_edges, 4);
+        assert_eq!(report.manifold_edges, 1);
+        assert_eq!(report.non_manifold_edges, 0);
+    }
+
+    #[test]
+    fn face_normals_are_normalized() {
+        let normals = square().face_normals();
+        assert_eq!(normals, vec![Vec3::new(0.0, 0.0, 1.0); 2]);
+    }
+
+    #[test]
+    fn invalid_indices_are_rejected() {
+        let result = TriangleMesh::new(
+            vec![Vec3::new(0.0, 0.0, 0.0)],
+            vec![[0, 1, 0]],
+        );
+        assert_eq!(result, Err(MeshError::RepeatedIndex { triangle: 0 }));
+    }
+
+    #[test]
+    fn bounds_cover_all_vertices() {
+        let bounds = square().bounds().expect("bounds");
+        assert_eq!(bounds.min, Vec3::new(0.0, 0.0, 0.0));
+        assert_eq!(bounds.max, Vec3::new(1.0, 1.0, 0.0));
+    }
+}
