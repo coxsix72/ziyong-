@@ -55,8 +55,8 @@ impl TriangleMesh {
                 return Err(MeshError::RepeatedIndex { triangle: triangle_index });
             }
             for index in triangle {
-                if index as usize >= vertices.len() {
-                    return Err(MeshError::IndexOutOfBounds { triangle: triangle_index, index });
+                if *index as usize >= vertices.len() {
+                    return Err(MeshError::IndexOutOfBounds { triangle: triangle_index, index: *index });
                 }
             }
             let a = vertices[triangle[0] as usize];
