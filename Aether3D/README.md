@@ -1,6 +1,6 @@
 # Aether 3D Studio
 
-A cross-platform professional 3D/CAD application foundation using Rust, C++/Open CASCADE, wgpu and Slint.
+A cross-platform 3D/CAD application foundation using Rust, C++/Open CASCADE, wgpu and Slint.
 
 ## Product targets
 
@@ -14,27 +14,38 @@ A cross-platform professional 3D/CAD application foundation using Rust, C++/Open
 - `crates/aether-core`: stable object identifiers and shared domain primitives.
 - `crates/aether-geometry`: finite 3D vectors and validated axis-aligned bounds.
 - `crates/aether-document`: scene objects, hierarchy validation, transform validation, reversible commands and undo/redo.
-- `crates/aether-mesh`: indexed triangle meshes, index/degeneracy validation, face normals, bounds and edge-topology diagnostics.
-- `crates/aether-io`: Wavefront OBJ and ASCII STL mesh exporters, with export-format tests.
-- `crates/aether-app`: runnable command-line sample application that validates and exports a 2×2×2 cube to OBJ or STL and reports mesh bounds/topology.
-- `desktop/`: native Slint desktop application shell connected to the scene document and command history; Add Cube, Delete, Undo and Redo controls execute real document commands.\n- `native/occt`: C++ Open CASCADE bridge contract and initial exact-solid primitives, boolean operations, volume query and STEP export.\n- `ARCHITECTURE.md`: product layering, technology choices, engineering contracts and verification strategy.
+- `crates/aether-mesh`: indexed triangle meshes, primitive cuboids, validation, face normals, bounds and edge-topology diagnostics.
+- `crates/aether-parametric`: parametric feature graph and dependency validation.
+- `crates/aether-io`: Wavefront OBJ and ASCII STL mesh exporters.
+- `crates/aether-app`: command-line sample exporter; accepts format, output path and cuboid dimensions.
+- `desktop/`: separate native Slint desktop shell connected to the scene document and command history.
+- `native/occt`: C++ Open CASCADE bridge prototype for exact-solid primitives, boolean operations, volume query and STEP export.
+
+## Build and run the sample exporter
+
+From this directory:
+
+```sh
+cargo run -p aether-app -- --help
+cargo run -p aether-app -- --format obj --output cube.obj --size 20 30 40
+cargo run -p aether-app -- --format stl --output cube.stl
+```
+
+## Desktop shell
+
+The separate `desktop/` crate contains the Slint native UI shell. Its Add Cube, Delete, Undo and Redo controls are connected to the Rust document/history layer. It is intentionally a separate Cargo workspace because it has platform UI dependencies. Its central viewport is currently a placeholder; it is not yet a GPU renderer.
 
 ## Planned architecture
 
 - `aether-render`: GPU abstraction and real-time viewport, targeted at wgpu.
-- `aether-ui`: native Rust workspace, adaptive panels and command-driven interaction.
-- `aether-cad`: parametric feature graph and boundary-representation kernel integration.
-- `aether-io`: native project persistence and industry interchange formats.
+- Native OCCT FFI: exact B-rep operations and STEP import/export integration.
+- Adaptive UI: desktop panels and touch-first mobile layouts.
 - `aether-simulation`: physics and engineering simulation adapters.
 
-## Engineering rules
+## Automated validation
 
-1. No UI control is implemented until it has a working command path and tests.
-2. Geometry operations must define tolerances, degeneracy and error behavior.
-3. File formats must be round-trip tested where the format permits it.
-4. Platform-specific code stays behind narrow interfaces.
-5. The original repository root application and `main` branch remain untouched.
+GitHub Actions workflow: `.github/workflows/aether3d.yml`. It runs formatting, workspace compilation, tests and Clippy on Linux, Windows and macOS, plus Rust library target checks for Android ARM64 and iOS ARM64. The `Aether3D-source` artifact is a source bundle, not an installable application.
 
-## Automated build pipeline\n\nGitHub Actions workflow: `.github/workflows/aether3d.yml`. It runs formatting, workspace compilation, tests and Clippy on Linux, Windows and macOS, plus Rust library target checks for Android ARM64 and iOS ARM64. The uploaded `Aether3D-source` artifact is a source bundle, not an installable app.\n\n## Current status
+## Current verified scope
 
-The Rust workspace now includes a runnable command-line sample exporter, validated cuboid primitives, and tested OBJ/STL interchange functions. A separate native Slint desktop shell is now included under `desktop/`; its scene controls are connected to the Rust document and undo/redo engine. The central viewport is currently a UI placeholder, not a GPU renderer. The latest GitHub Actions run completed successfully across Windows, macOS and Linux; Android ARM64 and iOS ARM64 Rust target checks also passed. This remains an engineering milestone, not a finished interactive 3D application: native viewport, parametric UI, OCCT integration and installable platform packages are still in development.
+The workspace includes a runnable command-line sample exporter, validated cuboid primitives, OBJ/STL interchange functions, a parametric feature graph, and a native Slint desktop shell with document-backed scene commands. The central viewport is still a placeholder, OCCT is not yet connected to Rust, and installable APK/IPA/desktop packages have not yet been produced. CI results must be checked for each commit before describing that commit as passing.
