@@ -16,7 +16,8 @@ A cross-platform professional 3D/CAD application foundation using Rust, C++/Open
 - `crates/aether-document`: scene objects, hierarchy validation, transform validation, reversible commands and undo/redo.
 - `crates/aether-mesh`: indexed triangle meshes, index/degeneracy validation, face normals, bounds and edge-topology diagnostics.
 - `crates/aether-io`: Wavefront OBJ and ASCII STL mesh exporters, with export-format tests.
-- `crates/aether-app`: runnable command-line sample application that validates and exports a 2×2×2 cube to OBJ or STL and reports mesh bounds/topology.\n- `native/occt`: C++ Open CASCADE bridge contract and initial exact-solid primitives, boolean operations, volume query and STEP export.\n- `ARCHITECTURE.md`: product layering, technology choices, engineering contracts and verification strategy.
+- `crates/aether-app`: runnable command-line sample application that validates and exports a 2×2×2 cube to OBJ or STL and reports mesh bounds/topology.
+- `desktop/`: native Slint desktop application shell connected to the scene document and command history; Add Cube, Delete, Undo and Redo controls execute real document commands.\n- `native/occt`: C++ Open CASCADE bridge contract and initial exact-solid primitives, boolean operations, volume query and STEP export.\n- `ARCHITECTURE.md`: product layering, technology choices, engineering contracts and verification strategy.
 
 ## Planned architecture
 
@@ -36,4 +37,4 @@ A cross-platform professional 3D/CAD application foundation using Rust, C++/Open
 
 ## Automated build pipeline\n\nGitHub Actions workflow: `.github/workflows/aether3d.yml`. It runs formatting, workspace compilation, tests and Clippy on Linux, Windows and macOS, plus Rust library target checks for Android ARM64 and iOS ARM64. The uploaded `Aether3D-source` artifact is a source bundle, not an installable app.\n\n## Current status
 
-The Rust workspace now includes a runnable command-line sample exporter and tested OBJ/STL interchange functions. The latest GitHub Actions run completed successfully across Windows, macOS and Linux; Android ARM64 and iOS ARM64 Rust target checks also passed. This remains an engineering milestone, not a finished interactive 3D application: native viewport, parametric UI, OCCT integration and installable platform packages are still in development.
+The Rust workspace now includes a runnable command-line sample exporter, validated cuboid primitives, and tested OBJ/STL interchange functions. A separate native Slint desktop shell is now included under `desktop/`; its scene controls are connected to the Rust document and undo/redo engine. The central viewport is currently a UI placeholder, not a GPU renderer. The latest GitHub Actions run completed successfully across Windows, macOS and Linux; Android ARM64 and iOS ARM64 Rust target checks also passed. This remains an engineering milestone, not a finished interactive 3D application: native viewport, parametric UI, OCCT integration and installable platform packages are still in development.
