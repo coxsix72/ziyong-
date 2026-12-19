@@ -1,0 +1,13 @@
+[package]
+name = "aether-document"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+aether-core = { path = "../aether-core" }
+aether-geometry = { path = "../aether-geometry" }
+
+[lints]
+workspace = true
