@@ -1,6 +1,6 @@
 # Aether 3D Studio
 
-A cross-platform professional 3D/CAD application foundation, developed primarily in Rust.
+A cross-platform professional 3D/CAD application foundation using Rust, C++/Open CASCADE, wgpu and Slint.
 
 ## Product targets
 
@@ -14,7 +14,7 @@ A cross-platform professional 3D/CAD application foundation, developed primarily
 - `crates/aether-core`: stable object identifiers and shared domain primitives.
 - `crates/aether-geometry`: finite 3D vectors and validated axis-aligned bounds.
 - `crates/aether-document`: scene objects, hierarchy validation, transform validation, reversible commands and undo/redo.
-- `crates/aether-mesh`: indexed triangle meshes, index/degeneracy validation, face normals, bounds and edge-topology diagnostics.
+- `crates/aether-mesh`: indexed triangle meshes, index/degeneracy validation, face normals, bounds and edge-topology diagnostics.\n- `native/occt`: C++ Open CASCADE bridge contract and initial exact-solid primitives, boolean operations, volume query and STEP export.\n- `ARCHITECTURE.md`: product layering, technology choices, engineering contracts and verification strategy.
 
 ## Planned architecture
 
