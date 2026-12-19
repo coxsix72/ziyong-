@@ -1,0 +1,17 @@
+[package]
+name = "aether-desktop"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.95"
+build = "build.rs"
+
+[workspace]
+
+[dependencies]
+slint = "1.19.1"
+aether-core = { path = "../crates/aether-core" }
+aether-document = { path = "../crates/aether-document" }
+
+[build-dependencies]
+slint-build = "1.19.1"
