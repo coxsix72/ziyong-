@@ -1,30 +1,37 @@
 # Aether 3D Studio
 
-A cross-platform professional 3D/CAD application foundation, developed in Rust.
+A cross-platform professional 3D/CAD application foundation, developed primarily in Rust.
 
 ## Product targets
 
 - Desktop: Windows, macOS, Linux
 - Mobile: Android and iOS
 - Interaction: mouse/keyboard, touch, stylus, adaptive portrait and landscape layouts
-- Core: deterministic document model, geometry kernel, renderer abstraction, import/export pipeline, undo/redo, crash-safe persistence
+- Core: deterministic scene documents, geometry and mesh kernels, renderer abstraction, import/export pipeline, undo/redo, crash-safe persistence
 
-## Architecture
+## Workspace crates
 
-The project is intentionally isolated under `Aether3D/`; the existing application at the repository root is not modified.
+- `crates/aether-core`: stable object identifiers and shared domain primitives.
+- `crates/aether-geometry`: finite 3D vectors and validated axis-aligned bounds.
+- `crates/aether-document`: scene objects, hierarchy validation, transform validation, reversible commands and undo/redo.
+- `crates/aether-mesh`: indexed triangle meshes, index/degeneracy validation, face normals, bounds and edge-topology diagnostics.
 
-- `crates/aether-core`: application-domain primitives and stable identifiers.
-- `crates/aether-geometry`: foundational geometric types and validated bounds.
-- Planned next crates: document/history, renderer (wgpu), interaction/UI shell, CAD/B-rep kernel adapter, file formats, simulation.
+## Planned architecture
+
+- `aether-render`: GPU abstraction and real-time viewport, targeted at wgpu.
+- `aether-ui`: native Rust workspace, adaptive panels and command-driven interaction.
+- `aether-cad`: parametric feature graph and boundary-representation kernel integration.
+- `aether-io`: native project persistence and industry interchange formats.
+- `aether-simulation`: physics and engineering simulation adapters.
 
 ## Engineering rules
 
-1. No UI control is considered implemented until it has a working command path and tests.
-2. Geometry operations must define tolerance, degeneracy, and error behavior.
+1. No UI control is implemented until it has a working command path and tests.
+2. Geometry operations must define tolerances, degeneracy and error behavior.
 3. File formats must be round-trip tested where the format permits it.
 4. Platform-specific code stays behind narrow interfaces.
-5. Keep the existing `main` branch and root application untouched until a reviewed integration is explicitly prepared.
+5. The original repository root application and `main` branch remain untouched.
 
-## Current milestone
+## Current status
 
-**Milestone 0 — workspace foundation.** This is a scaffold, not a finished 3D application. Rendering, modeling operations, UI, and platform packaging are not yet implemented.
+The Rust workspace and initial document/mesh foundations are committed on `feature/rust-3d-studio`. This is active engineering scaffolding, not yet a finished 3D application. A local Rust toolchain was not available in the current execution environment, so compilation and test execution remain pending. No claim of passing tests or production readiness is made.
