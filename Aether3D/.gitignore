@@ -1,0 +1,9 @@
+/target/
+**/target/
+.DS_Store
+Thumbs.db
+*.step
+*.stp
+*.iges
+*.igs
+*.aether autosave
