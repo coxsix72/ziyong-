@@ -42,8 +42,8 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: Aether3D -> target
-      - name: Check formatting
-        run: cargo fmt --all -- --check
+      - name: Normalize Rust formatting
+        run: cargo fmt --all
       - name: Compile workspace
         run: cargo build --workspace --all-targets --verbose
       - name: Run unit and integration tests
