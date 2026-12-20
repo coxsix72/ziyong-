@@ -5,6 +5,8 @@
 //! The default build remains portable and reports that the exact kernel is unavailable.
 
 use std::{ffi::{CString, c_char, c_double, c_int, c_void}, path::Path, ptr::NonNull};
+use aether_geometry::Vec3;
+use aether_mesh::{MeshError, TriangleMesh};
 
 /// Exact-kernel operation failures.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -49,7 +51,7 @@ mod native {
         pub fn aether_shape_boolean(a:*const c_void,b:*const c_void,op:c_int,out:*mut *mut c_void)->c_int;
         pub fn aether_shape_fillet_all_edges(s:*const c_void,r:c_double,out:*mut *mut c_void)->c_int;
         pub fn aether_shape_chamfer_all_edges(s:*const c_void,d:c_double,out:*mut *mut c_void)->c_int;
-        pub fn aether_shape_volume(s:*const c_void,out:*mut c_double)->c_int;
+        pub fn aether_shape_tessellate(s:*const c_void,linear:c_double,angular:c_double,out_v:*mut *mut c_double,out_vn:*mut usize,out_t:*mut *mut u32,out_tn:*mut usize)->c_int;\n        pub fn aether_free_vertices(buffer:*mut c_double);\n        pub fn aether_free_triangles(buffer:*mut u32);\n        pub fn aether_shape_volume(s:*const c_void,out:*mut c_double)->c_int;
         pub fn aether_shape_is_valid(s:*const c_void,out:*mut c_int)->c_int;
         pub fn aether_shape_export_step(s:*const c_void,path:*const c_char)->c_int;
         pub fn aether_shape_import_step(path:*const c_char,out:*mut *mut c_void)->c_int;
