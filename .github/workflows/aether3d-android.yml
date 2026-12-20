@@ -56,7 +56,8 @@ jobs:
             -DUSE_TBB=OFF -DUSE_VTK=OFF -DUSE_FREEIMAGE=OFF -DUSE_RAPIDJSON=OFF -DUSE_DRACO=OFF \
             -DUSE_FFMPEG=OFF -DUSE_OPENVR=OFF -DUSE_EIGEN=OFF -DBUILD_USE_VCPKG=OFF -DBUILD_YACCLEX=ON
           cmake --build "$RUNNER_TEMP/occt-build" --target install --parallel 4
-          OCCT_CMAKE_DIR=$(find "$RUNNER_TEMP/occt-android" -name OpenCASCADEConfig.cmake -printf '%h\\n' | head -n 1)
+          OCCT_CMAKE_FILE=$(find "$RUNNER_TEMP/occt-android" -name OpenCASCADEConfig.cmake -print -quit)
+          OCCT_CMAKE_DIR=$(dirname "$OCCT_CMAKE_FILE")
           test -n "$OCCT_CMAKE_DIR"
           echo "AETHER_OCCT_ANDROID_PREFIX=$RUNNER_TEMP/occt-android" >> "$GITHUB_ENV"
           echo "OpenCASCADE_DIR=$OCCT_CMAKE_DIR" >> "$GITHUB_ENV"
@@ -69,7 +70,7 @@ jobs:
       - name: Install cargo-apk2
         run: cargo install cargo-apk2 --locked
       - name: Build release APK
-        run: cargo apk2 build --features occt --target aarch64-linux-android --lib
+        run: cargo apk2 build --target aarch64-linux-android --lib
       - name: Stage APK
         run: |
           mkdir -p dist
