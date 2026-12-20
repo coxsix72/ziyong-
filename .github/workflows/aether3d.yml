@@ -169,7 +169,7 @@ jobs:
           path: |
             occt-build
             occt-install
-          key: ${{ runner.os }}-occt-android-arm64-8.0.2-ndk28.2.13676358
+          key: ${{ runner.os }}-occt-android-arm64-8.0.2-ndk28.2.13676358-dataexchange-v2
       - name: Configure Open CASCADE for Android ARM64
         run: |
           cmake -S occt-src -B occt-build -G Ninja \
