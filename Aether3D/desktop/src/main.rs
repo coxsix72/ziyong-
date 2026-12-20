@@ -197,7 +197,7 @@ fn main() -> Result<(), slint::PlatformError> {
             });
         } else {
             window.on_zoom_out(move || {
-                view.borrow_mut().scale = (view.borrow().scale * factor).clamp(0.5, 100.0);
+                { let mut camera = view.borrow_mut(); camera.scale = (camera.scale * factor).clamp(0.5, 100.0); }
                 if let Some(ui) = ui.upgrade() { refresh_viewport(&ui, &doc, &store, &view); }
             });
         }
