@@ -14,11 +14,12 @@ A cross-platform 3D/CAD application foundation using Rust, C++/Open CASCADE, wgp
 - `crates/aether-core`: stable object identifiers and shared domain primitives.
 - `crates/aether-geometry`: finite 3D vectors and validated axis-aligned bounds.
 - `crates/aether-document`: scene objects, hierarchy validation, transform validation, reversible commands and undo/redo.
-- `crates/aether-mesh`: indexed triangle meshes, primitive cuboids, validation, face normals, bounds and edge-topology diagnostics.
+- `crates/aether-mesh`: validated indexed triangle meshes, cuboid, UV sphere, cylinder and cone primitives, face normals, bounds and edge-topology diagnostics.
+- `crates/aether-render`: depth-buffered triangle rasterizer, shaded mesh instances, ground grid, orthographic camera orbit and zoom.
 - `crates/aether-parametric`: parametric feature graph and dependency validation.
 - `crates/aether-io`: Wavefront OBJ and ASCII STL mesh exporters.
 - `crates/aether-app`: command-line sample exporter; accepts format, output path and cuboid dimensions.
-- `desktop/`: separate native Slint desktop shell connected to the scene document and command history.
+- `desktop/`: native Slint desktop shell with a live shaded 3D viewport, primitive creation, delete, undo/redo, camera presets, orbit/zoom controls and undoable object translation/rotation.
 - `native/occt`: C++ Open CASCADE bridge prototype for exact-solid primitives, boolean operations, volume query and STEP export.
 
 ## Build and run the sample exporter
@@ -33,19 +34,19 @@ cargo run -p aether-app -- --format stl --output cube.stl
 
 ## Desktop shell
 
-The separate `desktop/` crate contains the Slint native UI shell. Its Add Cube, Delete, Undo and Redo controls are connected to the Rust document/history layer. It is intentionally a separate Cargo workspace because it has platform UI dependencies. Its central viewport is currently a placeholder; it is not yet a GPU renderer.
+The separate `desktop/` crate contains the Slint native UI. Its central viewport is no longer a placeholder: it displays depth-tested shaded triangle meshes produced by the `aether-render` CPU rasterizer. Cube, sphere, cylinder and cone creation, delete, undo/redo, camera orbit/zoom/presets, and undoable translation/rotation are wired to the scene document. The current renderer is a functional CPU rasterizer, not yet the planned wgpu GPU backend.
 
 ## Planned architecture
 
-- `aether-render`: GPU abstraction and real-time viewport, targeted at wgpu.
+- `aether-render`: GPU abstraction and real-time viewport, targeted at wgpu; the current implementation is a tested CPU rasterizer.
 - Native OCCT FFI: exact B-rep operations and STEP import/export integration.
 - Adaptive UI: desktop panels and touch-first mobile layouts.
 - `aether-simulation`: physics and engineering simulation adapters.
 
 ## Automated validation
 
-GitHub Actions workflow: `.github/workflows/aether3d.yml`. It runs formatting, workspace compilation, tests and Clippy on Linux, Windows and macOS, plus Rust library target checks for Android ARM64 and iOS ARM64. The `Aether3D-source` artifact is a source bundle, not an installable application.
+GitHub Actions workflow: `.github/workflows/aether3d.yml`. It runs formatting, workspace compilation, tests and Clippy on Linux, Windows and macOS, plus Rust library target checks for Android ARM64 and iOS ARM64. The `Aether3D-source` artifact is a source bundle. The `desktop-binaries` matrix additionally builds optimized native desktop binaries for Linux, Windows and macOS when the UI validation job passes.
 
 ## Current verified scope
 
-The workspace includes a runnable command-line sample exporter, validated cuboid primitives, OBJ/STL interchange functions, a parametric feature graph, and a native Slint desktop shell with document-backed scene commands. The central viewport is still a placeholder, OCCT is not yet connected to Rust, and installable APK/IPA/desktop packages have not yet been produced. CI results must be checked for each commit before describing that commit as passing.
+The workspace includes a runnable command-line sample exporter, validated cuboid/sphere/cylinder/cone meshes, OBJ/STL export, a parametric feature graph, and a native Slint desktop shell with a live shaded CPU-rendered 3D viewport and document-backed primitive/transform commands. The OCCT C++ bridge is still not connected to Rust; exact B-rep booleans, STEP/IGES import/export, GPU rendering, robust picking, full parametric feature evaluation, and Android/iOS installable packages remain unimplemented. Desktop binaries are produced by the CI packaging job after successful builds. CI results must be checked for each commit before describing that commit as passing.
