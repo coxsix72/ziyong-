@@ -14,6 +14,7 @@ aether-core = { path = "../crates/aether-core" }
 aether-document = { path = "../crates/aether-document" }
 aether-geometry = { path = "../crates/aether-geometry" }
 aether-mesh = { path = "../crates/aether-mesh" }
+aether-project = { path = "../crates/aether-project" }
 aether-render = { path = "../crates/aether-render" }
 
 [build-dependencies]
