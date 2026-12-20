@@ -11,6 +11,7 @@ members = [
   "crates/aether-kernel",
   "crates/aether-io",
   "crates/aether-app",
+  "android",
 ]
 
 [workspace.dependencies]
