@@ -12,6 +12,12 @@ pub enum SketchConstraint {
     Horizontal{a:usize,b:usize},
     Vertical{a:usize,b:usize},
     Distance{a:usize,b:usize,value:f64},
+    HorizontalDistance{a:usize,b:usize,value:f64},
+    VerticalDistance{a:usize,b:usize,value:f64},
+    Midpoint{point:usize,a:usize,b:usize},
+    PointOnLine{point:usize,a:usize,b:usize},
+    Collinear{a:usize,b:usize,c:usize},
+    Symmetric{a:usize,b:usize,axis_a:usize,axis_b:usize},
     Fixed{point:usize,position:Point2},
     EqualLength{a:usize,b:usize,c:usize,d:usize},
     Parallel{a:usize,b:usize,c:usize,d:usize},
@@ -85,12 +91,15 @@ fn validate(points:&[Point2],cs:&[SketchConstraint])->Result<(),SolveError>{
     for p in points {if !p.x.is_finite()||!p.y.is_finite(){return Err(SolveError::InvalidParameter)}}
     let check=|i:usize|if i<points.len(){Ok(())}else{Err(SolveError::InvalidPointIndex(i))};
     for c in cs {match *c{
-        SketchConstraint::Coincident{a,b}|SketchConstraint::Horizontal{a,b}|SketchConstraint::Vertical{a,b}|SketchConstraint::Distance{a,b,..}=>{check(a)?;check(b)?;},
+        SketchConstraint::Coincident{a,b}|SketchConstraint::Horizontal{a,b}|SketchConstraint::Vertical{a,b}|SketchConstraint::Distance{a,b,..}|SketchConstraint::HorizontalDistance{a,b,..}|SketchConstraint::VerticalDistance{a,b,..}|SketchConstraint::PointOnLine{point:a,a:b,b:_}=>{check(a)?;check(b)?;},
+        SketchConstraint::Midpoint{point,a,b}=>{check(point)?;check(a)?;check(b)?;},
+        SketchConstraint::Collinear{a,b,c}=>{check(a)?;check(b)?;check(c)?;},
+        SketchConstraint::Symmetric{a,b,axis_a,axis_b}=>{check(a)?;check(b)?;check(axis_a)?;check(axis_b)?;},
         SketchConstraint::Fixed{point,..}=>check(point)?,
         SketchConstraint::EqualLength{a,b,c,d}|SketchConstraint::Parallel{a,b,c,d}|SketchConstraint::Perpendicular{a,b,c,d}|SketchConstraint::Angle{a,b,c,d,..}=>{check(a)?;check(b)?;check(c)?;check(d)?;}
     }}
     for c in cs {match c{
-        SketchConstraint::Distance{value,..} if !value.is_finite()||*value<0.0=>return Err(SolveError::InvalidParameter),
+        SketchConstraint::Distance{value,..}|SketchConstraint::HorizontalDistance{value,..}|SketchConstraint::VerticalDistance{value,..} if !value.is_finite()||*value<0.0=>return Err(SolveError::InvalidParameter),
         SketchConstraint::Fixed{position,..} if !position.x.is_finite()||!position.y.is_finite()=>return Err(SolveError::InvalidParameter),
         SketchConstraint::Angle{radians,..} if !radians.is_finite()=>return Err(SolveError::InvalidParameter),
         _=>{}
@@ -108,6 +117,12 @@ fn evaluate(x:&[f64],cs:&[SketchConstraint])->Vec<f64>{
         SketchConstraint::Horizontal{a,b}=>r.push(point(a).y-point(b).y),
         SketchConstraint::Vertical{a,b}=>r.push(point(a).x-point(b).x),
         SketchConstraint::Distance{a,b,value}=>{let(p,q)=(point(a),point(b));r.push(((p.x-q.x).powi(2)+(p.y-q.y).powi(2)).sqrt()-value);}
+        SketchConstraint::HorizontalDistance{a,b,value}=>r.push(point(b).x-point(a).x-value),
+        SketchConstraint::VerticalDistance{a,b,value}=>r.push(point(b).y-point(a).y-value),
+        SketchConstraint::Midpoint{point:i,a,b}=>{let(p,u,v)=(point(i),point(a),point(b));r.extend([p.x-(u.x+v.x)*0.5,p.y-(u.y+v.y)*0.5]);}
+        SketchConstraint::PointOnLine{point:i,a,b}=>{let(p,u,v)=(point(i),point(a),point(b));let d=sub(v,u);r.push(cross(sub(p,u),d)/length(d).max(1.0e-12));}
+        SketchConstraint::Collinear{a,b,c}=>{let(p,q,t)=(point(a),point(b),point(c));let d=sub(q,p);r.push(cross(d,sub(t,p))/length(d).max(1.0e-12));}
+        SketchConstraint::Symmetric{a,b,axis_a,axis_b}=>{let(p,q,o,e)=(point(a),point(b),point(axis_a),point(axis_b));let d=sub(e,o);let den=dot(d,d).max(1.0e-12);let projection=Point2::new(o.x+d.x*dot(sub(p,o),d)/den,o.y+d.y*dot(sub(p,o),d)/den);let reflected=Point2::new(2.0*projection.x-p.x,2.0*projection.y-p.y);r.extend([q.x-reflected.x,q.y-reflected.y]);}
         SketchConstraint::Fixed{point:i,position}=>{let p=point(i);r.extend([p.x-position.x,p.y-position.y]);}
         SketchConstraint::EqualLength{a,b,c,d}=>r.push(length(sub(point(b),point(a)))-length(sub(point(d),point(c)))),
         SketchConstraint::Parallel{a,b,c,d}=>{let(u,v)=(sub(point(b),point(a)),sub(point(d),point(c)));r.push(cross(u,v)/(length(u)*length(v)).max(1.0e-12));}
