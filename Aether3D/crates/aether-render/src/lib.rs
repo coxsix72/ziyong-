@@ -54,7 +54,8 @@ pub fn render(view: Viewport, instances: &[MeshInstance<'_>]) -> Vec<u8> {
         let x=p.x*cy-p.y*sy; let y=p.x*sy+p.y*cy;
         let z=y*sp+p.z*cp; let camera_depth=view.distance-(y*cp-p.z*sp);
         if camera_depth <= 0.05 { return None; }
-        let factor=(h as f64/view.scale).min(w as f64/view.scale);
+        let focal=(h as f64/view.scale).min(w as f64/view.scale)*view.distance;
+        let factor=focal/camera_depth;
         Some((w as f64*0.5+x*factor,h as f64*0.52-z*factor,camera_depth))
     };
     for instance in instances {
@@ -85,6 +86,9 @@ fn draw_grid(p:&mut [u8],d:&mut [f64],w:usize,h:usize,v:Viewport) {
         let t=step as f64/10.0-20.0;
         for (x,y) in [(i as f64,t),(t,i as f64)] {
             let rx=x*cy-y*sy; let ry=x*sy+y*cy;
+            let camera_depth=v.distance-ry*cp;
+            if camera_depth<=0.05 { continue; }
+            let factor=focal/camera_depth;
             let sx=(w as f64*0.5+rx*factor).round() as i32;
             let syy=(h as f64*0.52-ry*sp*factor).round() as i32;
             if sx>=0 && syy>=0 && (sx as usize)<w && (syy as usize)<h {
