@@ -163,6 +163,13 @@ jobs:
           repository: Open-Cascade-SAS/OCCT
           ref: V8_0_2
           path: occt-src
+      - name: Cache Open CASCADE Android toolchain build
+        uses: actions/cache@v4
+        with:
+          path: |
+            occt-build
+            occt-install
+          key: ${{ runner.os }}-occt-android-arm64-8.0.2-ndk28.2.13676358
       - name: Configure Open CASCADE for Android ARM64
         run: |
           cmake -S occt-src -B occt-build -G Ninja \
