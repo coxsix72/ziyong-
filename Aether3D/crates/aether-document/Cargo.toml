@@ -8,10 +8,7 @@ rust-version.workspace = true
 [dependencies]
 aether-core = { path = "../aether-core" }
 aether-geometry = { path = "../aether-geometry" }
+serde.workspace = true
 
 [lints]
 workspace = true
-
-[dependencies]
-aether-core = { path = "../aether-core" }
-serde.workspace = true
