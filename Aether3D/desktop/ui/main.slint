@@ -53,6 +53,7 @@ export component MainWindow inherits Window {
     callback chamfer-selected();
     callback exact-boolean-cut();
     callback export-exact-step(path: string);
+    callback import-exact-step(path: string);
 
     VerticalLayout {
         spacing: 0px;
@@ -124,6 +125,7 @@ export component MainWindow inherits Window {
                     Button { text: "B-rep Box"; clicked => { root.create-exact-box(); } }
                     Button { text: "B-rep Sphere"; clicked => { root.create-exact-sphere(); } }
                     Button { text: "Boolean Cut"; clicked => { root.exact-boolean-cut(); } }
+                    Button { text: "Import STEP"; clicked => { root.import-exact-step(root.mesh-path); } }
                     Button { text: "Export STEP"; clicked => { root.export-exact-step(root.mesh-path); } }
                     Text { text: "OCCT kernel"; color: #86a6ca; font-size: 10px; vertical-alignment: center; }
                 }
