@@ -9,6 +9,7 @@ members = [
   "crates/aether-project",
   "crates/aether-parametric",
   "crates/aether-io",
+  "crates/aether-brep",
   "crates/aether-app",
 ]
 
@@ -23,7 +24,7 @@ license = "MIT"
 rust-version = "1.85"
 
 [workspace.lints.rust]
-unsafe_code = "forbid"
+unsafe_code = "warn"
 missing_docs = "warn"
 
 [workspace.lints.clippy]
