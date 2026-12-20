@@ -11,14 +11,14 @@ crate-type = ["cdylib"]
 
 [features]
 default = []
-occt = ["aether-brep/occt"]
+occt = ["dep:aether-brep", "aether-brep/occt"]
 
 [dependencies]
 slint = { version = "1.19.1", features = ["backend-android-activity-06"] }
 aether-geometry = { path = "../crates/aether-geometry" }
 aether-mesh = { path = "../crates/aether-mesh" }
 aether-render = { path = "../crates/aether-render" }
-aether-brep = { path = "../crates/aether-brep" }
+aether-brep = { path = "../crates/aether-brep", optional = true }
 
 [build-dependencies]
 slint-build = "1.19.1"
