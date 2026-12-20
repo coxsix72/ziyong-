@@ -27,6 +27,8 @@ export component MainWindow inherits Window {
     callback end-orbit();
     callback save-project(path: string);
     callback open-project(path: string);
+    callback export-obj(path: string);
+    callback export-stl(path: string);
     callback delete-selected();
     callback undo-command();
     callback redo-command();
@@ -75,6 +77,8 @@ export component MainWindow inherits Window {
                 LineEdit { text: root.project-path; edited => { root.project-path = self.text; } }
                 Button { text: "Save"; clicked => { root.save-project(root.project-path); } }
                 Button { text: "Open"; clicked => { root.open-project(root.project-path); } }
+                Button { text: "Export OBJ"; clicked => { root.export-obj(root.project-path); } }
+                Button { text: "Export STL"; clicked => { root.export-stl(root.project-path); } }
                 Button { text: "◀ Orbit"; clicked => { root.orbit-left(); } }
                 Button { text: "Orbit ▶"; clicked => { root.orbit-right(); } }
                 Button { text: "＋ Zoom"; clicked => { root.zoom-in(); } }
