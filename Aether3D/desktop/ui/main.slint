@@ -143,9 +143,11 @@ export component MainWindow inherits Window {
                         }
                         TouchArea {
                             width: 100%; height: 100%;
-                            pressed => { root.begin-orbit(self.mouse-x, self.mouse-y); }
-                            moved => { root.drag-orbit(self.mouse-x, self.mouse-y); }
-                            released => { root.end-orbit(); }
+                            pointer-event(event) => {
+                                if (event.kind == PointerEventKind.down) { root.begin-orbit(self.mouse-x / 1px, self.mouse-y / 1px); }
+                                if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) { root.end-orbit(); }
+                            }
+                            moved => { root.drag-orbit(self.mouse-x / 1px, self.mouse-y / 1px); }
                         }
                     }
                     Rectangle {
