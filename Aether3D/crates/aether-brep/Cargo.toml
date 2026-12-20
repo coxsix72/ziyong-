@@ -11,6 +11,8 @@ default = []
 occt = []
 
 [dependencies]
+aether-geometry = { path = "../aether-geometry" }
+aether-mesh = { path = "../aether-mesh" }
 
 [build-dependencies]
 cmake = "0.1"
