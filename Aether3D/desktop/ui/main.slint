@@ -68,37 +68,49 @@ export component MainWindow inherits Window {
         }
 
         Rectangle {
-            height: 62px;
+            height: 126px;
             background: #0d1727;
-            HorizontalLayout {
-                padding: 8px;
-                spacing: 8px;
-                Button { text: "＋ Cube"; clicked => { root.add-cube(); } }
-                Button { text: "Sphere"; clicked => { root.add-sphere(); } }
-                Button { text: "Cylinder"; clicked => { root.add-cylinder(); } }
-                Button { text: "Cone"; clicked => { root.add-cone(); } }
-                Button { text: "Torus"; clicked => { root.add-torus(); } }
-                Button { text: "Extrude"; clicked => { root.extrude-profile(); } }
-                Button { text: "Analyze"; clicked => { root.analyze-selected(); } }
-                Button { text: "Duplicate"; clicked => { root.duplicate-selected(); } }
-                Button { text: "Delete"; clicked => { root.delete-selected(); } }
-                Rectangle { width: 1px; background: #2a3a50; }
-                Button { text: "↶  Undo"; clicked => { root.undo-command(); } }
-                Button { text: "↷  Redo"; clicked => { root.redo-command(); } }
-                LineEdit { text: root.project-path; edited => { root.project-path = self.text; } }
-                LineEdit { text: root.mesh-path; edited => { root.mesh-path = self.text; } }
-                Button { text: "Save"; clicked => { root.save-project(root.project-path); } }
-                Button { text: "Open"; clicked => { root.open-project(root.project-path); } }
-                Button { text: "Import OBJ"; clicked => { root.import-obj(root.mesh-path); } }
-                Button { text: "Import STL"; clicked => { root.import-stl(root.mesh-path); } }
-                Button { text: "Export OBJ"; clicked => { root.export-obj(root.mesh-path); } }
-                Button { text: "Export STL"; clicked => { root.export-stl(root.mesh-path); } }
-                Button { text: "◀ Orbit"; clicked => { root.orbit-left(); } }
-                Button { text: "Orbit ▶"; clicked => { root.orbit-right(); } }
-                Button { text: "＋ Zoom"; clicked => { root.zoom-in(); } }
-                Button { text: "－ Zoom"; clicked => { root.zoom-out(); } }
-                Rectangle { background: transparent; }
-                Text { text: "SELECT  ·  MOVE  ·  ROTATE  ·  SCALE"; color: #7590b2; font-size: 11px; vertical-alignment: center; }
+            VerticalLayout {
+                padding: 6px;
+                spacing: 3px;
+                HorizontalLayout {
+                    spacing: 7px;
+                    Button { text: "＋ Cube"; clicked => { root.add-cube(); } }
+                    Button { text: "Sphere"; clicked => { root.add-sphere(); } }
+                    Button { text: "Cylinder"; clicked => { root.add-cylinder(); } }
+                    Button { text: "Cone"; clicked => { root.add-cone(); } }
+                    Button { text: "Torus"; clicked => { root.add-torus(); } }
+                    Button { text: "Extrude"; clicked => { root.extrude-profile(); } }
+                    Button { text: "Analyze"; clicked => { root.analyze-selected(); } }
+                    Button { text: "Duplicate"; clicked => { root.duplicate-selected(); } }
+                    Button { text: "Delete"; clicked => { root.delete-selected(); } }
+                    Button { text: "↶ Undo"; clicked => { root.undo-command(); } }
+                    Button { text: "↷ Redo"; clicked => { root.redo-command(); } }
+                }
+                HorizontalLayout {
+                    spacing: 7px;
+                    Text { text: "PROJECT"; color: #7f9bbb; font-size: 10px; vertical-alignment: center; }
+                    LineEdit { width: 190px; text: root.project-path; edited => { root.project-path = self.text; } }
+                    Button { text: "Save"; clicked => { root.save-project(root.project-path); } }
+                    Button { text: "Open"; clicked => { root.open-project(root.project-path); } }
+                    Rectangle { width: 1px; background: #2a3a50; }
+                    Text { text: "MESH FILE"; color: #7f9bbb; font-size: 10px; vertical-alignment: center; }
+                    LineEdit { width: 170px; text: root.mesh-path; edited => { root.mesh-path = self.text; } }
+                    Button { text: "Import OBJ"; clicked => { root.import-obj(root.mesh-path); } }
+                    Button { text: "Import STL"; clicked => { root.import-stl(root.mesh-path); } }
+                    Button { text: "Export OBJ"; clicked => { root.export-obj(root.mesh-path); } }
+                    Button { text: "Export STL"; clicked => { root.export-stl(root.mesh-path); } }
+                }
+                HorizontalLayout {
+                    spacing: 7px;
+                    Button { text: "◀ Orbit"; clicked => { root.orbit-left(); } }
+                    Button { text: "Orbit ▶"; clicked => { root.orbit-right(); } }
+                    Button { text: "＋ Zoom"; clicked => { root.zoom-in(); } }
+                    Button { text: "－ Zoom"; clicked => { root.zoom-out(); } }
+                    Button { text: "Fit All"; clicked => { root.fit-all(); } }
+                    Rectangle { background: transparent; }
+                    Text { text: "SELECT · MOVE · ROTATE · SCALE"; color: #7590b2; font-size: 11px; vertical-alignment: center; }
+                }
             }
         }
 
