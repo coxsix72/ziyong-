@@ -182,6 +182,13 @@ pub fn sphere(radius: f64, segments: u32, rings: u32) -> Result<TriangleMesh, Pr
 #[cfg(test)]
 mod primitive_tests {
     use super::*;
+    #[test] fn convex_profile_extrusion_is_closed_and_has_exact_volume() {
+        let profile=[Vec3::new(0.0,0.0,0.0),Vec3::new(2.0,0.0,0.0),Vec3::new(2.0,2.0,0.0),Vec3::new(0.0,2.0,0.0)];
+        let mesh=extrude_convex_polygon(&profile,3.0).expect("extrusion");
+        let analysis=mesh.analyze();
+        assert!(analysis.watertight);
+        assert!((analysis.volume-12.0).abs()<1.0e-9);
+    }
     #[test] fn torus_is_closed_manifold() { let mesh=torus(2.0,0.5,32,16).expect("torus"); let t=mesh.topology_report(); assert_eq!(t.boundary_edges,0); assert_eq!(t.non_manifold_edges,0); }
     #[test] fn standard_solids_are_closed_manifolds() {
         for mesh in [cylinder(1.0,2.0,24).expect("cylinder"), cone(1.0,2.0,24).expect("cone"), sphere(1.0,24,12).expect("sphere")] {
