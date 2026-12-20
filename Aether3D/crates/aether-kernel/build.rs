@@ -31,6 +31,8 @@ fn main() {
     let dst = config.build();
     println!("cargo:rustc-link-search=native={}/lib", dst.display());
 
+    println!("cargo:rustc-link-lib=static=aether_occt_bridge");
+
     let metadata = dst.join("share/aether_occt_link.txt");
     let link_data = std::fs::read_to_string(&metadata)
         .unwrap_or_else(|e| panic!("Open CASCADE link metadata missing at {}: {e}", metadata.display()));
@@ -68,7 +70,6 @@ fn main() {
         }
     }
 
-    println!("cargo:rustc-link-lib=static=aether_occt_bridge");
     if target.contains("android") {
         println!("cargo:rustc-link-lib=static=c++_static");
         println!("cargo:rustc-link-lib=dylib=z");
