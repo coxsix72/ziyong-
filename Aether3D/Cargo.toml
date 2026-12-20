@@ -5,6 +5,7 @@ members = [
   "crates/aether-geometry",
   "crates/aether-document",
   "crates/aether-mesh",
+  "crates/aether-render",
   "crates/aether-parametric",
   "crates/aether-io",
   "crates/aether-app",
