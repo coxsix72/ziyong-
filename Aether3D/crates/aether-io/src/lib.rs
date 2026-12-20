@@ -70,7 +70,7 @@ pub fn from_ascii_stl(input: &str) -> Result<TriangleMesh, ImportError> {
         let values=values.map_err(|_|ImportError::InvalidLine(line_index+1))?;
         if values.len()!=3 || values.iter().any(|v|!v.is_finite()) { return Err(ImportError::InvalidLine(line_index+1)); }
         let point=aether_geometry::Vec3::new(values[0],values[1],values[2]);
-        let key=(if point.x==0.0{0.0}else{point.x}.to_bits(),if point.y==0.0{0.0}else{point.y}.to_bits(),if point.z==0.0{0.0}else{point.z}.to_bits());
+        let key=((if point.x==0.0{0.0}else{point.x}).to_bits(),(if point.y==0.0{0.0}else{point.y}).to_bits(),(if point.z==0.0{0.0}else{point.z}).to_bits());
         let index=*indices.entry(key).or_insert_with(||{let id=vertices.len() as u32;vertices.push(point);id});
         facet.push(index);
         if facet.len()==3 { triangles.push([facet[0],facet[1],facet[2]]); facet.clear(); }
