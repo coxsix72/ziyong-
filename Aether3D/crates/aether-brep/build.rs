@@ -44,6 +44,7 @@ fn main() {
         std::fs::copy(&bridge, abi_dir.join("libaether_occt_bridge.so"))
             .expect("bundle Aether OCCT bridge into Android APK runtime libraries");
 
+        let ndk = std::env::var("ANDROID_NDK_ROOT").expect("Android NDK");
         let cxx_runtime = std::path::Path::new(&ndk).join("toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so");
         std::fs::copy(&cxx_runtime, abi_dir.join("libc++_shared.so")).expect("bundle Android C++ runtime");
 
