@@ -76,6 +76,19 @@ fn add_primitive(name: &str, mesh: TriangleMesh, document: &Rc<RefCell<SceneDocu
     Ok((doc.len(), object_name))
 }
 
+#[cfg(feature = "occt")]
+fn add_brep_shape(
+    name: &str, shape: Shape, document: &Rc<RefCell<SceneDocument>>,
+    history: &Rc<RefCell<History>>, selected: &Rc<RefCell<Option<ObjectId>>>,
+    meshes: &MeshStore, shapes: &ShapeStore,
+) -> Result<(usize, String), String> {
+    let mesh = shape.to_triangle_mesh().map_err(|e| format!("B-rep tessellation: {e}"))?;
+    let result = add_primitive(name, mesh, document, history, selected, meshes)?;
+    let id = (*selected.borrow()).ok_or_else(|| "New exact solid was not selected".to_string())?;
+    shapes.borrow_mut().insert(id, shape);
+    Ok(result)
+}
+
 fn main() -> Result<(), slint::PlatformError> {
     let window = MainWindow::new()?;
     let document = Rc::new(RefCell::new(SceneDocument::new()));
@@ -626,6 +639,112 @@ fn main() -> Result<(), slint::PlatformError> {
     }
     #[cfg(not(feature = "occt"))]
     window.on_make_nurbs_patch({let ui=window.as_weak();move||if let Some(ui)=ui.upgrade(){ui.set_status_text("Enable OCCT for exact NURBS surface modeling".into());}});
+
+
+    #[cfg(feature = "occt")]
+    {
+        let ui=window.as_weak();let doc=Rc::clone(&document);let hist=Rc::clone(&history);
+        let sel=Rc::clone(&selected);let mesh=Rc::clone(&meshes);let shapes=Rc::clone(&exact_shapes);let view=Rc::clone(&camera);
+        window.on_add_exact_box(move||{
+            let result=Shape::make_box(20.0,20.0,20.0).map_err(|e|format!("{e}"))
+                .and_then(|shape|add_brep_shape("BRep_Box",shape,&doc,&hist,&sel,&mesh,&shapes));
+            if let Some(ui)=ui.upgrade(){match result{
+                Ok((count,name))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text("Open CASCADE exact B-rep box created".into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&mesh,&view);},
+                Err(e)=>ui.set_status_text(format!("Exact box failed: {e}").into())
+            }}
+        });
+    }
+    #[cfg(not(feature = "occt"))]
+    window.on_add_exact_box({let ui=window.as_weak();move||if let Some(ui)=ui.upgrade(){ui.set_status_text("Build with --features occt to create exact B-rep solids".into());}});
+    #[cfg(feature = "occt")]
+    {
+        let ui=window.as_weak();let doc=Rc::clone(&document);let hist=Rc::clone(&history);
+        let sel=Rc::clone(&selected);let mesh=Rc::clone(&meshes);let shapes=Rc::clone(&exact_shapes);let view=Rc::clone(&camera);
+        window.on_add_exact_sphere(move||{
+            let result=Shape::make_sphere(10.0).map_err(|e|format!("{e}"))
+                .and_then(|shape|shape.translated(10.0,10.0,10.0).map_err(|e|format!("{e}")))
+                .and_then(|shape|add_brep_shape("BRep_Sphere",shape,&doc,&hist,&sel,&mesh,&shapes));
+            if let Some(ui)=ui.upgrade(){match result{
+                Ok((count,name))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text("Exact B-rep sphere created".into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&mesh,&view);},
+                Err(e)=>ui.set_status_text(format!("Exact sphere failed: {e}").into())
+            }}
+        });
+    }
+    #[cfg(not(feature = "occt"))]
+    window.on_add_exact_sphere({let ui=window.as_weak();move||if let Some(ui)=ui.upgrade(){ui.set_status_text("Build with --features occt to create exact B-rep solids".into());}});
+
+    #[cfg(feature = "occt")]
+    for (operation,kind) in [(BooleanOp::Union,0u8),(BooleanOp::Difference,1u8),(BooleanOp::Intersection,2u8)] {
+        let ui=window.as_weak();let doc=Rc::clone(&document);let hist=Rc::clone(&history);
+        let sel=Rc::clone(&selected);let mesh=Rc::clone(&meshes);let shapes=Rc::clone(&exact_shapes);let view=Rc::clone(&camera);
+        let callback=move||{
+            let result=(||{
+                let selected_id=(*sel.borrow()).ok_or_else(||"Select an exact solid first".to_string())?;
+                let doc_ref=doc.borrow();let shape_ref=shapes.borrow();
+                let other_id=doc_ref.objects().map(|o|o.id).filter(|id|*id!=selected_id&&shape_ref.contains_key(id)).last()
+                    .ok_or_else(||"Add a second exact B-rep solid first".to_string())?;
+                let left=shape_ref.get(&selected_id).ok_or_else(||"Selected object is not an exact B-rep".to_string())?;
+                let right=shape_ref.get(&other_id).ok_or_else(||"Second B-rep object is unavailable".to_string())?;
+                let output=left.boolean(right,operation).map_err(|e|format!("OCCT boolean: {e}"))?;
+                drop(shape_ref);drop(doc_ref);
+                let name=match kind{0=>"BRep_Fuse",1=>"BRep_Cut",_=>"BRep_Common"};
+                add_brep_shape(name,output,&doc,&hist,&sel,&mesh,&shapes)
+            })();
+            if let Some(ui)=ui.upgrade(){match result{
+                Ok((count,name))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text("Exact B-rep boolean completed and topology validated".into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&mesh,&view);},
+                Err(e)=>ui.set_status_text(format!("B-rep boolean failed: {e}").into())
+            }}
+        };
+        match kind{0=>window.on_boolean_union(callback),1=>window.on_boolean_cut(callback),_=>window.on_boolean_common(callback)}
+    }
+    #[cfg(not(feature = "occt"))]
+    {
+        let ui=window.as_weak();window.on_boolean_union(move||if let Some(ui)=ui.upgrade(){ui.set_status_text("Enable OCCT for exact boolean operations".into());});
+        let ui=window.as_weak();window.on_boolean_cut(move||if let Some(ui)=ui.upgrade(){ui.set_status_text("Enable OCCT for exact boolean operations".into());});
+        let ui=window.as_weak();window.on_boolean_common(move||if let Some(ui)=ui.upgrade(){ui.set_status_text("Enable OCCT for exact boolean operations".into());});
+    }
+    #[cfg(feature = "occt")]
+    {
+        let ui=window.as_weak();let doc=Rc::clone(&document);let hist=Rc::clone(&history);
+        let sel=Rc::clone(&selected);let mesh=Rc::clone(&meshes);let shapes=Rc::clone(&exact_shapes);let view=Rc::clone(&camera);
+        window.on_fillet_selected(move||{
+            let result=(||{
+                let id=(*sel.borrow()).ok_or_else(||"Select an exact B-rep first".to_string())?;
+                let store=shapes.borrow();let shape=store.get(&id).ok_or_else(||"Selected object is not an exact B-rep".to_string())?;
+                let output=shape.fillet_all_edges(1.0).map_err(|e|format!("OCCT fillet: {e}"))?;
+                drop(store);add_brep_shape("BRep_Fillet",output,&doc,&hist,&sel,&mesh,&shapes)
+            })();
+            if let Some(ui)=ui.upgrade(){match result{
+                Ok((count,name))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text("Exact edge fillet completed".into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&mesh,&view);},
+                Err(e)=>ui.set_status_text(format!("Fillet failed: {e}").into())
+            }}
+        });
+    }
+    #[cfg(not(feature = "occt"))]
+    window.on_fillet_selected({let ui=window.as_weak();move||if let Some(ui)=ui.upgrade(){ui.set_status_text("Enable OCCT for exact edge fillets".into());}});
+    #[cfg(feature = "occt")]
+    {
+        let ui=window.as_weak();let doc=Rc::clone(&document);let hist=Rc::clone(&history);
+        let sel=Rc::clone(&selected);let mesh=Rc::clone(&meshes);let shapes=Rc::clone(&exact_shapes);let view=Rc::clone(&camera);
+        window.on_import_step(move|path|{
+            let result=Shape::import_step(path.as_str()).map_err(|e|format!("STEP import: {e}"))
+                .and_then(|shape|add_brep_shape("STEP_Import",shape,&doc,&hist,&sel,&mesh,&shapes));
+            if let Some(ui)=ui.upgrade(){match result{
+                Ok((count,name))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text(format!("STEP exact solid imported: {path}").into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&mesh,&view);},
+                Err(e)=>ui.set_status_text(format!("STEP import failed: {e}").into())
+            }}
+        });
+        let ui=window.as_weak();let sel=Rc::clone(&selected);let shapes=Rc::clone(&exact_shapes);
+        window.on_export_step(move|path|{
+            let result=(||{let id=(*sel.borrow()).ok_or_else(||"Select an exact B-rep first".to_string())?;let store=shapes.borrow();let shape=store.get(&id).ok_or_else(||"Selected object has no exact B-rep".to_string())?;shape.export_step(path.as_str()).map_err(|e|format!("{e}"))})();
+            if let Some(ui)=ui.upgrade(){match result{Ok(())=>ui.set_status_text(format!("Exact STEP exported: {path}").into()),Err(e)=>ui.set_status_text(format!("STEP export failed: {e}").into())}}
+        });
+    }
+    #[cfg(not(feature = "occt"))]
+    {
+        let ui=window.as_weak();window.on_import_step(move|_|if let Some(ui)=ui.upgrade(){ui.set_status_text("Enable OCCT to import STEP solids".into());});
+        let ui=window.as_weak();window.on_export_step(move|_|if let Some(ui)=ui.upgrade(){ui.set_status_text("Enable OCCT to export STEP solids".into());});
+    }
 
     window.run()
 }
