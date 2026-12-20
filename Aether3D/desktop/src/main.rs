@@ -700,6 +700,24 @@ fn main() -> Result<(), slint::PlatformError> {
             if let Some(ui)=ui.upgrade(){match result{Ok(())=>ui.set_status_text(format!("STEP exported: {path}").into()),Err(e)=>ui.set_status_text(format!("STEP export failed: {e}").into())}}
         });
     }
+    #[cfg(feature = "occt")]
+    {
+        let ui=window.as_weak();let shapes=Rc::clone(&exact_shapes);
+        let doc=Rc::clone(&document);let hist=Rc::clone(&history);let sel=Rc::clone(&selected);let store=Rc::clone(&meshes);let view=Rc::clone(&camera);
+        window.on_import_exact_step(move|path|{
+            let result=(||{
+                let shape=aether_brep::BrepShape::import_step(path.as_str()).map_err(|e|e.to_string())?;
+                let mesh=shape.tessellate(0.15,0.45).map_err(|e|e.to_string())?;
+                let volume=shape.volume().map_err(|e|e.to_string())?;
+                let (count,name)=add_primitive("STEP_Import",mesh,&doc,&hist,&sel,&store)?;
+                shapes.borrow_mut().push(shape);
+                Ok::<(usize,String,f64),String>((count,name,volume))
+            })();
+            if let Some(ui)=ui.upgrade(){match result{Ok((count,name,v))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text(format!("STEP exact solid imported · {v:.3} mm³").into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(format!("STEP import failed: {e}").into())}}
+        });
+    }
+    #[cfg(not(feature = "occt"))]
+    window.on_import_exact_step({let ui=window.as_weak();move|_|if let Some(ui)=ui.upgrade(){ui.set_status_text("STEP import requires the OCCT-enabled desktop build".into());}});
     #[cfg(not(feature = "occt"))]
     window.on_export_exact_step({let ui=window.as_weak();move|_|if let Some(ui)=ui.upgrade(){ui.set_status_text("STEP export requires the OCCT-enabled desktop build".into());}});
 
