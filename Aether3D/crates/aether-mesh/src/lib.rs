@@ -52,6 +52,8 @@ pub struct MeshAnalysis {
     pub boundary_edges: usize,
     /// Non-manifold edge count.
     pub non_manifold_edges: usize,
+    /// Two-triangle edges whose directed winding is inconsistent.
+    pub orientation_conflicts: usize,
 }
 
 /// Summary of undirected edge usage in a triangle mesh.
@@ -65,6 +67,8 @@ pub struct TopologyReport {
     pub manifold_edges: usize,
     /// Edges used by more than two triangles.
     pub non_manifold_edges: usize,
+    /// Edges shared by two faces with matching direction.
+    pub orientation_conflicts: usize,
 }
 
 impl TriangleMesh {
@@ -156,19 +160,20 @@ impl TriangleMesh {
         };
         MeshAnalysis {
             surface_area: area, volume: volume.abs(), signed_volume: volume, centroid,
-            watertight: topology.boundary_edges == 0 && topology.non_manifold_edges == 0,
+            watertight: topology.boundary_edges == 0 && topology.non_manifold_edges == 0 && topology.orientation_conflicts == 0,
             boundary_edges: topology.boundary_edges,
             non_manifold_edges: topology.non_manifold_edges,
+            orientation_conflicts: topology.orientation_conflicts,
         }
     }
 
     /// Counts boundary, manifold and non-manifold edges.
     pub fn topology_report(&self) -> TopologyReport {
-        let mut edges: BTreeMap<(u32, u32), usize> = BTreeMap::new();
+        let mut edges: BTreeMap<(u32, u32), (usize, i32)> = BTreeMap::new();
         for triangle in &self.triangles {
             for (a, b) in [(triangle[0], triangle[1]), (triangle[1], triangle[2]), (triangle[2], triangle[0])] {
-                let key = if a < b { (a, b) } else { (b, a) };
-                *edges.entry(key).or_insert(0) += 1;
+                let (key, direction) = if a < b { ((a, b), 1) } else { ((b, a), -1) };
+                let entry=edges.entry(key).or_insert((0,0)); entry.0+=1; entry.1+=direction;
             }
         }
         let mut report = TopologyReport {
@@ -176,11 +181,12 @@ impl TriangleMesh {
             boundary_edges: 0,
             manifold_edges: 0,
             non_manifold_edges: 0,
+            orientation_conflicts: 0,
         };
-        for uses in edges.values() {
+        for (uses, direction_balance) in edges.values() {
             match uses {
                 1 => report.boundary_edges += 1,
-                2 => report.manifold_edges += 1,
+                2 => { report.manifold_edges += 1; if *direction_balance != 0 { report.orientation_conflicts += 1; } },
                 _ => report.non_manifold_edges += 1,
             }
         }
@@ -257,6 +263,16 @@ mod tests {
         assert!((a.volume - 8.0).abs() < 1.0e-9);
         assert!(a.watertight);
         assert!(a.centroid.distance(Vec3::new(0.0,0.0,0.0)) < 1.0e-9);
+    }
+
+    #[test]
+    fn topology_detects_inconsistent_face_winding() {
+        let mesh=TriangleMesh::new(
+            vec![Vec3::new(0.0,0.0,0.0),Vec3::new(1.0,0.0,0.0),Vec3::new(1.0,1.0,0.0),Vec3::new(0.0,1.0,0.0)],
+            vec![[0,1,2],[0,3,2]],
+        ).expect("valid triangles");
+        assert_eq!(mesh.topology_report().orientation_conflicts,1);
+        assert!(!mesh.analyze().watertight);
     }
 
     #[test]
