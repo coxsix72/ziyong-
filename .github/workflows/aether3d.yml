@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/rust-3d-studio
+      - feature/aether3d-kernel-mobile
     paths:
       - "Aether3D/**"
       - ".github/workflows/aether3d.yml"
