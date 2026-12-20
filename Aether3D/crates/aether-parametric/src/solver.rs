@@ -6,7 +6,7 @@ pub struct Point2 { pub x:f64, pub y:f64 }
 impl Point2 { pub const fn new(x:f64,y:f64)->Self{Self{x,y}} }
 
 /// Geometric constraints supported by the sketch solver.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub enum SketchConstraint {
     Coincident{a:usize,b:usize},
     Horizontal{a:usize,b:usize},
