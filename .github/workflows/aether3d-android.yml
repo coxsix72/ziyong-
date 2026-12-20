@@ -38,6 +38,28 @@ jobs:
         run: |
           echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - name: Install OCCT Android cross-build tools
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build flex bison
+      - name: Fetch Open CASCADE 8.0.2 source
+        run: git clone --depth 1 --branch V8_0_2 https://github.com/Open-Cascade-SAS/OCCT.git "$RUNNER_TEMP/occt-src"
+      - name: Cross-compile exact Open CASCADE kernel for Android ARM64
+        run: |
+          cmake -S "$RUNNER_TEMP/occt-src" -B "$RUNNER_TEMP/occt-build" -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_ROOT/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 -DANDROID_STL=c++_shared \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/occt-android" \
+            -DBUILD_LIBRARY_TYPE=Shared -DBUILD_MODULE_Draw=OFF -DBUILD_MODULE_Visualization=OFF \
+            -DBUILD_MODULE_ApplicationFramework=ON -DBUILD_MODULE_DataExchange=ON \
+            -DBUILD_MODULE_FoundationClasses=ON -DBUILD_MODULE_ModelingData=ON \
+            -DBUILD_MODULE_ModelingAlgorithms=ON -DBUILD_MODULE_Mesh=ON -DBUILD_MODULE_DETools=OFF \
+            -DUSE_TK=OFF -DUSE_FREETYPE=OFF -DUSE_OPENGL=OFF -DUSE_GLES2=OFF -DUSE_XLIB=OFF \
+            -DUSE_TBB=OFF -DUSE_VTK=OFF -DUSE_FREEIMAGE=OFF -DUSE_RAPIDJSON=OFF -DUSE_DRACO=OFF \
+            -DUSE_FFMPEG=OFF -DUSE_OPENVR=OFF -DUSE_EIGEN=OFF -DBUILD_USE_VCPKG=OFF -DBUILD_YACCLEX=ON
+          cmake --build "$RUNNER_TEMP/occt-build" --target install --parallel 4
+          OCCT_CMAKE_DIR=$(find "$RUNNER_TEMP/occt-android" -name OpenCASCADEConfig.cmake -printf '%h\\n' | head -n 1)
+          test -n "$OCCT_CMAKE_DIR"
+          echo "AETHER_OCCT_ANDROID_PREFIX=$RUNNER_TEMP/occt-android" >> "$GITHUB_ENV"
+          echo "OpenCASCADE_DIR=$OCCT_CMAKE_DIR" >> "$GITHUB_ENV"
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android
@@ -47,7 +69,7 @@ jobs:
       - name: Install cargo-apk2
         run: cargo install cargo-apk2 --locked
       - name: Build release APK
-        run: cargo apk2 build --target aarch64-linux-android --lib
+        run: cargo apk2 build --features occt --target aarch64-linux-android --lib
       - name: Stage APK
         run: |
           mkdir -p dist
