@@ -29,6 +29,9 @@ AETHER_OCCT_API AetherOcctStatus aether_shape_make_nurbs_surface(
  const double* u_knots,const int* u_multiplicities,size_t u_knot_count,
  const double* v_knots,const int* v_multiplicities,size_t v_knot_count,
  const double* weights,AetherShape** out_shape);
+AETHER_OCCT_API AetherOcctStatus aether_shape_extrude(const AetherShape* profile,double dx,double dy,double dz,AetherShape** out_shape);
+AETHER_OCCT_API AetherOcctStatus aether_shape_revolve_z(const AetherShape* profile,double angle_radians,AetherShape** out_shape);
+AETHER_OCCT_API AetherOcctStatus aether_shape_make_loft(const double* sections_xyz,size_t section_count,size_t points_per_section,AetherShape** out_shape);
 AETHER_OCCT_API AetherOcctStatus aether_shape_boolean(const AetherShape* left,const AetherShape* right,int operation,AetherShape** out_shape);
 AETHER_OCCT_API AetherOcctStatus aether_shape_fillet_all_edges(const AetherShape* shape,double radius,AetherShape** out_shape);
 AETHER_OCCT_API AetherOcctStatus aether_shape_chamfer_all_edges(const AetherShape* shape,double distance,AetherShape** out_shape);
