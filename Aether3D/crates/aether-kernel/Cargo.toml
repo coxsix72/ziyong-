@@ -1,0 +1,20 @@
+[package]
+name = "aether-kernel"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+build = "build.rs"
+
+[features]
+default = []
+occt = []
+
+[dependencies]
+aether-geometry = { path = "../aether-geometry" }
+
+[build-dependencies]
+cmake = "0.1"
+
+[lints]
+workspace = true
