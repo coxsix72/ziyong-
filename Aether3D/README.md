@@ -18,7 +18,7 @@ A cross-platform 3D/CAD application foundation using Rust, C++/Open CASCADE, wgp
 - `crates/aether-render`: perspective depth-buffered triangle rasterizer, shaded mesh instances, ground grid, camera orbit, zoom and fit-all framing.
 - `crates/aether-project`: versioned JSON project persistence with structural validation and mesh round-trip tests.
 - `crates/aether-parametric`: parametric feature graph and dependency validation.
-- `crates/aether-io`: Wavefront OBJ and ASCII STL import, plus OBJ/STL export.
+- `crates/aether-io`: Wavefront OBJ and binary/ASCII STL import, plus OBJ/ASCII STL export.
 - `crates/aether-app`: command-line sample exporter; accepts format, output path and cuboid dimensions.
 - `desktop/`: native Slint desktop shell with a live shaded 3D viewport, cube/sphere/cylinder/cone/torus creation, sketch extrusion, selectable scene tree, delete, duplicate, undo/redo, camera presets, pointer-drag orbit, ray-based viewport selection, zoom, fit-all framing, mesh analysis, undoable object transforms, world-space OBJ/STL export, OBJ/STL import, and validated native project save/open.
 - `native/occt`: C++ Open CASCADE bridge prototype for exact-solid primitives, boolean operations, volume query and STEP export.
