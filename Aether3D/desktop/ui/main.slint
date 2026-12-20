@@ -19,6 +19,9 @@ export component MainWindow inherits Window {
     callback move-selected(dx: float, dy: float, dz: float);
     callback rotate-selected(axis: int);
     callback select-object(index: int);
+    callback begin-orbit(x: float, y: float);
+    callback drag-orbit(x: float, y: float);
+    callback end-orbit();
     callback delete-selected();
     callback undo-command();
     callback redo-command();
@@ -122,6 +125,12 @@ export component MainWindow inherits Window {
                             image-fit: contain;
                             width: 100%;
                             height: 100%;
+                        }
+                        TouchArea {
+                            width: 100%; height: 100%;
+                            pressed => { root.begin-orbit(self.mouse-x, self.mouse-y); }
+                            moved => { root.drag-orbit(self.mouse-x, self.mouse-y); }
+                            released => { root.end-orbit(); }
                         }
                     }
                     Rectangle {
