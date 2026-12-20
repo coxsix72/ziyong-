@@ -28,12 +28,23 @@ set(AETHER_OCCT_TOOLKITS
     TKXSBase
 )
 find_library(AETHER_OCCT_STEP_DE_LIBRARY NAMES TKDESTEP
-    HINTS ${AETHER_OCCT_LIBRARY_HINTS})
-if(AETHER_OCCT_STEP_DE_LIBRARY)
+    HINTS ${AETHER_OCCT_LIBRARY_HINTS}
+    NO_CMAKE_FIND_ROOT_PATH)
+if(AETHER_OCCT_EXPECT_TKDE OR AETHER_OCCT_STEP_DE_LIBRARY)
+    if(NOT AETHER_OCCT_STEP_DE_LIBRARY)
+        message(FATAL_ERROR
+            "Expected OCCT 8 DataExchange toolkit TKDESTEP, but it was not found. "
+            "AETHER_OCCT_LIBRARY_DIR='${AETHER_OCCT_LIBRARY_DIR}', "
+            "search hints='${AETHER_OCCT_LIBRARY_HINTS}'. "
+            "Android NDK root-path rewriting is disabled for toolkit lookup.")
+    endif()
     find_library(AETHER_OCCT_DE_LIBRARY NAMES TKDE
-        HINTS ${AETHER_OCCT_LIBRARY_HINTS})
+        HINTS ${AETHER_OCCT_LIBRARY_HINTS}
+        NO_CMAKE_FIND_ROOT_PATH)
     if(NOT AETHER_OCCT_DE_LIBRARY)
-        message(FATAL_ERROR "Found TKDESTEP but not the required TKDE toolkit")
+        message(FATAL_ERROR
+            "Found TKDESTEP at '${AETHER_OCCT_STEP_DE_LIBRARY}' but not TKDE. "
+            "Search hints: ${AETHER_OCCT_LIBRARY_HINTS}")
     endif()
     list(PREPEND AETHER_OCCT_TOOLKITS TKDESTEP TKDE)
 else()
@@ -43,7 +54,8 @@ endif()
 set(AETHER_OCCT_LINK_LIBRARIES)
 foreach(toolkit IN LISTS AETHER_OCCT_TOOLKITS)
     find_library(AETHER_OCCT_LIB_${toolkit} NAMES ${toolkit}
-        HINTS ${AETHER_OCCT_LIBRARY_HINTS})
+        HINTS ${AETHER_OCCT_LIBRARY_HINTS}
+        NO_CMAKE_FIND_ROOT_PATH)
     if(NOT AETHER_OCCT_LIB_${toolkit})
         message(FATAL_ERROR "Required Open CASCADE toolkit not found: ${toolkit}. Searched: ${AETHER_OCCT_LIBRARY_HINTS}")
     endif()
