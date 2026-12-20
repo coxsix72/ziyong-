@@ -21,6 +21,8 @@ pub enum BrepError {
     IoFailure,
     /// The requested path contains an interior NUL byte.
     InvalidPath,
+    /// The exact shape could not be converted to a validated display mesh.
+    InvalidMesh(MeshError),
 }
 
 impl std::fmt::Display for BrepError {
@@ -51,7 +53,9 @@ mod native {
         pub fn aether_shape_boolean(a:*const c_void,b:*const c_void,op:c_int,out:*mut *mut c_void)->c_int;
         pub fn aether_shape_fillet_all_edges(s:*const c_void,r:c_double,out:*mut *mut c_void)->c_int;
         pub fn aether_shape_chamfer_all_edges(s:*const c_void,d:c_double,out:*mut *mut c_void)->c_int;
-        pub fn aether_shape_tessellate(s:*const c_void,linear:c_double,angular:c_double,out_v:*mut *mut c_double,out_vn:*mut usize,out_t:*mut *mut u32,out_tn:*mut usize)->c_int;\n        pub fn aether_free_vertices(buffer:*mut c_double);\n        pub fn aether_free_triangles(buffer:*mut u32);\n        pub fn aether_shape_volume(s:*const c_void,out:*mut c_double)->c_int;
+        pub fn aether_shape_tessellate(s:*const c_void,linear:c_double,angular:c_double,out_v:*mut *mut c_double,out_vn:*mut usize,out_t:*mut *mut u32,out_tn:*mut usize)->c_int;
+        pub fn aether_free_vertices(buffer:*mut c_double);
+        pub fn aether_free_triangles(buffer:*mut u32);\n        pub fn aether_shape_volume(s:*const c_void,out:*mut c_double)->c_int;
         pub fn aether_shape_is_valid(s:*const c_void,out:*mut c_int)->c_int;
         pub fn aether_shape_export_step(s:*const c_void,path:*const c_char)->c_int;
         pub fn aether_shape_import_step(path:*const c_char,out:*mut *mut c_void)->c_int;
@@ -127,6 +131,34 @@ impl BrepShape {
     /// Applies a constant-distance chamfer to every edge.
     pub fn chamfer_all_edges(&self,distance:f64)->Result<Self,BrepError>{
         Self::from_call(|out|unsafe{native::aether_shape_chamfer_all_edges(self.ptr(),distance,out)})
+    }
+    /// Tessellates the exact B-rep for display while retaining the exact shape as the source of truth.
+    /// Linear deflection is expressed in document units; angular deflection is in radians.
+    pub fn tessellate(&self,linear_deflection:f64,angular_deflection:f64)->Result<TriangleMesh,BrepError>{
+        let mut vertices_ptr=std::ptr::null_mut();
+        let mut vertex_count=0usize;
+        let mut triangles_ptr=std::ptr::null_mut();
+        let mut triangle_count=0usize;
+        status(unsafe{native::aether_shape_tessellate(self.ptr(),linear_deflection,angular_deflection,&mut vertices_ptr,&mut vertex_count,&mut triangles_ptr,&mut triangle_count)})?;
+        if vertices_ptr.is_null()||triangles_ptr.is_null()||vertex_count==0||triangle_count==0{
+            if !vertices_ptr.is_null(){unsafe{native::aether_free_vertices(vertices_ptr)}}
+            if !triangles_ptr.is_null(){unsafe{native::aether_free_triangles(triangles_ptr)}}
+            return Err(BrepError::KernelFailure);
+        }
+        let Some(vertex_values)=vertex_count.checked_mul(3) else {
+            unsafe{native::aether_free_vertices(vertices_ptr);native::aether_free_triangles(triangles_ptr);}
+            return Err(BrepError::KernelFailure);
+        };
+        let Some(triangle_values)=triangle_count.checked_mul(3) else {
+            unsafe{native::aether_free_vertices(vertices_ptr);native::aether_free_triangles(triangles_ptr);}
+            return Err(BrepError::KernelFailure);
+        };
+        let raw_vertices=unsafe{std::slice::from_raw_parts(vertices_ptr,vertex_values)};
+        let raw_triangles=unsafe{std::slice::from_raw_parts(triangles_ptr,triangle_values)};
+        let vertices:Vec<Vec3>=raw_vertices.chunks_exact(3).map(|p|Vec3::new(p[0],p[1],p[2])).collect();
+        let triangles:Vec<[u32;3]>=raw_triangles.chunks_exact(3).map(|t|[t[0],t[1],t[2]]).collect();
+        unsafe{native::aether_free_vertices(vertices_ptr);native::aether_free_triangles(triangles_ptr);}
+        TriangleMesh::new(vertices,triangles).map_err(BrepError::InvalidMesh)
     }
     /// Returns the exact B-rep volume in cubic document units.
     pub fn volume(&self)->Result<f64,BrepError>{
