@@ -177,6 +177,7 @@ jobs:
             -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 -DANDROID_STL=c++_static \
             -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$GITHUB_WORKSPACE/occt-install" \
             -DBUILD_LIBRARY_TYPE=Static -DBUILD_MODULE_Draw=OFF \
+            -DBUILD_MODULE_DataExchange=ON -DBUILD_ADDITIONAL_TOOLKITS=TKDESTEP \
             -DBUILD_USE_VCPKG=OFF -DUSE_TBB=OFF -DUSE_OPENGL=OFF -DUSE_GLES2=OFF \
             -DUSE_XLIB=OFF -DUSE_FREETYPE=OFF -DUSE_FREEIMAGE=OFF -DUSE_TK=OFF \
             -DUSE_VTK=OFF -DUSE_RAPIDJSON=OFF -DUSE_DRACO=OFF \
@@ -187,6 +188,12 @@ jobs:
           cmake --install occt-build
           OCCT_CONFIG="$(find "$GITHUB_WORKSPACE/occt-install" -name OpenCASCADEConfig.cmake -print -quit)"
           test -n "$OCCT_CONFIG"
+          OCCT_STEP_LIB="$(find "$GITHUB_WORKSPACE/occt-install" -name 'libTKDESTEP.a' -print -quit)"
+          test -n "$OCCT_STEP_LIB"
+          OCCT_DE_LIB="$(find "$GITHUB_WORKSPACE/occt-install" -name 'libTKDE.a' -print -quit)"
+          test -n "$OCCT_DE_LIB"
+          echo "Verified STEP exchange toolkit: $OCCT_STEP_LIB"
+          echo "Verified data exchange toolkit: $OCCT_DE_LIB"
           echo "OpenCASCADE_DIR=$(dirname "$OCCT_CONFIG")" >> "$GITHUB_ENV"
           echo "CMAKE_PREFIX_PATH=$GITHUB_WORKSPACE/occt-install" >> "$GITHUB_ENV"
       - name: Build installable Aether 3D APK with exact B-rep kernel
