@@ -240,6 +240,30 @@ mod tests {
   assert!(cone.volume().expect("cone volume")>0.0);
   assert!(torus.volume().expect("torus volume")>0.0);
  }
+
+ #[test] fn exact_loft_builds_a_valid_solid(){
+  let bottom=vec![Vec3::new(-5.0,-5.0,0.0),Vec3::new(5.0,-5.0,0.0),Vec3::new(5.0,5.0,0.0),Vec3::new(-5.0,5.0,0.0)];
+  let top=vec![Vec3::new(-2.0,-2.0,10.0),Vec3::new(2.0,-2.0,10.0),Vec3::new(2.0,2.0,10.0),Vec3::new(-2.0,2.0,10.0)];
+  let loft=BrepShape::loft(&[bottom,top]).expect("loft");
+  assert!(loft.is_valid().expect("loft validity"));
+  assert!(loft.volume().expect("loft volume")>0.0);
+ }
+ #[test] fn exact_nurbs_face_extrudes_to_solid(){
+  let mut poles=Vec::new();
+  for u in 0..4 { for v in 0..4 {poles.extend([u as f64*3.0,v as f64*3.0,0.0]);}}
+  let face=BrepShape::make_nurbs_surface(&poles,4,4,3,3,&[0.0,1.0],&[4,4],&[0.0,1.0],&[4,4],None).expect("planar NURBS face");
+  let solid=face.extrude(Vec3::new(0.0,0.0,5.0)).expect("prism");
+  assert!(solid.is_valid().expect("prism validity"));
+  assert!(solid.volume().expect("prism volume")>0.0);
+ }
+ #[test] fn exact_revolution_builds_a_solid(){
+  let mut poles=Vec::new();
+  for u in 0..4 { for v in 0..4 {poles.extend([5.0+u as f64*1.5,0.0,v as f64*2.0]);}}
+  let profile=BrepShape::make_nurbs_surface(&poles,4,4,3,3,&[0.0,1.0],&[4,4],&[0.0,1.0],&[4,4],None).expect("revolve profile");
+  let solid=profile.revolve_z(std::f64::consts::TAU).expect("revolution");
+  assert!(solid.is_valid().expect("revolution validity"));
+  assert!(solid.volume().expect("revolution volume")>0.0);
+ }
  #[test] fn exact_boolean_subtraction(){
   let a=BrepShape::make_box(10.0,10.0,10.0).expect("base");
   let b=BrepShape::make_box(5.0,10.0,10.0).expect("tool");
