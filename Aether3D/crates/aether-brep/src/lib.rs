@@ -1,3 +1,4 @@
+#![allow(unsafe_code)]
 //! Exact boundary-representation kernel adapter.
 //!
 //! Enable the `occt` feature and install an Open CASCADE SDK to compile the native bridge.
