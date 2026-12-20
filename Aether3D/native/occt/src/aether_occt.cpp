@@ -130,9 +130,8 @@ extern "C" AetherOcctStatus aether_shape_fillet(const AetherShape* shape,double 
 }
 extern "C" AetherOcctStatus aether_shape_chamfer(const AetherShape* shape,double distance,AetherShape** out){
  if(!shape||!out||!positive(distance))return AETHER_OCCT_INVALID_ARGUMENT;
- try{TopTools_IndexedDataMapOfShapeListOfShape edge_faces;TopExp::MapShapesAndAncestors(shape->value,TopAbs_EDGE,TopAbs_FACE,edge_faces);
-  BRepFilletAPI_MakeChamfer chamfer(shape->value);
-  for(Standard_Integer i=1;i<=edge_faces.Extent();++i){const TopTools_ListOfShape& faces=edge_faces.FindFromIndex(i);if(faces.IsEmpty())continue;chamfer.Add(distance,TopoDS::Edge(edge_faces.FindKey(i)),TopoDS::Face(faces.First()));}
+ try{BRepFilletAPI_MakeChamfer chamfer(shape->value);TopExp_Explorer edges(shape->value,TopAbs_EDGE);
+  for(;edges.More();edges.Next())chamfer.Add(distance,TopoDS::Edge(edges.Current()));
   chamfer.Build();if(!chamfer.IsDone())return AETHER_OCCT_KERNEL_FAILURE;TopoDS_Shape result=chamfer.Shape();
   if(!BRepCheck_Analyzer(result).IsValid())return AETHER_OCCT_INVALID_TOPOLOGY;return wrap_shape(result,out);
  }catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
