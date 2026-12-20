@@ -17,6 +17,11 @@ aether-io = { path = "../crates/aether-io" }
 aether-mesh = { path = "../crates/aether-mesh" }
 aether-project = { path = "../crates/aether-project" }
 aether-render = { path = "../crates/aether-render" }
+aether-brep = { path = "../crates/aether-brep", optional = true }
+
+[features]
+default = []
+occt = ["dep:aether-brep", "aether-brep/occt"]
 
 [build-dependencies]
 slint-build = "1.19.1"
