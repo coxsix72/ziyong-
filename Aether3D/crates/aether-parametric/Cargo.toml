@@ -6,7 +6,6 @@ license.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-aether-geometry = { path = "../aether-geometry" }
 
 [lints]
 workspace = true
