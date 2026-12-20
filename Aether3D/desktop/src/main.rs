@@ -5,7 +5,7 @@ use aether_document::{Command, History, ObjectKind, SceneDocument, SceneObject, 
 use aether_core::Translation3;
 use aether_geometry::Vec3;
 use aether_mesh::{TriangleMesh, cone, cuboid, cylinder, extrude_convex_polygon, sphere, torus};
-use aether_render::{MeshInstance, Viewport, render};
+use aether_render::{MeshInstance, Viewport, pick, render};
 use aether_project::ProjectFile;
 use aether_io::{from_ascii_stl, from_obj, to_ascii_stl, to_obj};
 use std::{cell::RefCell, collections::HashMap, rc::Rc};
@@ -543,6 +543,33 @@ fn main() -> Result<(), slint::PlatformError> {
                 Ok((count,name))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text(format!("ASCII STL imported: {path}").into());ui.set_history_text("Import STL · mesh committed".into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&store,&view);},
                 Err(e)=>ui.set_status_text(format!("STL import failed: {e}").into())
             }}
+        });
+    }
+
+
+    {
+        let ui=window.as_weak(); let doc=Rc::clone(&document); let store=Rc::clone(&meshes);
+        let selected_id=Rc::clone(&selected); let view=Rc::clone(&camera);
+        window.on_select_at(move |x,y| {
+            let doc=doc.borrow(); let store=store.borrow();
+            let instances:Vec<MeshInstance<'_>>=doc.objects().filter_map(|object|{
+                if !object.visible {return None;}
+                let mesh=store.get(&object.id)?;
+                let t=object.transform;
+                Some(MeshInstance{mesh,translation:Vec3::new(t.translation.x,t.translation.y,t.translation.z),rotation:Vec3::new(t.rotation.x,t.rotation.y,t.rotation.z),scale:Vec3::new(t.scale.x,t.scale.y,t.scale.z),color:[67,151,220]})
+            }).collect();
+            let ids:Vec<ObjectId>=doc.objects().filter(|object|object.visible && store.contains_key(&object.id)).map(|object|object.id).collect();
+            let hit=pick(*view.borrow(),&instances,f64::from(x),f64::from(y));
+            if let Some(ui)=ui.upgrade(){
+                if let Some(index)=hit {
+                    if let Some(id)=ids.get(index).copied(){
+                        *selected_id.borrow_mut()=Some(id);
+                        if let Some(object)=doc.get(id){ui.set_selected_object(object.name.clone().into());ui.set_status_text(format!("Selected: {}",object.name).into());}
+                    }
+                } else {
+                    ui.set_status_text("No solid under pointer".into());
+                }
+            }
         });
     }
 
