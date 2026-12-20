@@ -13,6 +13,11 @@
 #include <BRepPrimAPI_MakeCone.hxx>
 #include <BRepPrimAPI_MakeTorus.hxx>
 #include <BRepCheck_Analyzer.hxx>
+#include <BRepMesh_IncrementalMesh.hxx>
+#include <BRep_Tool.hxx>
+#include <Poly_Triangulation.hxx>
+#include <TopLoc_Location.hxx>
+#include <TopAbs_Orientation.hxx>
 #include <GProp_GProps.hxx>
 #include <STEPControl_Reader.hxx>
 #include <STEPControl_Writer.hxx>
@@ -110,6 +115,28 @@ extern "C" AetherOcctStatus aether_shape_chamfer_all_edges(const AetherShape* s,
  if(!s||!out||!positive(d))return AETHER_OCCT_INVALID_ARGUMENT;*out=nullptr;
  try{BRepFilletAPI_MakeChamfer c(s->value);for(TopExp_Explorer e(s->value,TopAbs_EDGE);e.More();e.Next())c.Add(d,TopoDS::Edge(e.Current()));c.Build();if(!c.IsDone())return AETHER_OCCT_KERNEL_FAILURE;return wrap_shape(c.Shape(),out);}catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
 }
+extern "C" AetherOcctStatus aether_shape_tessellate(const AetherShape* s,double linear,double angular,double** out_v,size_t* out_vn,uint32_t** out_t,size_t* out_tn){
+ if(!s||!out_v||!out_vn||!out_t||!out_tn||!positive(linear)||!positive(angular))return AETHER_OCCT_INVALID_ARGUMENT;
+ *out_v=nullptr;*out_vn=0;*out_t=nullptr;*out_tn=0;
+ try{
+  BRepMesh_IncrementalMesh mesher(s->value,linear,Standard_False,angular,Standard_True);mesher.Perform();
+  if(!mesher.IsDone())return AETHER_OCCT_KERNEL_FAILURE;
+  std::vector<double> vertices;std::vector<uint32_t> triangles;
+  for(TopExp_Explorer ex(s->value,TopAbs_FACE);ex.More();ex.Next()){
+   const TopoDS_Face face=TopoDS::Face(ex.Current());TopLoc_Location location;
+   Handle(Poly_Triangulation) tri=BRep_Tool::Triangulation(face,location);if(tri.IsNull())continue;
+   const uint32_t offset=static_cast<uint32_t>(vertices.size()/3);
+   for(Standard_Integer i=1;i<=tri->NbNodes();++i){const gp_Pnt p=tri->Node(i).Transformed(location.Transformation());vertices.push_back(p.X());vertices.push_back(p.Y());vertices.push_back(p.Z());}
+   for(Standard_Integer i=1;i<=tri->NbTriangles();++i){Standard_Integer a,b,c;tri->Triangle(i).Get(a,b,c);if(face.Orientation()==TopAbs_REVERSED)std::swap(b,c);triangles.push_back(offset+static_cast<uint32_t>(a-1));triangles.push_back(offset+static_cast<uint32_t>(b-1));triangles.push_back(offset+static_cast<uint32_t>(c-1));}
+  }
+  if(vertices.empty()||triangles.empty())return AETHER_OCCT_KERNEL_FAILURE;
+  auto* v=new(std::nothrow) double[vertices.size()];auto* t=new(std::nothrow) uint32_t[triangles.size()];
+  if(!v||!t){delete[]v;delete[]t;return AETHER_OCCT_KERNEL_FAILURE;}
+  std::copy(vertices.begin(),vertices.end(),v);std::copy(triangles.begin(),triangles.end(),t);
+  *out_v=v;*out_vn=vertices.size()/3;*out_t=t;*out_tn=triangles.size()/3;return AETHER_OCCT_OK;
+ }catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
+}
+extern "C" void aether_free_buffer(void* buffer){delete[] static_cast<unsigned char*>(buffer);}
 extern "C" AetherOcctStatus aether_shape_volume(const AetherShape* s,double* out){
  if(!s||!out)return AETHER_OCCT_INVALID_ARGUMENT;*out=0.0;
  try{GProp_GProps p;BRepGProp::VolumeProperties(s->value,p);double v=p.Mass();if(!std::isfinite(v))return AETHER_OCCT_KERNEL_FAILURE;*out=v;return AETHER_OCCT_OK;}catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
