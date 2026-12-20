@@ -29,8 +29,6 @@ package = "com.coxsix72.aether3d"
 label = "Aether 3D Studio"
 min_sdk_version = 26
 target_sdk_version = 36
-version_code = 2
-
 [[package.metadata.android.application.activity]]
 name = "android.app.NativeActivity"
 
