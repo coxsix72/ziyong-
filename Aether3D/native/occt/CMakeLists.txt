@@ -16,11 +16,12 @@ set(AETHER_OCCT_COMMON_TOOLKITS
 set(AETHER_OCCT_LIBRARIES)
 foreach(toolkit IN LISTS AETHER_OCCT_COMMON_TOOLKITS)
  string(MAKE_C_IDENTIFIER "${toolkit}" toolkit_id)
- find_library("AETHER_LIB_${toolkit_id}" NAMES "${toolkit}"
+ set(toolkit_library_var "AETHER_LIB_${toolkit_id}")
+ find_library(${toolkit_library_var} NAMES "${toolkit}"
   HINTS "${AETHER_OCCT_ROOT}/lib"
   REQUIRED
  )
- list(APPEND AETHER_OCCT_LIBRARIES "${AETHER_LIB_${toolkit_id}}")
+ list(APPEND AETHER_OCCT_LIBRARIES "${${toolkit_library_var}}")
 endforeach()
 
 find_library(AETHER_TKDESTEP NAMES TKDESTEP HINTS "${AETHER_OCCT_ROOT}/lib")
@@ -29,11 +30,12 @@ if(AETHER_TKDESTEP)
  list(APPEND AETHER_OCCT_LIBRARIES "${AETHER_TKDESTEP}" "${AETHER_TKDE}")
 else()
  foreach(toolkit TKSTEP TKSTEPBase TKSTEPAttr TKSTEP209)
-  find_library("AETHER_LIB_${toolkit}" NAMES "${toolkit}"
+  set(toolkit_library_var "AETHER_LIB_${toolkit}")
+  find_library(${toolkit_library_var} NAMES "${toolkit}"
    HINTS "${AETHER_OCCT_ROOT}/lib"
    REQUIRED
   )
-  list(APPEND AETHER_OCCT_LIBRARIES "${AETHER_LIB_${toolkit}}")
+  list(APPEND AETHER_OCCT_LIBRARIES "${${toolkit_library_var}}")
  endforeach()
 endif()
 
