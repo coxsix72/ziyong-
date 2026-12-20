@@ -27,7 +27,7 @@ AETHER_OCCT_API AetherOcctStatus aether_shape_make_cone(double radius1,double ra
 AETHER_OCCT_API AetherOcctStatus aether_shape_make_torus(double major_radius,double minor_radius,AetherShape** out_shape);
 /* Builds a rational/non-rational tensor-product B-spline surface patch from row-major control points. */
 AETHER_OCCT_API AetherOcctStatus aether_shape_make_bspline_surface(
-    const double* xyz,uint32_t count_u,uint32_t count_v,
+    const double* xyz,const double* weights,uint32_t count_u,uint32_t count_v,
     uint32_t degree_u,uint32_t degree_v,AetherShape** out_shape);
 AETHER_OCCT_API AetherOcctStatus aether_shape_translate(const AetherShape* shape,double dx,double dy,double dz,AetherShape** out_shape);
 AETHER_OCCT_API AetherOcctStatus aether_shape_boolean(const AetherShape* left,const AetherShape* right,int operation,AetherShape** out_shape);
