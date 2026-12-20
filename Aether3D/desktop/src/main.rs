@@ -7,7 +7,7 @@ use aether_geometry::Vec3;
 use aether_mesh::{TriangleMesh, cone, cuboid, cylinder, extrude_convex_polygon, sphere, torus};
 use aether_render::{MeshInstance, Viewport, render};
 use aether_project::ProjectFile;
-use aether_io::{from_obj, to_ascii_stl, to_obj};
+use aether_io::{from_ascii_stl, from_obj, to_ascii_stl, to_obj};
 use std::{cell::RefCell, collections::HashMap, rc::Rc};
 
 type MeshStore = Rc<RefCell<HashMap<ObjectId, TriangleMesh>>>;
@@ -525,6 +525,23 @@ fn main() -> Result<(), slint::PlatformError> {
                     refresh_viewport(&ui,&doc,&store,&view);
                 },
                 Err(e)=>ui.set_status_text(format!("Fit all failed: {e}").into())
+            }}
+        });
+    }
+
+
+    {
+        let ui=window.as_weak(); let doc=Rc::clone(&document); let hist=Rc::clone(&history);
+        let sel=Rc::clone(&selected); let store=Rc::clone(&meshes); let view=Rc::clone(&camera);
+        window.on_import_stl(move |path| {
+            let result=(||{
+                let text=std::fs::read_to_string(path.as_str()).map_err(|e|e.to_string())?;
+                let mesh=from_ascii_stl(&text).map_err(|e|format!("{e:?}"))?;
+                add_primitive("STL_Import",mesh,&doc,&hist,&sel,&store)
+            })();
+            if let Some(ui)=ui.upgrade(){match result{
+                Ok((count,name))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text(format!("ASCII STL imported: {path}").into());ui.set_history_text("Import STL · mesh committed".into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&store,&view);},
+                Err(e)=>ui.set_status_text(format!("STL import failed: {e}").into())
             }}
         });
     }
