@@ -578,9 +578,18 @@ fn main() -> Result<(), slint::PlatformError> {
     #[cfg(feature = "occt")]
     {
         let ui=window.as_weak(); let shapes=Rc::clone(&exact_shapes);
+        let doc=Rc::clone(&document); let hist=Rc::clone(&history); let sel=Rc::clone(&selected); let store=Rc::clone(&meshes); let view=Rc::clone(&camera);
         window.on_create_exact_box(move||{
-            let result=(||{let shape=aether_brep::BrepShape::make_box(20.0,20.0,20.0)?;let volume=shape.volume()?;let valid=shape.is_valid()?;shapes.borrow_mut().push(shape);Ok::<(f64,bool),aether_brep::BrepError>((volume,valid))})();
-            if let Some(ui)=ui.upgrade(){match result{Ok((v,valid))=>ui.set_status_text(format!("OCCT exact box · volume {v:.3} mm³ · valid {valid}").into()),Err(e)=>ui.set_status_text(format!("OCCT box failed: {e}").into())}}
+            let result=(||{
+                let shape=aether_brep::BrepShape::make_box(20.0,20.0,20.0).map_err(|e|e.to_string())?;
+                let mesh=shape.tessellate(0.15,0.45).map_err(|e|e.to_string())?;
+                let volume=shape.volume().map_err(|e|e.to_string())?;
+                let valid=shape.is_valid().map_err(|e|e.to_string())?;
+                let (count,name)=add_primitive("BRep_Box",mesh,&doc,&hist,&sel,&store)?;
+                shapes.borrow_mut().push(shape);
+                Ok::<(usize,String,f64,bool),String>((count,name,volume,valid))
+            })();
+            if let Some(ui)=ui.upgrade(){match result{Ok((count,name,v,valid))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text(format!("OCCT exact box · {v:.3} mm³ · valid {valid}").into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(format!("OCCT box failed: {e}").into())}}
         });
     }
     #[cfg(not(feature = "occt"))]
@@ -588,9 +597,17 @@ fn main() -> Result<(), slint::PlatformError> {
     #[cfg(feature = "occt")]
     {
         let ui=window.as_weak(); let shapes=Rc::clone(&exact_shapes);
+        let doc=Rc::clone(&document); let hist=Rc::clone(&history); let sel=Rc::clone(&selected); let store=Rc::clone(&meshes); let view=Rc::clone(&camera);
         window.on_create_exact_sphere(move||{
-            let result=(||{let shape=aether_brep::BrepShape::make_sphere(10.0)?;let volume=shape.volume()?;shapes.borrow_mut().push(shape);Ok::<f64,aether_brep::BrepError>(volume)})();
-            if let Some(ui)=ui.upgrade(){match result{Ok(v)=>ui.set_status_text(format!("OCCT exact sphere · volume {v:.3} mm³").into()),Err(e)=>ui.set_status_text(format!("OCCT sphere failed: {e}").into())}}
+            let result=(||{
+                let shape=aether_brep::BrepShape::make_sphere(10.0).map_err(|e|e.to_string())?;
+                let mesh=shape.tessellate(0.15,0.45).map_err(|e|e.to_string())?;
+                let volume=shape.volume().map_err(|e|e.to_string())?;
+                let (count,name)=add_primitive("BRep_Sphere",mesh,&doc,&hist,&sel,&store)?;
+                shapes.borrow_mut().push(shape);
+                Ok::<(usize,String,f64),String>((count,name,volume))
+            })();
+            if let Some(ui)=ui.upgrade(){match result{Ok((count,name,v))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text(format!("OCCT exact sphere · {v:.3} mm³").into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(format!("OCCT sphere failed: {e}").into())}}
         });
     }
     #[cfg(not(feature = "occt"))]
@@ -598,9 +615,19 @@ fn main() -> Result<(), slint::PlatformError> {
     #[cfg(feature = "occt")]
     {
         let ui=window.as_weak(); let shapes=Rc::clone(&exact_shapes);
+        let doc=Rc::clone(&document); let hist=Rc::clone(&history); let sel=Rc::clone(&selected); let store=Rc::clone(&meshes); let view=Rc::clone(&camera);
         window.on_exact_boolean_cut(move||{
-            let result=(||{let mut list=shapes.borrow_mut();if list.len()<2{return Err(aether_brep::BrepError::InvalidArgument)}let right=list.pop().ok_or(aether_brep::BrepError::KernelFailure)?;let left=list.pop().ok_or(aether_brep::BrepError::KernelFailure)?;let cut=left.boolean(&right,aether_brep::BooleanOp::Difference)?;let volume=cut.volume()?;let valid=cut.is_valid()?;list.push(cut);Ok::<(f64,bool),aether_brep::BrepError>((volume,valid))})();
-            if let Some(ui)=ui.upgrade(){match result{Ok((v,valid))=>ui.set_status_text(format!("Exact Boolean Difference · volume {v:.3} mm³ · valid {valid}").into()),Err(e)=>ui.set_status_text(format!("Boolean cut failed: {e} · create two exact bodies first").into())}}
+            let result=(||{
+                let (left,right)={let mut list=shapes.borrow_mut();if list.len()<2{return Err("Create at least two exact solids first".to_string())}let right=list.pop().ok_or_else(||"Missing tool solid".to_string())?;let left=list.pop().ok_or_else(||"Missing base solid".to_string())?;(left,right)};
+                let cut=left.boolean(&right,aether_brep::BooleanOp::Difference).map_err(|e|e.to_string())?;
+                let volume=cut.volume().map_err(|e|e.to_string())?;
+                let valid=cut.is_valid().map_err(|e|e.to_string())?;
+                let mesh=cut.tessellate(0.15,0.45).map_err(|e|e.to_string())?;
+                let (count,name)=add_primitive("BRep_Cut",mesh,&doc,&hist,&sel,&store)?;
+                shapes.borrow_mut().push(cut);
+                Ok::<(usize,String,f64,bool),String>((count,name,volume,valid))
+            })();
+            if let Some(ui)=ui.upgrade(){match result{Ok((count,name,v,valid))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text(format!("Exact Boolean Difference · {v:.3} mm³ · valid {valid}").into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(format!("Boolean cut failed: {e}").into())}}
         });
     }
     #[cfg(not(feature = "occt"))]
@@ -609,7 +636,7 @@ fn main() -> Result<(), slint::PlatformError> {
     {
         let ui=window.as_weak(); let shapes=Rc::clone(&exact_shapes);
         window.on_export_exact_step(move|path|{
-            let result=(||{let list=shapes.borrow();let shape=list.last().ok_or(aether_brep::BrepError::InvalidArgument)?;shape.export_step(path.as_str())})();
+            let result=(||{let list=shapes.borrow();let shape=list.last().ok_or_else(||"No exact solid to export".to_string())?;shape.export_step(path.as_str()).map_err(|e|e.to_string())})();
             if let Some(ui)=ui.upgrade(){match result{Ok(())=>ui.set_status_text(format!("STEP exported: {path}").into()),Err(e)=>ui.set_status_text(format!("STEP export failed: {e}").into())}}
         });
     }
