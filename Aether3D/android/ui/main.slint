@@ -4,10 +4,10 @@ export component AndroidWindow inherits Window {
     background: #07111f;
     in-out property <image> viewport-image;
     in-out property <string> status-text: "Aether 3D ready";
-    in-out property <int> object-count: 0;
+    in-out property <int> object-count: 0;\n    in-out property <string> step-path: "Aether3D.step";
     callback add-cube();
     callback add-sphere();
-    callback add-cylinder();
+    callback add-cylinder();\n    callback add-exact-box();\n    callback add-exact-sphere();\n    callback boolean-cut();\n    callback fillet-last();\n    callback export-step();
     callback delete-last();
     callback undo-command();
     callback redo-command();
