@@ -24,7 +24,7 @@ export component MainWindow inherits Window {
     callback boolean-union();
     callback boolean-cut();
     callback boolean-common();
-    callback fillet-selected();
+    callback fillet-selected();\n    callback chamfer-selected();\n    callback extrude-selected();\n    callback revolve-selected();\n    callback make-nurbs-patch();
     callback import-step(path: string);
     callback export-step(path: string);
     callback extrude-profile();
