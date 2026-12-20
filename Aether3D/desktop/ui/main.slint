@@ -53,6 +53,9 @@ export component MainWindow inherits Window {
     callback create-exact-nurbs();
     callback fillet-selected();
     callback chamfer-selected();
+    callback extrude-exact-profile();
+    callback revolve-exact-profile();
+    callback create-exact-loft();
     callback exact-boolean-cut();
     callback export-exact-step(path: string);
     callback import-exact-step(path: string);
@@ -138,6 +141,9 @@ export component MainWindow inherits Window {
                     Button { text: "NURBS Patch"; clicked => { root.create-exact-nurbs(); } }
                     Button { text: "Fillet"; clicked => { root.fillet-selected(); } }
                     Button { text: "Chamfer"; clicked => { root.chamfer-selected(); } }
+                    Button { text: "Extrude Face"; clicked => { root.extrude-exact-profile(); } }
+                    Button { text: "Revolve"; clicked => { root.revolve-exact-profile(); } }
+                    Button { text: "Create Loft"; clicked => { root.create-exact-loft(); } }
                     Text { text: "Exact face & edge operations"; color: #86a6ca; font-size: 10px; vertical-alignment: center; }
                 }
             }
