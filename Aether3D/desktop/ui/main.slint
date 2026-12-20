@@ -8,6 +8,7 @@ export component MainWindow inherits Window {
 
     in-out property <image> viewport-image;
     in-out property <string> project-path: "AetherProject.aether3d";
+    in-out property <string> mesh-path: "model.obj";
     in-out property <int> object-count: 0;
     in-out property <[string]> object-names: [];
     in-out property <string> selected-object: "No object selected";
@@ -85,12 +86,13 @@ export component MainWindow inherits Window {
                 Button { text: "↶  Undo"; clicked => { root.undo-command(); } }
                 Button { text: "↷  Redo"; clicked => { root.redo-command(); } }
                 LineEdit { text: root.project-path; edited => { root.project-path = self.text; } }
+                LineEdit { text: root.mesh-path; edited => { root.mesh-path = self.text; } }
                 Button { text: "Save"; clicked => { root.save-project(root.project-path); } }
                 Button { text: "Open"; clicked => { root.open-project(root.project-path); } }
-                Button { text: "Import OBJ"; clicked => { root.import-obj(root.project-path); } }
-                Button { text: "Import STL"; clicked => { root.import-stl(root.project-path); } }
-                Button { text: "Export OBJ"; clicked => { root.export-obj(root.project-path); } }
-                Button { text: "Export STL"; clicked => { root.export-stl(root.project-path); } }
+                Button { text: "Import OBJ"; clicked => { root.import-obj(root.mesh-path); } }
+                Button { text: "Import STL"; clicked => { root.import-stl(root.mesh-path); } }
+                Button { text: "Export OBJ"; clicked => { root.export-obj(root.mesh-path); } }
+                Button { text: "Export STL"; clicked => { root.export-stl(root.mesh-path); } }
                 Button { text: "◀ Orbit"; clicked => { root.orbit-left(); } }
                 Button { text: "Orbit ▶"; clicked => { root.orbit-right(); } }
                 Button { text: "＋ Zoom"; clicked => { root.zoom-in(); } }
