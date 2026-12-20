@@ -12,6 +12,13 @@
 #include <BRepPrimAPI_MakeCylinder.hxx>
 #include <BRepPrimAPI_MakeCone.hxx>
 #include <BRepPrimAPI_MakeTorus.hxx>
+#include <BRepPrimAPI_MakePrism.hxx>
+#include <BRepPrimAPI_MakeRevol.hxx>
+#include <BRepOffsetAPI_ThruSections.hxx>
+#include <BRepBuilderAPI_MakePolygon.hxx>
+#include <gp_Ax1.hxx>
+#include <gp_Dir.hxx>
+#include <gp_Vec.hxx>
 #include <BRepCheck_Analyzer.hxx>
 #include <BRepMesh_IncrementalMesh.hxx>
 #include <BRep_Tool.hxx>
@@ -98,6 +105,30 @@ extern "C" AetherOcctStatus aether_shape_make_nurbs_surface(
   BRepBuilderAPI_MakeFace face(surface,1.0e-7);
   if(!face.IsDone())return AETHER_OCCT_KERNEL_FAILURE;
   return wrap_shape(face.Shape(),out);
+ }catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
+}
+extern "C" AetherOcctStatus aether_shape_extrude(const AetherShape* profile,double dx,double dy,double dz,AetherShape** out){
+ if(!profile||!out||!std::isfinite(dx)||!std::isfinite(dy)||!std::isfinite(dz)||(dx*dx+dy*dy+dz*dz)<=1.0e-18)return AETHER_OCCT_INVALID_ARGUMENT;*out=nullptr;
+ try{BRepPrimAPI_MakePrism prism(profile->value,gp_Vec(dx,dy,dz),Standard_True,Standard_True);if(!prism.IsDone())return AETHER_OCCT_KERNEL_FAILURE;return wrap_shape(prism.Shape(),out);}catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
+}
+extern "C" AetherOcctStatus aether_shape_revolve_z(const AetherShape* profile,double angle,AetherShape** out){
+ if(!profile||!out||!std::isfinite(angle)||std::abs(angle)<=1.0e-12||std::abs(angle)>2.0*M_PI+1.0e-9)return AETHER_OCCT_INVALID_ARGUMENT;*out=nullptr;
+ try{BRepPrimAPI_MakeRevol revol(profile->value,gp_Ax1(gp_Pnt(0,0,0),gp_Dir(0,0,1)),angle,Standard_True);if(!revol.IsDone())return AETHER_OCCT_KERNEL_FAILURE;return wrap_shape(revol.Shape(),out);}catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
+}
+extern "C" AetherOcctStatus aether_shape_make_loft(const double* sections,size_t section_count,size_t points_per_section,AetherShape** out){
+ if(!sections||!out||section_count<2||points_per_section<3||section_count>10000||points_per_section>10000)return AETHER_OCCT_INVALID_ARGUMENT;*out=nullptr;
+ try{
+  BRepOffsetAPI_ThruSections loft(Standard_True,Standard_False,1.0e-6);
+  for(size_t s=0;s<section_count;s++){
+   BRepBuilderAPI_MakePolygon polygon;
+   for(size_t p=0;p<points_per_section;p++){
+    const size_t k=(s*points_per_section+p)*3;const double x=sections[k],y=sections[k+1],z=sections[k+2];
+    if(!std::isfinite(x)||!std::isfinite(y)||!std::isfinite(z))return AETHER_OCCT_INVALID_ARGUMENT;
+    polygon.Add(gp_Pnt(x,y,z));
+   }
+   polygon.Close();if(!polygon.IsDone())return AETHER_OCCT_KERNEL_FAILURE;loft.AddWire(polygon.Wire());
+  }
+  loft.Build();if(!loft.IsDone())return AETHER_OCCT_KERNEL_FAILURE;return wrap_shape(loft.Shape(),out);
  }catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
 }
 extern "C" AetherOcctStatus aether_shape_boolean(const AetherShape* a,const AetherShape* b,int op,AetherShape** out){
