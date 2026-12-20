@@ -3,6 +3,7 @@ slint::include_modules!();
 use aether_geometry::Vec3;
 use aether_mesh::{TriangleMesh,cuboid,sphere,cylinder,cone,torus};
 use aether_render::{MeshInstance,Viewport,render};
+#[cfg(feature = "occt")]
 use aether_brep::{BrepShape,BooleanOp};
 use std::{cell::RefCell,rc::Rc};
 
@@ -11,6 +12,7 @@ struct SceneItem { name:String, mesh:TriangleMesh }
 type Scene=Rc<RefCell<Vec<SceneItem>>>;
 type Selection=Rc<RefCell<Option<usize>>>;
 type Camera=Rc<RefCell<Viewport>>;
+#[cfg(feature = "occt")]
 type ExactShapes=Rc<RefCell<Vec<BrepShape>>>;
 
 fn redraw(ui:&MobileWindow,scene:&Scene,camera:&Camera,selected:&Selection){
@@ -51,6 +53,7 @@ fn launch()->Result<(),slint::PlatformError>{
     let scene:Scene=Rc::new(RefCell::new(Vec::new()));
     let selected:Selection=Rc::new(RefCell::new(None));
     let camera:Camera=Rc::new(RefCell::new(Viewport{width:800,height:560,..Viewport::default()}));
+    #[cfg(feature = "occt")]
     let exact_shapes:ExactShapes=Rc::new(RefCell::new(Vec::new()));
     redraw(&ui,&scene,&camera,&selected);
 
@@ -74,6 +77,7 @@ fn launch()->Result<(),slint::PlatformError>{
         let weak=ui.as_weak();let s=scene.clone();let c=camera.clone();let sel=selected.clone();
         ui.on_add_torus(move||if let Some(ui)=weak.upgrade(){add_mesh(&ui,&s,&c,&sel,"Torus",torus(1.3,0.35,48,24));});
     }
+    #[cfg(feature = "occt")]
     {
         let weak=ui.as_weak();let s=scene.clone();let c=camera.clone();let sel=selected.clone();let exact=exact_shapes.clone();
         ui.on_add_exact_box(move||{
@@ -81,6 +85,7 @@ fn launch()->Result<(),slint::PlatformError>{
             if let Some(ui)=weak.upgrade(){match result{Ok((mesh,volume))=>{add_mesh(&ui,&s,&c,&sel,"Exact_Box",Ok::<TriangleMesh,aether_mesh::PrimitiveError>(mesh));ui.set_status_text(format!("OCCT exact box · volume {volume:.2} mm³").into());},Err(e)=>ui.set_status_text(format!("Exact box failed: {e}").into())}}
         });
     }
+    #[cfg(feature = "occt")]
     {
         let weak=ui.as_weak();let s=scene.clone();let c=camera.clone();let sel=selected.clone();let exact=exact_shapes.clone();
         ui.on_add_exact_sphere(move||{
@@ -88,12 +93,28 @@ fn launch()->Result<(),slint::PlatformError>{
             if let Some(ui)=weak.upgrade(){match result{Ok((mesh,volume))=>{add_mesh(&ui,&s,&c,&sel,"Exact_Sphere",Ok::<TriangleMesh,aether_mesh::PrimitiveError>(mesh));ui.set_status_text(format!("OCCT exact sphere · volume {volume:.2} mm³").into());},Err(e)=>ui.set_status_text(format!("Exact sphere failed: {e}").into())}}
         });
     }
+    #[cfg(feature = "occt")]
     {
         let weak=ui.as_weak();let s=scene.clone();let c=camera.clone();let sel=selected.clone();let exact=exact_shapes.clone();
         ui.on_exact_boolean_cut(move||{
             let result=(||{let list=exact.borrow();if list.len()<2{return Err(aether_brep::BrepError::InvalidArgument)}let count=list.len();let cut=list[count-2].boolean(&list[count-1],BooleanOp::Difference)?;drop(list);let mesh=cut.tessellate(0.15,0.45)?;let volume=cut.volume()?;let valid=cut.is_valid()?;let mut list=exact.borrow_mut();list.truncate(count-2);list.push(cut);Ok::<(TriangleMesh,f64,bool),aether_brep::BrepError>((mesh,volume,valid))})();
             if let Some(ui)=weak.upgrade(){match result{Ok((mesh,volume,valid))=>{add_mesh(&ui,&s,&c,&sel,"Exact_Cut",Ok::<TriangleMesh,aether_mesh::PrimitiveError>(mesh));ui.set_status_text(format!("OCCT exact Boolean Cut · {volume:.2} mm³ · valid {valid}").into());},Err(e)=>ui.set_status_text(format!("Exact Boolean Cut failed: {e} · create two exact solids first").into())}}
         });
+    }
+    #[cfg(not(feature = "occt"))]
+    {
+        let weak=ui.as_weak();
+        ui.on_add_exact_box(move||if let Some(ui)=weak.upgrade(){ui.set_status_text("Build Android with the occt feature to enable exact B-rep solids".into());});
+    }
+    #[cfg(not(feature = "occt"))]
+    {
+        let weak=ui.as_weak();
+        ui.on_add_exact_sphere(move||if let Some(ui)=weak.upgrade(){ui.set_status_text("Build Android with the occt feature to enable exact B-rep solids".into());});
+    }
+    #[cfg(not(feature = "occt"))]
+    {
+        let weak=ui.as_weak();
+        ui.on_exact_boolean_cut(move||if let Some(ui)=weak.upgrade(){ui.set_status_text("Exact Boolean requires the OCCT Android build".into());});
     }
     {
         let weak=ui.as_weak();let s=scene.clone();let c=camera.clone();let sel=selected.clone();
