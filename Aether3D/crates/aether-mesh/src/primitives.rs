@@ -10,6 +10,8 @@ pub enum PrimitiveError {
     InvalidDimension,
     /// The resulting mesh failed its normal mesh validation.
     InvalidMesh(MeshError),
+    /// The supplied sketch is not a valid convex planar polygon.
+    InvalidProfile,
 }
 
 /// Creates a centered, closed cuboid with outward-facing triangle winding.
@@ -84,6 +86,42 @@ pub fn cone(radius: f64, height: f64, segments: u32) -> Result<TriangleMesh, Pri
     TriangleMesh::new(vertices,triangles).map_err(PrimitiveError::InvalidMesh)
 }
 
+
+
+/// Extrudes a convex polygon in the XY plane into a closed prism mesh.
+pub fn extrude_convex_polygon(profile: &[Vec3], distance: f64) -> Result<TriangleMesh, PrimitiveError> {
+    if !distance.is_finite() || distance.abs() <= 1.0e-12 || profile.len() < 3 {
+        return Err(PrimitiveError::InvalidDimension);
+    }
+    if profile.iter().any(|p| !p.is_finite()) { return Err(PrimitiveError::InvalidProfile); }
+    let z=profile[0].z;
+    if profile.iter().any(|p| (p.z-z).abs()>1.0e-9) { return Err(PrimitiveError::InvalidProfile); }
+    let n=profile.len();
+    let mut area=0.0;
+    for i in 0..n { let a=profile[i]; let b=profile[(i+1)%n]; area+=a.x*b.y-b.x*a.y; }
+    if area.abs()<1.0e-12 { return Err(PrimitiveError::InvalidProfile); }
+    let ccw=area>0.0;
+    for i in 0..n {
+        let a=profile[i]; let b=profile[(i+1)%n]; let c=profile[(i+2)%n];
+        let turn=(b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x);
+        if (ccw && turn < -1.0e-10) || (!ccw && turn > 1.0e-10) { return Err(PrimitiveError::InvalidProfile); }
+    }
+    let mut vertices=profile.to_vec();
+    vertices.extend(profile.iter().map(|p|Vec3::new(p.x,p.y,p.z+distance)));
+    let forward=ccw==(distance>0.0);
+    let mut triangles=Vec::with_capacity((n-2)*2+n*2);
+    for i in 1..(n-1) {
+        let a=0u32; let b=i as u32; let c=(i+1) as u32;
+        if forward { triangles.extend([[a+n as u32,b+n as u32,c+n as u32],[c,b,a]]); }
+        else { triangles.extend([[c+n as u32,b+n as u32,a+n as u32],[a,b,c]]); }
+    }
+    for i in 0..n {
+        let j=(i+1)%n; let a=i as u32; let b=j as u32; let c=b+n as u32; let d=a+n as u32;
+        if forward { triangles.extend([[a,b,c],[a,c,d]]); }
+        else { triangles.extend([[b,a,d],[b,d,c]]); }
+    }
+    TriangleMesh::new(vertices,triangles).map_err(PrimitiveError::InvalidMesh)
+}
 
 /// Creates a closed torus centered at the origin with its symmetry axis on Z.
 pub fn torus(major_radius: f64, minor_radius: f64, major_segments: u32, minor_segments: u32) -> Result<TriangleMesh, PrimitiveError> {
