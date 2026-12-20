@@ -12,6 +12,11 @@ export component MainWindow inherits Window {
     in-out property <string> status-text: "Ready · Aether document initialized";
     in-out property <string> history-text: "No operations yet";
     callback add-cube();
+    callback add-sphere();
+    callback add-cylinder();
+    callback add-cone();
+    callback move-selected(dx: float, dy: float, dz: float);
+    callback rotate-selected(axis: int);
     callback delete-selected();
     callback undo-command();
     callback redo-command();
@@ -48,7 +53,10 @@ export component MainWindow inherits Window {
             HorizontalLayout {
                 padding: 8px;
                 spacing: 8px;
-                Button { text: "＋  Add Cube"; clicked => { root.add-cube(); } }
+                Button { text: "＋ Cube"; clicked => { root.add-cube(); } }
+                Button { text: "Sphere"; clicked => { root.add-sphere(); } }
+                Button { text: "Cylinder"; clicked => { root.add-cylinder(); } }
+                Button { text: "Cone"; clicked => { root.add-cone(); } }
                 Button { text: "Delete"; clicked => { root.delete-selected(); } }
                 Rectangle { width: 1px; background: #2a3a50; }
                 Button { text: "↶  Undo"; clicked => { root.undo-command(); } }
@@ -140,6 +148,8 @@ export component MainWindow inherits Window {
                     Text { text: "Object count     " + root.object-count; color: #a9bfd9; font-size: 12px; }
                     Rectangle { height: 1px; background: #273950; }
                     Text { text: "TRANSFORM"; color: #6885a9; font-size: 10px; }
+                    HorizontalLayout { spacing: 4px; Button { text: "X+"; clicked => { root.move-selected(0.5, 0, 0); } } Button { text: "X−"; clicked => { root.move-selected(-0.5, 0, 0); } } Button { text: "Y+"; clicked => { root.move-selected(0, 0.5, 0); } } Button { text: "Y−"; clicked => { root.move-selected(0, -0.5, 0); } } }
+                    HorizontalLayout { spacing: 4px; Button { text: "Rotate X"; clicked => { root.rotate-selected(0); } } Button { text: "Rotate Y"; clicked => { root.rotate-selected(1); } } Button { text: "Rotate Z"; clicked => { root.rotate-selected(2); } } }
                     Text { text: "Position     X 0.000   Y 0.000   Z 0.000"; color: #a9bfd9; font-size: 10px; }
                     Text { text: "Rotation     X 0.000   Y 0.000   Z 0.000"; color: #a9bfd9; font-size: 10px; }
                     Text { text: "Scale          X 1.000   Y 1.000   Z 1.000"; color: #a9bfd9; font-size: 10px; }
