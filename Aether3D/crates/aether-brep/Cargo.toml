@@ -1,0 +1,19 @@
+[package]
+name = "aether-brep"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+build = "build.rs"
+
+[features]
+default = []
+occt = ["dep:cmake"]
+
+[dependencies]
+
+[build-dependencies]
+cmake = { version = "0.1", optional = true }
+
+[lints]
+workspace = true
