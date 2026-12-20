@@ -18,7 +18,7 @@ slint = { version = "1.19.1", default-features = false, features = ["std", "back
 aether-geometry = { path = "../crates/aether-geometry" }
 aether-mesh = { path = "../crates/aether-mesh" }
 aether-render = { path = "../crates/aether-render" }
-aether-kernel = { path = "../crates/aether-kernel" }
+aether-kernel = { path = "../crates/aether-kernel" }\naether-parametric = { path = "../crates/aether-parametric" }
 
 [build-dependencies]
 slint-build = "1.19.1"
