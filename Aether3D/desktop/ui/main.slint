@@ -167,9 +167,9 @@ export component MainWindow inherits Window {
                     Text { text: "    •  Undo / Redo stack"; color: #8fa9c9; font-size: 12px; }
                     Rectangle { height: 1px; background: #273950; }
                     Text { text: "PARAMETRIC SKETCH"; color: #62d9b0; font-size: 10px; }
-                    Text { text: "Width  " + round(root.sketch-width) + " mm"; color: #dce8f8; font-size: 11px; }
+                    Text { text: "Width  " + root.sketch-width + " mm"; color: #dce8f8; font-size: 11px; }
                     Slider { minimum: 10; maximum: 100; value: root.sketch-width; changed => { root.sketch-width = self.value; } }
-                    Text { text: "Height  " + round(root.sketch-height) + " mm"; color: #dce8f8; font-size: 11px; }
+                    Text { text: "Height  " + root.sketch-height + " mm"; color: #dce8f8; font-size: 11px; }
                     Slider { minimum: 10; maximum: 80; value: root.sketch-height; changed => { root.sketch-height = self.value; } }
                     Button { text: "Solve + Extrude"; clicked => { root.solve-parametric-sketch(root.sketch-width, root.sketch-height); } }
                 }
