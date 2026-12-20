@@ -21,7 +21,7 @@ fn main() {
             .define("ANDROID_PLATFORM", "android-26")
             .define("ANDROID_STL", "c++_shared")
             .define("ANDROID_NDK", &ndk)
-            .define("OpenCASCADE_DIR", format!("{prefix}/lib/cmake/opencascade"))
+            .define("OpenCASCADE_DIR", std::env::var("OpenCASCADE_DIR").unwrap_or_else(|_| format!("{prefix}/lib/cmake/opencascade")))
             .define("CMAKE_PREFIX_PATH", &prefix);
     }
 
@@ -31,7 +31,7 @@ fn main() {
     println!("cargo:rustc-link-lib=dylib=aether_occt_bridge");
     println!("cargo:rustc-env=AETHER_OCCT_BUILD_LIB_DIR={}", library_dir.display());
 
-    if target.contains("linux") {
+    if target.contains("linux") && !target.contains("android") {
         println!("cargo:rustc-link-arg=-Wl,-rpath,{}", library_dir.display());
     }
 
