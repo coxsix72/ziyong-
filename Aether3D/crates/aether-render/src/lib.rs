@@ -82,6 +82,52 @@ pub fn render(view: Viewport, instances: &[MeshInstance<'_>]) -> Vec<u8> {
     }
     pixels
 }
+
+/// Returns the nearest scene instance hit by a perspective viewport ray.
+pub fn pick(view: Viewport, instances: &[MeshInstance<'_>], screen_x: f64, screen_y: f64) -> Option<usize> {
+    if !screen_x.is_finite() || !screen_y.is_finite() { return None; }
+    let (sy,cy)=view.yaw.sin_cos();
+    let (sp,cp)=view.pitch.sin_cos();
+    let basis_x=Vec3::new(cy,-sy,0.0);
+    let basis_vertical=Vec3::new(sy*sp,cy*sp,cp);
+    let basis_depth=Vec3::new(sy*cp,cy*cp,-sp);
+    let focal=(view.height as f64/view.scale).min(view.width as f64/view.scale)*view.distance;
+    let rx=(screen_x-view.width as f64*0.5)/focal;
+    let ry=(view.height as f64*0.52-screen_y)/focal;
+    let origin=Vec3::new(view.target.x+basis_depth.x*view.distance,view.target.y+basis_depth.y*view.distance,view.target.z+basis_depth.z*view.distance);
+    let direction=Vec3::new(basis_x.x*rx+basis_vertical.x*ry-basis_depth.x,basis_x.y*rx+basis_vertical.y*ry-basis_depth.y,basis_x.z*rx+basis_vertical.z*ry-basis_depth.z);
+    let mut closest=f64::INFINITY;
+    let mut selected=None;
+    for (instance_index,instance) in instances.iter().enumerate() {
+        let transformed:Vec<Vec3>=instance.mesh.vertices().iter().map(|v|{
+            let mut p=Vec3::new(v.x*instance.scale.x,v.y*instance.scale.y,v.z*instance.scale.z);
+            let (sx,cx)=instance.rotation.x.sin_cos();let (sy,cy)=instance.rotation.y.sin_cos();let (sz,cz)=instance.rotation.z.sin_cos();
+            p=Vec3::new(p.x,p.y*cx-p.z*sx,p.y*sx+p.z*cx);
+            p=Vec3::new(p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy);
+            p=Vec3::new(p.x*cz-p.y*sz,p.x*sz+p.y*cz,p.z);
+            Vec3::new(p.x+instance.translation.x,p.y+instance.translation.y,p.z+instance.translation.z)
+        }).collect();
+        for tri in instance.mesh.triangles() {
+            let a=transformed[tri[0] as usize];let b=transformed[tri[1] as usize];let c=transformed[tri[2] as usize];
+            let e1=Vec3::new(b.x-a.x,b.y-a.y,b.z-a.z);
+            let e2=Vec3::new(c.x-a.x,c.y-a.y,c.z-a.z);
+            let h=Vec3::new(direction.y*e2.z-direction.z*e2.y,direction.z*e2.x-direction.x*e2.z,direction.x*e2.y-direction.y*e2.x);
+            let det=e1.x*h.x+e1.y*h.y+e1.z*h.z;
+            if det.abs()<1.0e-10 {continue;}
+            let inv=1.0/det;
+            let delta=Vec3::new(origin.x-a.x,origin.y-a.y,origin.z-a.z);
+            let u=(delta.x*h.x+delta.y*h.y+delta.z*h.z)*inv;
+            if !(0.0..=1.0).contains(&u) {continue;}
+            let q=Vec3::new(delta.y*e1.z-delta.z*e1.y,delta.z*e1.x-delta.x*e1.z,delta.x*e1.y-delta.y*e1.x);
+            let v=(direction.x*q.x+direction.y*q.y+direction.z*q.z)*inv;
+            if v<0.0 || u+v>1.0 {continue;}
+            let distance=(e2.x*q.x+e2.y*q.y+e2.z*q.z)*inv;
+            if distance>1.0e-8 && distance<closest {closest=distance;selected=Some(instance_index);}
+        }
+    }
+    selected
+}
+
 fn draw_grid(p:&mut [u8],d:&mut [f64],w:usize,h:usize,v:Viewport) {
     let (sy,cy)=v.yaw.sin_cos(); let (sp,cp)=v.pitch.sin_cos();
     let focal=(h as f64/v.scale).min(w as f64/v.scale)*v.distance;
@@ -124,7 +170,15 @@ fn raster_triangle(p:&mut [u8],zbuf:&mut [f64],w:usize,h:usize,a:(f64,f64,f64),b
 mod tests {
     use super::*;
     use aether_mesh::cuboid;
-    #[test] fn renders_visible_depth_buffered_cube() {
+
+    #[test]
+    fn viewport_ray_picks_centered_cube() {
+        let mesh=cuboid(2.0,2.0,2.0).expect("cube");
+        let view=Viewport{width:320,height:240,..Viewport::default()};
+        let instance=MeshInstance{mesh:&mesh,translation:Vec3::new(0.0,0.0,0.0),rotation:Vec3::new(0.0,0.0,0.0),scale:Vec3::new(1.0,1.0,1.0),color:[80,160,220]};
+        assert_eq!(pick(view,&[instance],160.0,124.8),Some(0));
+    }
+\n    #[test] fn renders_visible_depth_buffered_cube() {
         let mesh=cuboid(2.0,2.0,2.0).expect("cube");
         let view=Viewport{width:320,height:240,..Viewport::default()};
         let frame=render(view,&[MeshInstance{mesh:&mesh,translation:Vec3::new(0.0,0.0,0.0),rotation:Vec3::new(0.0,0.0,0.0),scale:Vec3::new(1.0,1.0,1.0),color:[65,160,230]}]);
