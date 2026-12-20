@@ -1,5 +1,7 @@
 use crate::{BooleanOp, KernelError};
-use std::{ffi::{c_char,c_double,c_int,c_uint,CString}, path::Path};
+use std::{ffi::{c_char,c_double,c_int,c_uint,c_void,CString}, path::Path, slice};
+use aether_geometry::Vec3;
+use aether_mesh::TriangleMesh;
 
 #[repr(C)] struct AetherShape { _private: [u8; 0] }
 unsafe extern "C" {
@@ -16,6 +18,8 @@ unsafe extern "C" {
     fn aether_shape_is_valid(s:*const AetherShape,out:*mut c_int)->c_int;
     fn aether_shape_export_step(s:*const AetherShape,path:*const c_char)->c_int;
     fn aether_shape_import_step(path:*const c_char,out:*mut *mut AetherShape)->c_int;
+    fn aether_shape_triangulate(s:*const AetherShape,xyz:*mut *mut c_double,vertex_count:*mut c_uint,triangles:*mut *mut c_uint,triangle_count:*mut c_uint)->c_int;
+    fn aether_shape_free_buffer(buffer:*mut c_void);
     fn aether_shape_destroy(s:*mut AetherShape);
 }
 fn status(code:i32)->Result<(),KernelError>{match code{0=>Ok(()),1=>Err(KernelError::InvalidArgument),4=>Err(KernelError::InvalidTopology),3=>Err(KernelError::IoFailure),_=>Err(KernelError::KernelFailure)}}
