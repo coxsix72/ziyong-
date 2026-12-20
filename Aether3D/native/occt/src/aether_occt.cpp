@@ -112,7 +112,7 @@ extern "C" AetherOcctStatus aether_shape_extrude(const AetherShape* profile,doub
  try{BRepPrimAPI_MakePrism prism(profile->value,gp_Vec(dx,dy,dz),Standard_True,Standard_True);if(!prism.IsDone())return AETHER_OCCT_KERNEL_FAILURE;return wrap_shape(prism.Shape(),out);}catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
 }
 extern "C" AetherOcctStatus aether_shape_revolve_z(const AetherShape* profile,double angle,AetherShape** out){
- if(!profile||!out||!std::isfinite(angle)||std::abs(angle)<=1.0e-12||std::abs(angle)>2.0*M_PI+1.0e-9)return AETHER_OCCT_INVALID_ARGUMENT;*out=nullptr;
+ if(!profile||!out||!std::isfinite(angle)||std::abs(angle)<=1.0e-12||std::abs(angle)>2.0*std::acos(-1.0)+1.0e-9)return AETHER_OCCT_INVALID_ARGUMENT;*out=nullptr;
  try{BRepPrimAPI_MakeRevol revol(profile->value,gp_Ax1(gp_Pnt(0,0,0),gp_Dir(0,0,1)),angle,Standard_True);if(!revol.IsDone())return AETHER_OCCT_KERNEL_FAILURE;return wrap_shape(revol.Shape(),out);}catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
 }
 extern "C" AetherOcctStatus aether_shape_make_loft(const double* sections,size_t section_count,size_t points_per_section,AetherShape** out){
