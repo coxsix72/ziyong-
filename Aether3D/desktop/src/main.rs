@@ -7,6 +7,7 @@ use aether_geometry::Vec3;
 use aether_mesh::{TriangleMesh, cone, cuboid, cylinder, sphere};
 use aether_render::{MeshInstance, Viewport, render};
 use aether_project::ProjectFile;
+use aether_io::{to_ascii_stl, to_obj};
 use std::{cell::RefCell, collections::HashMap, rc::Rc};
 
 type MeshStore = Rc<RefCell<HashMap<ObjectId, TriangleMesh>>>;
@@ -387,6 +388,34 @@ fn main() -> Result<(), slint::PlatformError> {
                 Ok::<(),String>(())
             })();
             if let Some(ui)=ui.upgrade(){match result{Ok(())=>{ui.set_status_text("Uniform scale applied".into());ui.set_history_text("Scale · transform committed".into());refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(e.into())}}
+        });
+    }
+
+
+    {
+        let ui=window.as_weak(); let store=Rc::clone(&meshes); let selected_id=Rc::clone(&selected);
+        window.on_export_obj(move |path| {
+            let result=(||{
+                let id=(*selected_id.borrow()).ok_or_else(||"Select an object first".to_string())?;
+                let store=store.borrow();let mesh=store.get(&id).ok_or_else(||"Selected object has no mesh".to_string())?;
+                let data=to_obj(mesh).map_err(|e|format!("{e:?}"))?;
+                std::fs::write(path.as_str(),data).map_err(|e|e.to_string())?;
+                Ok::<(),String>(())
+            })();
+            if let Some(ui)=ui.upgrade(){match result{Ok(())=>ui.set_status_text(format!("OBJ exported: {path}").into()),Err(e)=>ui.set_status_text(format!("OBJ export failed: {e}").into())}}
+        });
+    }
+    {
+        let ui=window.as_weak(); let store=Rc::clone(&meshes); let selected_id=Rc::clone(&selected);
+        window.on_export_stl(move |path| {
+            let result=(||{
+                let id=(*selected_id.borrow()).ok_or_else(||"Select an object first".to_string())?;
+                let store=store.borrow();let mesh=store.get(&id).ok_or_else(||"Selected object has no mesh".to_string())?;
+                let data=to_ascii_stl(mesh,"AetherSolid");
+                std::fs::write(path.as_str(),data).map_err(|e|e.to_string())?;
+                Ok::<(),String>(())
+            })();
+            if let Some(ui)=ui.upgrade(){match result{Ok(())=>ui.set_status_text(format!("STL exported: {path}").into()),Err(e)=>ui.set_status_text(format!("STL export failed: {e}").into())}}
         });
     }
 
