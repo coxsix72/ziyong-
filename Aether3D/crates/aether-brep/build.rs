@@ -21,7 +21,7 @@ fn main() {
             .define("ANDROID_PLATFORM", "android-26")
             .define("ANDROID_STL", "c++_shared")
             .define("ANDROID_NDK", &ndk)
-            .define("OpenCASCADE_DIR", std::env::var("OpenCASCADE_DIR").unwrap_or_else(|_| format!("{prefix}/lib/cmake/opencascade")))
+            .define("AETHER_OCCT_ROOT", &prefix)
             .define("CMAKE_PREFIX_PATH", &prefix);
     }
 
