@@ -14,6 +14,9 @@ export component MobileWindow inherits Window {
     callback add-cylinder();
     callback add-cone();
     callback add-torus();
+    callback add-exact-box();
+    callback add-exact-sphere();
+    callback exact-boolean-cut();
     callback delete-selected();
     callback undo-command();
     callback redo-command();
@@ -91,6 +94,12 @@ export component MobileWindow inherits Window {
                     Button { text: "Cone"; clicked => { root.add-cone(); } }
                     Button { text: "Torus"; clicked => { root.add-torus(); } }
                     Button { text: "Delete"; clicked => { root.delete-selected(); } }
+                }
+                HorizontalLayout {
+                    spacing: 6px;
+                    Button { text: "Exact Box"; clicked => { root.add-exact-box(); } }
+                    Button { text: "Exact Sphere"; clicked => { root.add-exact-sphere(); } }
+                    Button { text: "Boolean Cut"; clicked => { root.exact-boolean-cut(); } }
                 }
                 HorizontalLayout {
                     spacing: 6px;
