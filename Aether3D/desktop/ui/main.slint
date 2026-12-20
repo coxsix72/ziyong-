@@ -17,6 +17,8 @@ export component MainWindow inherits Window {
     callback add-sphere();
     callback add-cylinder();
     callback add-cone();
+    callback add-torus();
+    callback analyze-selected();
     callback move-selected(dx: float, dy: float, dz: float);
     callback rotate-selected(axis: int);
     callback select-object(index: int);
@@ -70,6 +72,8 @@ export component MainWindow inherits Window {
                 Button { text: "Sphere"; clicked => { root.add-sphere(); } }
                 Button { text: "Cylinder"; clicked => { root.add-cylinder(); } }
                 Button { text: "Cone"; clicked => { root.add-cone(); } }
+                Button { text: "Torus"; clicked => { root.add-torus(); } }
+                Button { text: "Analyze"; clicked => { root.analyze-selected(); } }
                 Button { text: "Duplicate"; clicked => { root.duplicate-selected(); } }
                 Button { text: "Delete"; clicked => { root.delete-selected(); } }
                 Rectangle { width: 1px; background: #2a3a50; }
