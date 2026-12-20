@@ -8,6 +8,8 @@
 #include <BRepGProp.hxx>
 #include <BRepBuilderAPI_MakeFace.hxx>
 #include <BRepPrimAPI_MakeBox.hxx>
+#include <BRepMesh_IncrementalMesh.hxx>
+#include <BRep_Tool.hxx>
 #include <BRepPrimAPI_MakeCone.hxx>
 #include <BRepPrimAPI_MakeCylinder.hxx>
 #include <BRepPrimAPI_MakeSphere.hxx>
@@ -21,10 +23,14 @@
 #include <TColStd_Array1OfReal.hxx>
 #include <TColStd_Array1OfInteger.hxx>
 #include <TopExp_Explorer.hxx>
+#include <Poly_Triangulation.hxx>
+#include <TopLoc_Location.hxx>
+#include <TopAbs_Orientation.hxx>
 #include <TopoDS.hxx>
 #include <TopoDS_Edge.hxx>
 #include <TopoDS_Shape.hxx>
 #include <cmath>
+#include <cstdlib>
 #include <new>
 #include <vector>
 struct AetherShape { TopoDS_Shape value; };
@@ -121,4 +127,37 @@ extern "C" AetherOcctStatus aether_shape_import_step(const char* path,AetherShap
  if(!path||!*path||!out)return AETHER_OCCT_INVALID_ARGUMENT;*out=nullptr;
  try{STEPControl_Reader r;if(r.ReadFile(path)!=IFSelect_RetDone)return AETHER_OCCT_IO_FAILURE;if(r.TransferRoots()<=0)return AETHER_OCCT_IO_FAILURE;TopoDS_Shape s=r.OneShape();if(s.IsNull())return AETHER_OCCT_IO_FAILURE;return wrap_shape(s,out);}catch(...){return AETHER_OCCT_IO_FAILURE;}
 }
+
+extern "C" AetherOcctStatus aether_shape_triangulate(const AetherShape* shape,double** xyz,uint32_t* vertex_count,uint32_t** triangles,uint32_t* triangle_count){
+ if(!shape||!xyz||!vertex_count||!triangles||!triangle_count)return AETHER_OCCT_INVALID_ARGUMENT;
+ *xyz=nullptr;*triangles=nullptr;*vertex_count=0;*triangle_count=0;
+ try{
+  BRepMesh_IncrementalMesh mesher(shape->value,0.15,Standard_False,0.35,Standard_True);mesher.Perform();
+  std::vector<double> points;std::vector<uint32_t> indices;
+  for(TopExp_Explorer ex(shape->value,TopAbs_FACE);ex.More();ex.Next()){
+   TopoDS_Face face=TopoDS::Face(ex.Current());TopLoc_Location location;
+   Handle(Poly_Triangulation) tri=BRep_Tool::Triangulation(face,location);
+   if(tri.IsNull())continue;
+   const uint32_t offset=(uint32_t)(points.size()/3);
+   for(Standard_Integer i=1;i<=tri->NbNodes();++i){
+    gp_Pnt p=tri->Node(i).Transformed(location.Transformation());
+    points.push_back(p.X());points.push_back(p.Y());points.push_back(p.Z());
+   }
+   for(Standard_Integer i=1;i<=tri->NbTriangles();++i){
+    Standard_Integer a,b,c;tri->Triangle(i).Get(a,b,c);
+    if(face.Orientation()==TopAbs_REVERSED)std::swap(b,c);
+    indices.push_back(offset+(uint32_t)a-1);indices.push_back(offset+(uint32_t)b-1);indices.push_back(offset+(uint32_t)c-1);
+   }
+  }
+  if(points.empty()||indices.empty())return AETHER_OCCT_KERNEL_FAILURE;
+  double* p=(double*)std::malloc(points.size()*sizeof(double));
+  uint32_t* t=(uint32_t*)std::malloc(indices.size()*sizeof(uint32_t));
+  if(!p||!t){std::free(p);std::free(t);return AETHER_OCCT_KERNEL_FAILURE;}
+  std::copy(points.begin(),points.end(),p);std::copy(indices.begin(),indices.end(),t);
+  *xyz=p;*vertex_count=(uint32_t)(points.size()/3);*triangles=t;*triangle_count=(uint32_t)(indices.size()/3);
+  return AETHER_OCCT_OK;
+ }catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
+}
+extern "C" void aether_shape_free_buffer(void* buffer){std::free(buffer);}
+
 extern "C" void aether_shape_destroy(AetherShape* s){delete s;}
