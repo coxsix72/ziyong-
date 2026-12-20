@@ -4,7 +4,7 @@ use crate::{MeshError, TriangleMesh};
 use aether_geometry::Vec3;
 
 /// Invalid dimensions supplied to a primitive constructor.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum PrimitiveError {
     /// A dimension is NaN, infinite, zero or negative.
     InvalidDimension,
