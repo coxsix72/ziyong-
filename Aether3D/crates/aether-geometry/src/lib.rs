@@ -1,7 +1,9 @@
 //! Safe, dependency-free geometric primitives for the first kernel milestone.
 
+use serde::{Deserialize, Serialize};
+
 /// A point or vector in three-dimensional Euclidean space.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct Vec3 {
     /// X coordinate.
     pub x: f64,
@@ -32,7 +34,7 @@ impl Vec3 {
 }
 
 /// Axis-aligned bounding box.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct Aabb3 {
     /// Minimum corner.
     pub min: Vec3,
