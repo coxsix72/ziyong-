@@ -6,6 +6,7 @@ export component MainWindow inherits Window {
     height: 900px;
     background: #080f1c;
 
+    in-out property <image> viewport-image;
     in-out property <int> object-count: 0;
     in-out property <string> selected-object: "No object selected";
     in-out property <string> status-text: "Ready · Aether document initialized";
@@ -14,6 +15,12 @@ export component MainWindow inherits Window {
     callback delete-selected();
     callback undo-command();
     callback redo-command();
+    callback orbit-left();
+    callback orbit-right();
+    callback zoom-in();
+    callback zoom-out();
+    callback view-front();
+    callback view-top();
 
     VerticalLayout {
         spacing: 0px;
@@ -46,6 +53,10 @@ export component MainWindow inherits Window {
                 Rectangle { width: 1px; background: #2a3a50; }
                 Button { text: "↶  Undo"; clicked => { root.undo-command(); } }
                 Button { text: "↷  Redo"; clicked => { root.redo-command(); } }
+                Button { text: "◀ Orbit"; clicked => { root.orbit-left(); } }
+                Button { text: "Orbit ▶"; clicked => { root.orbit-right(); } }
+                Button { text: "＋ Zoom"; clicked => { root.zoom-in(); } }
+                Button { text: "－ Zoom"; clicked => { root.zoom-out(); } }
                 Rectangle { background: transparent; }
                 Text { text: "SELECT  ·  MOVE  ·  ROTATE  ·  SCALE"; color: #7590b2; font-size: 11px; vertical-alignment: center; }
             }
@@ -86,20 +97,20 @@ export component MainWindow inherits Window {
                             padding-left: 14px;
                             spacing: 14px;
                             Text { text: "3D VIEWPORT"; color: #8eafd4; font-size: 11px; vertical-alignment: center; }
-                            Text { text: "Perspective"; color: #6885a9; font-size: 11px; vertical-alignment: center; }
+                            Text { text: "Perspective · shaded"; color: #6885a9; font-size: 11px; vertical-alignment: center; }
+                            Button { text: "Front"; clicked => { root.view-front(); } }
+                            Button { text: "Top"; clicked => { root.view-top(); } }
                             Rectangle { background: transparent; }
                             Text { text: "XYZ  |  mm  |  Grid"; color: #6e8db3; font-size: 10px; vertical-alignment: center; }
                         }
                     }
                     Rectangle {
                         background: #0a1423;
-                        VerticalLayout {
-                            alignment: center;
-                            spacing: 12px;
-                            Text { text: "AETHER 3D WORKSPACE"; color: #315477; font-size: 12px; horizontal-alignment: center; }
-                            Text { text: "◇"; color: #2789d8; font-size: 104px; horizontal-alignment: center; }
-                            Text { text: "Native viewport integration is the next rendering milestone"; color: #6f8ba9; font-size: 13px; horizontal-alignment: center; }
-                            Text { text: "Add a cube to begin building the scene document"; color: #496986; font-size: 11px; horizontal-alignment: center; }
+                        Image {
+                            source: root.viewport-image;
+                            image-fit: contain;
+                            width: 100%;
+                            height: 100%;
                         }
                     }
                     Rectangle {
