@@ -3,6 +3,24 @@ project(aether_occt_bridge LANGUAGES CXX)
 
 find_package(OpenCASCADE REQUIRED)
 
+# Prefer the exact directory discovered by the Android toolchain setup, then
+# include all common OCCT package layouts. OCCT's config package may expose
+# LIBRARY_DIR inconsistently across static Android installs.
+set(AETHER_OCCT_LIBRARY_HINTS)
+if(AETHER_OCCT_LIBRARY_DIR)
+    list(APPEND AETHER_OCCT_LIBRARY_HINTS "${AETHER_OCCT_LIBRARY_DIR}")
+endif()
+list(APPEND AETHER_OCCT_LIBRARY_HINTS ${OpenCASCADE_LIBRARY_DIR} ${OpenCASCADE_LIBRARY_DIRS})
+foreach(prefix IN LISTS CMAKE_PREFIX_PATH)
+    list(APPEND AETHER_OCCT_LIBRARY_HINTS
+        "${prefix}/lib"
+        "${prefix}/lib/opencascade"
+        "${prefix}/lib64"
+        "${prefix}/lib/${CMAKE_LIBRARY_ARCHITECTURE}"
+    )
+endforeach()
+list(REMOVE_DUPLICATES AETHER_OCCT_LIBRARY_HINTS)
+
 # OCCT 7.6/7.8 ships TKSTEP*; 7.9+ consolidates the translators into TKDESTEP/TKDE.
 set(AETHER_OCCT_TOOLKITS
     TKMesh TKFillet TKOffset TKBool TKBO TKPrim
@@ -10,12 +28,10 @@ set(AETHER_OCCT_TOOLKITS
     TKXSBase
 )
 find_library(AETHER_OCCT_STEP_DE_LIBRARY NAMES TKDESTEP
-    HINTS ${OpenCASCADE_LIBRARY_DIR} ${OpenCASCADE_LIBRARY_DIRS}
-    PATH_SUFFIXES opencascade)
+    HINTS ${AETHER_OCCT_LIBRARY_HINTS})
 if(AETHER_OCCT_STEP_DE_LIBRARY)
     find_library(AETHER_OCCT_DE_LIBRARY NAMES TKDE
-        HINTS ${OpenCASCADE_LIBRARY_DIR} ${OpenCASCADE_LIBRARY_DIRS}
-        PATH_SUFFIXES opencascade)
+        HINTS ${AETHER_OCCT_LIBRARY_HINTS})
     if(NOT AETHER_OCCT_DE_LIBRARY)
         message(FATAL_ERROR "Found TKDESTEP but not the required TKDE toolkit")
     endif()
@@ -27,10 +43,9 @@ endif()
 set(AETHER_OCCT_LINK_LIBRARIES)
 foreach(toolkit IN LISTS AETHER_OCCT_TOOLKITS)
     find_library(AETHER_OCCT_LIB_${toolkit} NAMES ${toolkit}
-        HINTS ${OpenCASCADE_LIBRARY_DIR} ${OpenCASCADE_LIBRARY_DIRS}
-        PATH_SUFFIXES opencascade)
+        HINTS ${AETHER_OCCT_LIBRARY_HINTS})
     if(NOT AETHER_OCCT_LIB_${toolkit})
-        message(FATAL_ERROR "Required Open CASCADE toolkit not found: ${toolkit}")
+        message(FATAL_ERROR "Required Open CASCADE toolkit not found: ${toolkit}. Searched: ${AETHER_OCCT_LIBRARY_HINTS}")
     endif()
     list(APPEND AETHER_OCCT_LINK_LIBRARIES ${AETHER_OCCT_LIB_${toolkit}})
 endforeach()
