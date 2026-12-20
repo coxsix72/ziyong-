@@ -2,6 +2,61 @@
 
 use aether_mesh::TriangleMesh;
 
+
+/// Errors returned while parsing a Wavefront OBJ mesh.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ImportError {
+    /// A vertex or face line is malformed.
+    InvalidLine(usize),
+    /// A face index is zero or outside the available vertex range.
+    InvalidIndex(usize),
+    /// The input contains no usable triangle geometry.
+    NoGeometry,
+    /// Parsed geometry failed triangle-mesh validation.
+    InvalidGeometry(String),
+}
+
+/// Imports polygonal geometry from Wavefront OBJ text.
+/// Supports vertex positions, slash-separated face tokens, negative indices and fan triangulation.
+pub fn from_obj(input: &str) -> Result<TriangleMesh, ImportError> {
+    let mut vertices = Vec::new();
+    let mut triangles = Vec::new();
+    for (line_index, raw) in input.lines().enumerate() {
+        let line_number = line_index + 1;
+        let line = raw.split('#').next().unwrap_or("").trim();
+        if line.is_empty() { continue; }
+        let mut parts = line.split_whitespace();
+        match parts.next().unwrap_or("") {
+            "v" => {
+                let values: Result<Vec<f64>, _> = parts.take(3).map(str::parse::<f64>).collect();
+                let values = values.map_err(|_| ImportError::InvalidLine(line_number))?;
+                if values.len() != 3 || values.iter().any(|v| !v.is_finite()) {
+                    return Err(ImportError::InvalidLine(line_number));
+                }
+                vertices.push(aether_geometry::Vec3::new(values[0], values[1], values[2]));
+            }
+            "f" => {
+                let mut face = Vec::new();
+                for token in parts {
+                    let raw_index = token.split('/').next().unwrap_or("");
+                    let parsed = raw_index.parse::<isize>().map_err(|_| ImportError::InvalidLine(line_number))?;
+                    if parsed == 0 { return Err(ImportError::InvalidIndex(line_number)); }
+                    let index = if parsed > 0 { parsed - 1 } else { vertices.len() as isize + parsed };
+                    if index < 0 || index as usize >= vertices.len() {
+                        return Err(ImportError::InvalidIndex(line_number));
+                    }
+                    face.push(index as u32);
+                }
+                if face.len() < 3 { return Err(ImportError::InvalidLine(line_number)); }
+                for i in 1..face.len()-1 { triangles.push([face[0], face[i], face[i+1]]); }
+            }
+            _ => {}
+        }
+    }
+    if vertices.is_empty() || triangles.is_empty() { return Err(ImportError::NoGeometry); }
+    TriangleMesh::new(vertices, triangles).map_err(|error| ImportError::InvalidGeometry(format!("{error:?}")))
+}
+
 /// Supported interchange export failures.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ExportError {
