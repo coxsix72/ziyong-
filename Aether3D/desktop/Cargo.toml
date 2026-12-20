@@ -12,6 +12,9 @@ build = "build.rs"
 slint = "1.19.1"
 aether-core = { path = "../crates/aether-core" }
 aether-document = { path = "../crates/aether-document" }
+aether-geometry = { path = "../crates/aether-geometry" }
+aether-mesh = { path = "../crates/aether-mesh" }
+aether-render = { path = "../crates/aether-render" }
 
 [build-dependencies]
 slint-build = "1.19.1"
