@@ -4,6 +4,10 @@ fn main() {
     println!("cargo:rerun-if-changed=../../native/occt/CMakeLists.txt");
     println!("cargo:rerun-if-changed=../../native/occt/src/aether_occt.cpp");
     println!("cargo:rerun-if-changed=../../native/occt/include/aether_occt.h");
+    println!("cargo:rerun-if-env-changed=OpenCASCADE_DIR");
+    println!("cargo:rerun-if-env-changed=CMAKE_PREFIX_PATH");
+    println!("cargo:rerun-if-env-changed=AETHER_OCCT_LIBRARY_DIR");
+    println!("cargo:rerun-if-env-changed=AETHER_OCCT_EXPECT_TKDE");
     if std::env::var_os("CARGO_FEATURE_OCCT").is_none() {
         return;
     }
@@ -18,7 +22,22 @@ fn main() {
         config.define("CMAKE_PREFIX_PATH", prefix);
     }
     if let Ok(dir) = std::env::var("AETHER_OCCT_LIBRARY_DIR") {
-        config.define("AETHER_OCCT_LIBRARY_DIR", dir);
+        let library_dir = Path::new(&dir);
+        if !library_dir.is_dir() {
+            panic!("AETHER_OCCT_LIBRARY_DIR does not exist: {}", library_dir.display());
+        }
+        if target.contains("android") {
+            for toolkit in ["libTKDESTEP.a", "libTKDE.a"] {
+                let library = library_dir.join(toolkit);
+                if !library.is_file() {
+                    panic!("Required Android OCCT toolkit is missing: {}", library.display());
+                }
+            }
+        }
+        config.define("AETHER_OCCT_LIBRARY_DIR", &dir);
+    }
+    if std::env::var_os("AETHER_OCCT_EXPECT_TKDE").is_some() {
+        config.define("AETHER_OCCT_EXPECT_TKDE", "ON");
     }
     if target.contains("android") {
         let ndk = std::env::var("ANDROID_NDK_ROOT")
