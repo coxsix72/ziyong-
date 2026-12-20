@@ -23,6 +23,7 @@ export component MainWindow inherits Window {
     callback move-selected(dx: float, dy: float, dz: float);
     callback rotate-selected(axis: int);
     callback select-object(index: int);
+    callback select-at(x: float, y: float);
     callback duplicate-selected();
     callback scale-selected(factor: float);
     callback begin-orbit(x: float, y: float);
@@ -154,7 +155,7 @@ export component MainWindow inherits Window {
                         TouchArea {
                             width: 100%; height: 100%;
                             pointer-event(event) => {
-                                if (event.kind == PointerEventKind.down) { root.begin-orbit(self.mouse-x / 1px, self.mouse-y / 1px); }
+                                if (event.kind == PointerEventKind.down) { root.select-at((self.mouse-x / self.width) * 960, (self.mouse-y / self.height) * 640); root.begin-orbit(self.mouse-x / 1px, self.mouse-y / 1px); }
                                 if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) { root.end-orbit(); }
                             }
                             moved => { root.drag-orbit(self.mouse-x / 1px, self.mouse-y / 1px); }
