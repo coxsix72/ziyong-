@@ -184,7 +184,7 @@ impl TriangleMesh {
             orientation_conflicts: 0,
         };
         for (uses, direction_balance) in edges.values() {
-            match uses {
+            match *uses {
                 1 => report.boundary_edges += 1,
                 2 => { report.manifold_edges += 1; if *direction_balance != 0 { report.orientation_conflicts += 1; } },
                 _ => report.non_manifold_edges += 1,
