@@ -1,7 +1,10 @@
 //! Foundational domain types shared by the Aether 3D application.
 
+use serde::{Deserialize, Serialize};
+
 /// Stable identifier for an object in a document.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(transparent)]
 pub struct ObjectId(u64);
 
 impl ObjectId {
@@ -17,7 +20,7 @@ impl ObjectId {
 }
 
 /// A three-dimensional translation in application world units.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct Translation3 {
     /// X component.
     pub x: f64,
