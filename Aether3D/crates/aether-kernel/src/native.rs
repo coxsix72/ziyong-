@@ -56,4 +56,44 @@ impl Shape {
     pub fn import_step(path:impl AsRef<Path>)->Result<Self,KernelError>{let p=path_cstring(path.as_ref())?;Self::from_call(|o|unsafe{aether_shape_import_step(p.as_ptr(),o)})}
 }
 impl Drop for Shape{fn drop(&mut self){unsafe{aether_shape_destroy(self.raw.as_ptr())}}}
-unsafe impl Send for Shape {}
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn exact_box_has_expected_volume_and_valid_topology() {
+        let shape=Shape::make_box(10.0,20.0,30.0).expect("exact box");
+        assert!(shape.is_valid().expect("validity query"));
+        assert!((shape.volume().expect("volume")-6000.0).abs()<1.0e-6);
+        let mesh=shape.to_triangle_mesh().expect("tessellated viewport mesh");
+        assert!(!mesh.vertices().is_empty());
+        assert!(mesh.analyze().watertight);
+    }
+    #[test]
+    fn exact_boolean_cut_produces_valid_solid() {
+        let base=Shape::make_box(10.0,10.0,10.0).expect("base");
+        let tool=Shape::make_sphere(2.0).expect("sphere").translated(5.0,5.0,5.0).expect("translate");
+        let cut=base.boolean(&tool,BooleanOp::Difference).expect("exact cut");
+        assert!(cut.is_valid().expect("validity"));
+        assert!(cut.volume().expect("volume")<1000.0);
+        assert!(cut.volume().expect("volume")>900.0);
+    }
+    #[test]
+    fn exact_fillet_changes_box_volume() {
+        let box_shape=Shape::make_box(20.0,20.0,20.0).expect("box");
+        let fillet=box_shape.fillet_all_edges(1.0).expect("fillet");
+        assert!(fillet.is_valid().expect("validity"));
+        assert!(fillet.volume().expect("volume")<8000.0);
+    }
+    #[test]
+    fn step_round_trip_preserves_volume() {
+        let shape=Shape::make_cylinder(3.0,12.0).expect("cylinder");
+        let path=std::env::temp_dir().join(format!("aether-kernel-{}.step",std::process::id()));
+        shape.export_step(&path).expect("STEP export");
+        let imported=Shape::import_step(&path).expect("STEP import");
+        let _=std::fs::remove_file(path);
+        assert!(imported.is_valid().expect("imported validity"));
+        assert!((shape.volume().expect("source volume")-imported.volume().expect("imported volume")).abs()<1.0e-5);
+    }
+}
