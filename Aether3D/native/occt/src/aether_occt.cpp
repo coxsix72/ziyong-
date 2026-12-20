@@ -45,6 +45,8 @@
 #include <cmath>
 #include <cstdlib>
 #include <new>
+#include <map>
+#include <tuple>
 #include <vector>
 struct AetherShape { TopoDS_Shape value; };
 namespace {
@@ -171,19 +173,28 @@ extern "C" AetherOcctStatus aether_shape_triangulate(const AetherShape* shape,do
  try{
   BRepMesh_IncrementalMesh mesher(shape->value,0.15,Standard_False,0.35,Standard_True);mesher.Perform();
   std::vector<double> points;std::vector<uint32_t> indices;
+  std::map<std::tuple<int64_t,int64_t,int64_t>,uint32_t> welded;
+  constexpr double weld_scale=1.0e8;
   for(TopExp_Explorer ex(shape->value,TopAbs_FACE);ex.More();ex.Next()){
    TopoDS_Face face=TopoDS::Face(ex.Current());TopLoc_Location location;
    Handle(Poly_Triangulation) tri=BRep_Tool::Triangulation(face,location);
    if(tri.IsNull())continue;
-   const uint32_t offset=(uint32_t)(points.size()/3);
+   std::vector<uint32_t> local((size_t)tri->NbNodes()+1);
    for(Standard_Integer i=1;i<=tri->NbNodes();++i){
     gp_Pnt p=tri->Node(i).Transformed(location.Transformation());
-    points.push_back(p.X());points.push_back(p.Y());points.push_back(p.Z());
+    auto key=std::make_tuple((int64_t)std::llround(p.X()*weld_scale),(int64_t)std::llround(p.Y()*weld_scale),(int64_t)std::llround(p.Z()*weld_scale));
+    auto found=welded.find(key);
+    if(found==welded.end()){
+     const uint32_t index=(uint32_t)(points.size()/3);
+     points.push_back(p.X());points.push_back(p.Y());points.push_back(p.Z());
+     found=welded.emplace(key,index).first;
+    }
+    local[(size_t)i]=found->second;
    }
    for(Standard_Integer i=1;i<=tri->NbTriangles();++i){
     Standard_Integer a,b,c;tri->Triangle(i).Get(a,b,c);
     if(face.Orientation()==TopAbs_REVERSED)std::swap(b,c);
-    indices.push_back(offset+(uint32_t)a-1);indices.push_back(offset+(uint32_t)b-1);indices.push_back(offset+(uint32_t)c-1);
+    indices.push_back(local[(size_t)a]);indices.push_back(local[(size_t)b]);indices.push_back(local[(size_t)c]);
    }
   }
   if(points.empty()||indices.empty())return AETHER_OCCT_KERNEL_FAILURE;
