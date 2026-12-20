@@ -18,7 +18,7 @@ permissions:
 
 concurrency:
   group: aether3d-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   desktop:
@@ -111,3 +111,53 @@ jobs:
           workspaces: Aether3D/desktop -> target
       - name: Compile native Slint desktop shell
         run: cargo check --manifest-path Aether3D/desktop/Cargo.toml --verbose
+
+  desktop-binaries:
+    name: Native desktop binary — ${{ matrix.os }}
+    needs: desktop-ui-validation
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact: Aether3D-linux-x64
+          - os: windows-latest
+            artifact: Aether3D-windows-x64
+          - os: macos-latest
+            artifact: Aether3D-macos-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Linux native UI dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libwayland-dev libegl1-mesa-dev libfontconfig1-dev libfreetype6-dev
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Build optimized desktop application
+        run: cargo build --release --manifest-path Aether3D/desktop/Cargo.toml
+      - name: Package Linux binary
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p dist
+          cp Aether3D/desktop/target/release/aether-desktop dist/aether-desktop
+      - name: Package macOS binary
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p dist
+          cp Aether3D/desktop/target/release/aether-desktop dist/aether-desktop
+      - name: Package Windows binary
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item Aether3D/desktop/target/release/aether-desktop.exe dist/aether-desktop.exe
+      - name: Upload desktop binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
