@@ -1,0 +1,10 @@
+[package]
+name = "aether-render"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+aether-geometry = { path = "../aether-geometry" }
+aether-mesh = { path = "../aether-mesh" }
