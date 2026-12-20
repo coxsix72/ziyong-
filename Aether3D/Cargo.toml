@@ -8,6 +8,7 @@ members = [
   "crates/aether-render",
   "crates/aether-project",
   "crates/aether-parametric",
+  "crates/aether-kernel",
   "crates/aether-io",
   "crates/aether-app",
 ]
