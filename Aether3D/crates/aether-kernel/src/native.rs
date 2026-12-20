@@ -10,10 +10,10 @@ unsafe extern "C" {
     fn aether_shape_make_sphere(r:c_double,out:*mut *mut AetherShape)->c_int;
     fn aether_shape_make_cone(r1:c_double,r2:c_double,h:c_double,out:*mut *mut AetherShape)->c_int;
     fn aether_shape_make_torus(r:c_double,minor:c_double,out:*mut *mut AetherShape)->c_int;
-    fn aether_shape_make_bspline_surface(xyz:*const c_double,nu:c_uint,nv:c_uint,du:c_uint,dv:c_uint,out:*mut *mut AetherShape)->c_int;
+    fn aether_shape_make_bspline_surface(xyz:*const c_double,weights:*const c_double,nu:c_uint,nv:c_uint,du:c_uint,dv:c_uint,out:*mut *mut AetherShape)->c_int;
     fn aether_shape_translate(s:*const AetherShape,dx:c_double,dy:c_double,dz:c_double,out:*mut *mut AetherShape)->c_int;
     fn aether_shape_boolean(a:*const AetherShape,b:*const AetherShape,op:c_int,out:*mut *mut AetherShape)->c_int;
-    fn aether_shape_fillet(s:*const AetherShape,r:c_double,out:*mut *mut AetherShape)->c_int;
+    fn aether_shape_fillet(s:*const AetherShape,r:c_double,out:*mut *mut AetherShape)->c_int;\n    fn aether_shape_chamfer(s:*const AetherShape,d:c_double,out:*mut *mut AetherShape)->c_int;\n    fn aether_shape_extrude(s:*const AetherShape,dx:c_double,dy:c_double,dz:c_double,out:*mut *mut AetherShape)->c_int;\n    fn aether_shape_revolve(s:*const AetherShape,ox:c_double,oy:c_double,oz:c_double,ax:c_double,ay:c_double,az:c_double,angle:c_double,out:*mut *mut AetherShape)->c_int;
     fn aether_shape_volume(s:*const AetherShape,out:*mut c_double)->c_int;
     fn aether_shape_area(s:*const AetherShape,out:*mut c_double)->c_int;
     fn aether_shape_is_valid(s:*const AetherShape,out:*mut c_int)->c_int;
@@ -42,13 +42,13 @@ impl Shape {
     pub fn make_bspline_surface(points:&[[f64;3]],count_u:u32,count_v:u32,degree_u:u32,degree_v:u32)->Result<Self,KernelError>{
         if points.len()!=(count_u as usize).saturating_mul(count_v as usize)||points.iter().flatten().any(|v|!v.is_finite()){return Err(KernelError::InvalidArgument)}
         let flat:Vec<f64>=points.iter().flat_map(|p|p.iter().copied()).collect();
-        Self::from_call(|o|unsafe{aether_shape_make_bspline_surface(flat.as_ptr(),count_u,count_v,degree_u,degree_v,o)})
+        Self::from_call(|o|unsafe{aether_shape_make_bspline_surface(flat.as_ptr(),std::ptr::null(),count_u,count_v,degree_u,degree_v,o)})
     }
-    pub fn translated(&self,dx:f64,dy:f64,dz:f64)->Result<Self,KernelError>{Self::from_call(|o|unsafe{aether_shape_translate(self.ptr(),dx,dy,dz,o)})}\n    pub fn boolean(&self,other:&Shape,op:BooleanOp)->Result<Self,KernelError>{
+    pub fn make_nurbs_surface(points:&[[f64;3]],weights:&[f64],count_u:u32,count_v:u32,degree_u:u32,degree_v:u32)->Result<Self,KernelError>{\n        if points.len()!=(count_u as usize).saturating_mul(count_v as usize)||weights.len()!=points.len()||points.iter().flatten().any(|v|!v.is_finite())||weights.iter().any(|w|!w.is_finite()||*w<=0.0){return Err(KernelError::InvalidArgument)}\n        let flat:Vec<f64>=points.iter().flat_map(|p|p.iter().copied()).collect();\n        Self::from_call(|o|unsafe{aether_shape_make_bspline_surface(flat.as_ptr(),weights.as_ptr(),count_u,count_v,degree_u,degree_v,o)})\n    }\n    pub fn translated(&self,dx:f64,dy:f64,dz:f64)->Result<Self,KernelError>{Self::from_call(|o|unsafe{aether_shape_translate(self.ptr(),dx,dy,dz,o)})}\n    pub fn boolean(&self,other:&Shape,op:BooleanOp)->Result<Self,KernelError>{
         let code=match op{BooleanOp::Union=>0,BooleanOp::Difference=>1,BooleanOp::Intersection=>2};
         Self::from_call(|o|unsafe{aether_shape_boolean(self.ptr(),other.ptr(),code,o)})
     }
-    pub fn fillet_all_edges(&self,radius:f64)->Result<Self,KernelError>{Self::from_call(|o|unsafe{aether_shape_fillet(self.ptr(),radius,o)})}
+    pub fn fillet_all_edges(&self,radius:f64)->Result<Self,KernelError>{Self::from_call(|o|unsafe{aether_shape_fillet(self.ptr(),radius,o)})}\n    pub fn chamfer_all_edges(&self,distance:f64)->Result<Self,KernelError>{Self::from_call(|o|unsafe{aether_shape_chamfer(self.ptr(),distance,o)})}\n    pub fn extruded(&self,dx:f64,dy:f64,dz:f64)->Result<Self,KernelError>{Self::from_call(|o|unsafe{aether_shape_extrude(self.ptr(),dx,dy,dz,o)})}\n    pub fn revolved(&self,origin:[f64;3],axis:[f64;3],angle_radians:f64)->Result<Self,KernelError>{Self::from_call(|o|unsafe{aether_shape_revolve(self.ptr(),origin[0],origin[1],origin[2],axis[0],axis[1],axis[2],angle_radians,o)})}
     pub fn volume(&self)->Result<f64,KernelError>{let mut v=0.0;status(unsafe{aether_shape_volume(self.ptr(),&mut v)})?;Ok(v)}
     pub fn surface_area(&self)->Result<f64,KernelError>{let mut v=0.0;status(unsafe{aether_shape_area(self.ptr(),&mut v)})?;Ok(v)}
     pub fn is_valid(&self)->Result<bool,KernelError>{let mut v=0;status(unsafe{aether_shape_is_valid(self.ptr(),&mut v)})?;Ok(v!=0)}
