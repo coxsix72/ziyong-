@@ -24,7 +24,7 @@
 #include <STEPControl_Writer.hxx>
 #include <TColgp_Array2OfPnt.hxx>
 #include <TColStd_Array1OfReal.hxx>
-#include <TColStd_Array1OfInteger.hxx>
+#include <TColStd_Array1OfInteger.hxx>\n#include <TColStd_Array2OfReal.hxx>
 #include <TopExp_Explorer.hxx>\n#include <TopExp.hxx>\n#include <TopTools_IndexedDataMapOfShapeListOfShape.hxx>\n#include <TopTools_ListOfShape.hxx>\n#include <gp_Ax1.hxx>\n#include <gp_Dir.hxx>
 #include <Poly_Triangulation.hxx>
 #include <TopLoc_Location.hxx>
