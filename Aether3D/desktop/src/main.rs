@@ -579,5 +579,53 @@ fn main() -> Result<(), slint::PlatformError> {
         });
     }
 
+
+    #[cfg(feature = "occt")]
+    for kind in 0u8..3 {
+        let ui=window.as_weak();let doc=Rc::clone(&document);let hist=Rc::clone(&history);
+        let sel=Rc::clone(&selected);let mesh=Rc::clone(&meshes);let shapes=Rc::clone(&exact_shapes);let view=Rc::clone(&camera);
+        let callback=move||{
+            let result=(||{
+                let id=(*sel.borrow()).ok_or_else(||"Select an exact B-rep solid first".to_string())?;
+                let store=shapes.borrow();let shape=store.get(&id).ok_or_else(||"Selected item is not an exact B-rep".to_string())?;
+                let output=match kind{0=>shape.chamfer_all_edges(0.5),1=>shape.extruded(0.0,0.0,5.0),_=>shape.revolved([0.0,0.0,0.0],[0.0,0.0,1.0],std::f64::consts::TAU)}.map_err(|e|format!("OCCT feature: {e}"))?;
+                drop(store);
+                let name=match kind{0=>"BRep_Chamfer",1=>"BRep_Extrude",_=>"BRep_Revolve"};
+                add_brep_shape(name,output,&doc,&hist,&sel,&mesh,&shapes)
+            })();
+            if let Some(ui)=ui.upgrade(){match result{
+                Ok((count,name))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text("Exact B-rep feature completed".into());ui.set_history_text("Solid feature · OCCT kernel".into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&mesh,&view);},
+                Err(e)=>ui.set_status_text(format!("B-rep feature failed: {e}").into())
+            }}
+        };
+        match kind{0=>window.on_chamfer_selected(callback),1=>window.on_extrude_selected(callback),_=>window.on_revolve_selected(callback)}
+    }
+    #[cfg(not(feature = "occt"))]
+    {
+        let ui=window.as_weak();window.on_chamfer_selected(move||if let Some(ui)=ui.upgrade(){ui.set_status_text("Enable OCCT for exact chamfer".into());});
+        let ui=window.as_weak();window.on_extrude_selected(move||if let Some(ui)=ui.upgrade(){ui.set_status_text("Enable OCCT for exact B-rep extrusion".into());});
+        let ui=window.as_weak();window.on_revolve_selected(move||if let Some(ui)=ui.upgrade(){ui.set_status_text("Enable OCCT for exact B-rep revolution".into());});
+    }
+    #[cfg(feature = "occt")]
+    {
+        let ui=window.as_weak();let doc=Rc::clone(&document);let hist=Rc::clone(&history);
+        let sel=Rc::clone(&selected);let mesh=Rc::clone(&meshes);let shapes=Rc::clone(&exact_shapes);let view=Rc::clone(&camera);
+        window.on_make_nurbs_patch(move||{
+            let result=(||{
+                let mut points=Vec::new();
+                for u in 0..4 { for v in 0..4 { points.push([u as f64*10.0-15.0,v as f64*10.0-15.0,if u==1||u==2{8.0}else{0.0}]); }}
+                let weights=vec![1.0,1.0,1.0,1.0,1.0,0.8,0.8,1.0,1.0,0.8,0.8,1.0,1.0,1.0,1.0,1.0];
+                Shape::make_nurbs_surface(&points,&weights,4,4,3,3).map_err(|e|format!("NURBS surface: {e}"))
+                    .and_then(|shape|add_brep_shape("NURBS_Surface",shape,&doc,&hist,&sel,&mesh,&shapes))
+            })();
+            if let Some(ui)=ui.upgrade(){match result{
+                Ok((count,name))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text("Rational NURBS surface patch created".into());ui.set_history_text("NURBS surface · OCCT geometry".into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&mesh,&view);},
+                Err(e)=>ui.set_status_text(format!("NURBS creation failed: {e}").into())
+            }}
+        });
+    }
+    #[cfg(not(feature = "occt"))]
+    window.on_make_nurbs_patch({let ui=window.as_weak();move||if let Some(ui)=ui.upgrade(){ui.set_status_text("Enable OCCT for exact NURBS surface modeling".into());}});
+
     window.run()
 }
