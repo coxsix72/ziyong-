@@ -50,6 +50,9 @@ mod native {
         pub fn aether_shape_make_nurbs_surface(poles:*const c_double,nu:usize,nv:usize,du:c_int,dv:c_int,
             uk:*const c_double,um:*const c_int,nuk:usize,vk:*const c_double,vm:*const c_int,nvk:usize,
             weights:*const c_double,out:*mut *mut c_void)->c_int;
+        pub fn aether_shape_extrude(profile:*const c_void,dx:c_double,dy:c_double,dz:c_double,out:*mut *mut c_void)->c_int;
+        pub fn aether_shape_revolve_z(profile:*const c_void,angle:c_double,out:*mut *mut c_void)->c_int;
+        pub fn aether_shape_make_loft(sections:*const c_double,section_count:usize,points_per_section:usize,out:*mut *mut c_void)->c_int;
         pub fn aether_shape_boolean(a:*const c_void,b:*const c_void,op:c_int,out:*mut *mut c_void)->c_int;
         pub fn aether_shape_fillet_all_edges(s:*const c_void,r:c_double,out:*mut *mut c_void)->c_int;
         pub fn aether_shape_chamfer_all_edges(s:*const c_void,d:c_double,out:*mut *mut c_void)->c_int;
