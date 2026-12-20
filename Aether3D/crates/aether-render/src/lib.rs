@@ -15,7 +15,7 @@ pub struct Viewport {
     pub pitch: f64,
     /// Camera distance from the origin.
     pub distance: f64,
-    /// Orthographic view scale in world units.
+    /// Camera view scale in world units.
     pub scale: f64,
 }
 impl Default for Viewport {
@@ -81,7 +81,7 @@ pub fn render(view: Viewport, instances: &[MeshInstance<'_>]) -> Vec<u8> {
 }
 fn draw_grid(p:&mut [u8],d:&mut [f64],w:usize,h:usize,v:Viewport) {
     let (sy,cy)=v.yaw.sin_cos(); let (sp,cp)=v.pitch.sin_cos();
-    let factor=(h as f64/v.scale).min(w as f64/v.scale);
+    let focal=(h as f64/v.scale).min(w as f64/v.scale)*v.distance;
     for i in -20..=20 { for step in 0..=400 {
         let t=step as f64/10.0-20.0;
         for (x,y) in [(i as f64,t),(t,i as f64)] {
