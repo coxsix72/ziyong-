@@ -13,6 +13,7 @@ slint = "1.19.1"
 aether-core = { path = "../crates/aether-core" }
 aether-document = { path = "../crates/aether-document" }
 aether-geometry = { path = "../crates/aether-geometry" }
+aether-io = { path = "../crates/aether-io" }
 aether-mesh = { path = "../crates/aether-mesh" }
 aether-project = { path = "../crates/aether-project" }
 aether-render = { path = "../crates/aether-render" }
