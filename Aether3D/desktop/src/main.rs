@@ -610,8 +610,68 @@ fn main() -> Result<(), slint::PlatformError> {
             if let Some(ui)=ui.upgrade(){match result{Ok((count,name,v))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text(format!("OCCT exact sphere · {v:.3} mm³").into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(format!("OCCT sphere failed: {e}").into())}}
         });
     }
+    #[cfg(feature = "occt")]
+    {
+        let ui=window.as_weak();let shapes=Rc::clone(&exact_shapes);
+        let doc=Rc::clone(&document);let hist=Rc::clone(&history);let sel=Rc::clone(&selected);let store=Rc::clone(&meshes);let view=Rc::clone(&camera);
+        window.on_create_exact_nurbs(move||{
+            let result=(||{
+                let mut poles=Vec::with_capacity(48);
+                for u in 0..4{for v in 0..4{
+                    let x=u as f64*10.0;let y=v as f64*10.0;
+                    let z=3.5*(std::f64::consts::PI*u as f64/3.0).sin()*(std::f64::consts::PI*v as f64/3.0).sin();
+                    poles.extend([x,y,z]);
+                }}
+                let shape=aether_brep::BrepShape::make_nurbs_surface(&poles,4,4,3,3,&[0.0,1.0],&[4,4],&[0.0,1.0],&[4,4],None).map_err(|e|e.to_string())?;
+                let mesh=shape.tessellate(0.15,0.45).map_err(|e|e.to_string())?;
+                let valid=shape.is_valid().map_err(|e|e.to_string())?;
+                let (count,name)=add_primitive("NURBS_Surface",mesh,&doc,&hist,&sel,&store)?;
+                shapes.borrow_mut().push(shape);
+                Ok::<(usize,String,bool),String>((count,name,valid))
+            })();
+            if let Some(ui)=ui.upgrade(){match result{Ok((count,name,valid))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text(format!("Exact cubic NURBS surface · valid {valid}").into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(format!("NURBS surface failed: {e}").into())}}
+        });
+    }
+    #[cfg(not(feature = "occt"))]
+    window.on_create_exact_nurbs({let ui=window.as_weak();move||if let Some(ui)=ui.upgrade(){ui.set_status_text("NURBS surfaces require the OCCT-enabled desktop build".into());}});
     #[cfg(not(feature = "occt"))]
     window.on_create_exact_sphere({let ui=window.as_weak();move||if let Some(ui)=ui.upgrade(){ui.set_status_text("Exact sphere requires the OCCT-enabled desktop build".into());}});
+    #[cfg(feature = "occt")]
+    {
+        let ui=window.as_weak();let shapes=Rc::clone(&exact_shapes);
+        let doc=Rc::clone(&document);let hist=Rc::clone(&history);let sel=Rc::clone(&selected);let store=Rc::clone(&meshes);let view=Rc::clone(&camera);
+        window.on_fillet_selected(move||{
+            let result=(||{
+                let fillet={let list=shapes.borrow();list.last().ok_or_else(||"Create an exact solid first".to_string())?.fillet_all_edges(1.0).map_err(|e|e.to_string())?};
+                let mesh=fillet.tessellate(0.12,0.4).map_err(|e|e.to_string())?;
+                let volume=fillet.volume().map_err(|e|e.to_string())?;
+                let (count,name)=add_primitive("BRep_Fillet",mesh,&doc,&hist,&sel,&store)?;
+                shapes.borrow_mut().push(fillet);
+                Ok::<(usize,String,f64),String>((count,name,volume))
+            })();
+            if let Some(ui)=ui.upgrade(){match result{Ok((count,name,v))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text(format!("Exact all-edge fillet · volume {v:.3} mm³").into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(format!("Fillet failed: {e}").into())}}
+        });
+    }
+    #[cfg(not(feature = "occt"))]
+    window.on_fillet_selected({let ui=window.as_weak();move||if let Some(ui)=ui.upgrade(){ui.set_status_text("Exact fillet requires the OCCT-enabled desktop build".into());}});
+    #[cfg(feature = "occt")]
+    {
+        let ui=window.as_weak();let shapes=Rc::clone(&exact_shapes);
+        let doc=Rc::clone(&document);let hist=Rc::clone(&history);let sel=Rc::clone(&selected);let store=Rc::clone(&meshes);let view=Rc::clone(&camera);
+        window.on_chamfer_selected(move||{
+            let result=(||{
+                let chamfer={let list=shapes.borrow();list.last().ok_or_else(||"Create an exact solid first".to_string())?.chamfer_all_edges(1.0).map_err(|e|e.to_string())?};
+                let mesh=chamfer.tessellate(0.12,0.4).map_err(|e|e.to_string())?;
+                let volume=chamfer.volume().map_err(|e|e.to_string())?;
+                let (count,name)=add_primitive("BRep_Chamfer",mesh,&doc,&hist,&sel,&store)?;
+                shapes.borrow_mut().push(chamfer);
+                Ok::<(usize,String,f64),String>((count,name,volume))
+            })();
+            if let Some(ui)=ui.upgrade(){match result{Ok((count,name,v))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text(format!("Exact all-edge chamfer · volume {v:.3} mm³").into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(format!("Chamfer failed: {e}").into())}}
+        });
+    }
+    #[cfg(not(feature = "occt"))]
+    window.on_chamfer_selected({let ui=window.as_weak();move||if let Some(ui)=ui.upgrade(){ui.set_status_text("Exact chamfer requires the OCCT-enabled desktop build".into());}});
     #[cfg(feature = "occt")]
     {
         let ui=window.as_weak(); let shapes=Rc::clone(&exact_shapes);
