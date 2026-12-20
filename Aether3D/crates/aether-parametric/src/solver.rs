@@ -193,6 +193,35 @@ mod tests{
   assert!(result.converged,"{result:?}");
   assert!((p[1].x-4.0).abs()<1.0e-4);
   assert!((p[2].y-3.0).abs()<1.0e-4);
+  assert_eq!(result.degrees_of_freedom_estimate,0);
+ }
+
+ #[test]fn solves_point_symmetry_about_a_sketch_axis(){
+  let mut p=[Point2::new(2.0,2.0),Point2::new(0.3,1.7),Point2::new(0.0,0.0),Point2::new(0.0,5.0)];
+  let cs=[
+   SketchConstraint::Fixed{point:0,position:Point2::new(2.0,2.0)},
+   SketchConstraint::Fixed{point:2,position:Point2::new(0.0,0.0)},
+   SketchConstraint::Fixed{point:3,position:Point2::new(0.0,5.0)},
+   SketchConstraint::Symmetric{a:0,b:1,axis_a:2,axis_b:3},
+  ];
+  let result=solve_sketch(&mut p,&cs,120,1.0e-8).expect("symmetry solve");
+  assert!(result.converged,"{result:?}");
+  assert!((p[1].x+2.0).abs()<1.0e-5);
+  assert!((p[1].y-2.0).abs()<1.0e-5);
+  assert_eq!(result.degrees_of_freedom_estimate,0);
+ }
+ #[test]fn midpoint_and_point_on_line_constraints_are_supported(){
+  let mut p=[Point2::new(0.0,0.0),Point2::new(4.0,0.0),Point2::new(2.4,1.0)];
+  let cs=[
+   SketchConstraint::Fixed{point:0,position:Point2::new(0.0,0.0)},
+   SketchConstraint::Fixed{point:1,position:Point2::new(4.0,0.0)},
+   SketchConstraint::Midpoint{point:2,a:0,b:1},
+   SketchConstraint::PointOnLine{point:2,a:0,b:1},
+  ];
+  let result=solve_sketch(&mut p,&cs,80,1.0e-8).expect("midpoint solve");
+  assert!(result.converged,"{result:?}");
+  assert!((p[2].x-2.0).abs()<1.0e-5);
+  assert!(p[2].y.abs()<1.0e-5);
  }
  #[test]fn rejects_bad_point_indices(){let mut p=[Point2::new(0.0,0.0)];assert_eq!(solve_sketch(&mut p,&[SketchConstraint::Horizontal{a:0,b:2}],10,1e-6),Err(SolveError::InvalidPointIndex(2)));}
 }
