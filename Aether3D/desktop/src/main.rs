@@ -641,6 +641,39 @@ fn main() -> Result<(), slint::PlatformError> {
     {
         let ui=window.as_weak();let shapes=Rc::clone(&exact_shapes);
         let doc=Rc::clone(&document);let hist=Rc::clone(&history);let sel=Rc::clone(&selected);let store=Rc::clone(&meshes);let view=Rc::clone(&camera);
+        window.on_extrude_exact_profile(move||{
+            let result=(||{let shape={let list=shapes.borrow();list.last().ok_or_else(||"Create an exact profile first".to_string())?.extrude(Vec3::new(0.0,0.0,10.0)).map_err(|e|e.to_string())?};let mesh=shape.tessellate(0.12,0.4).map_err(|e|e.to_string())?;let volume=shape.volume().map_err(|e|e.to_string())?;let(count,name)=add_primitive("BRep_Extrude",mesh,&doc,&hist,&sel,&store)?;shapes.borrow_mut().push(shape);Ok::<(usize,String,f64),String>((count,name,volume))})();
+            if let Some(ui)=ui.upgrade(){match result{Ok((count,name,v))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text(format!("Exact prism extrusion · volume {v:.3} mm³").into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(format!("Extrusion failed: {e}").into())}}
+        });
+    }
+    #[cfg(not(feature = "occt"))]
+    window.on_extrude_exact_profile({let ui=window.as_weak();move||if let Some(ui)=ui.upgrade(){ui.set_status_text("Exact extrusion requires the OCCT-enabled build".into());}});
+    #[cfg(feature = "occt")]
+    {
+        let ui=window.as_weak();let shapes=Rc::clone(&exact_shapes);
+        let doc=Rc::clone(&document);let hist=Rc::clone(&history);let sel=Rc::clone(&selected);let store=Rc::clone(&meshes);let view=Rc::clone(&camera);
+        window.on_revolve_exact_profile(move||{
+            let result=(||{let shape={let list=shapes.borrow();list.last().ok_or_else(||"Create an exact profile first".to_string())?.revolve_z(std::f64::consts::TAU).map_err(|e|e.to_string())?};let mesh=shape.tessellate(0.12,0.4).map_err(|e|e.to_string())?;let volume=shape.volume().map_err(|e|e.to_string())?;let(count,name)=add_primitive("BRep_Revolve",mesh,&doc,&hist,&sel,&store)?;shapes.borrow_mut().push(shape);Ok::<(usize,String,f64),String>((count,name,volume))})();
+            if let Some(ui)=ui.upgrade(){match result{Ok((count,name,v))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text(format!("Exact revolution · volume {v:.3} mm³").into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(format!("Revolution failed: {e}").into())}}
+        });
+    }
+    #[cfg(not(feature = "occt"))]
+    window.on_revolve_exact_profile({let ui=window.as_weak();move||if let Some(ui)=ui.upgrade(){ui.set_status_text("Exact revolution requires the OCCT-enabled build".into());}});
+    #[cfg(feature = "occt")]
+    {
+        let ui=window.as_weak();let shapes=Rc::clone(&exact_shapes);
+        let doc=Rc::clone(&document);let hist=Rc::clone(&history);let sel=Rc::clone(&selected);let store=Rc::clone(&meshes);let view=Rc::clone(&camera);
+        window.on_create_exact_loft(move||{
+            let result=(||{let bottom=vec![Vec3::new(-8.0,-8.0,0.0),Vec3::new(8.0,-8.0,0.0),Vec3::new(8.0,8.0,0.0),Vec3::new(-8.0,8.0,0.0)];let top=vec![Vec3::new(-3.0,-3.0,14.0),Vec3::new(3.0,-3.0,14.0),Vec3::new(3.0,3.0,14.0),Vec3::new(-3.0,3.0,14.0)];let shape=aether_brep::BrepShape::loft(&[bottom,top]).map_err(|e|e.to_string())?;let mesh=shape.tessellate(0.12,0.4).map_err(|e|e.to_string())?;let volume=shape.volume().map_err(|e|e.to_string())?;let(count,name)=add_primitive("BRep_Loft",mesh,&doc,&hist,&sel,&store)?;shapes.borrow_mut().push(shape);Ok::<(usize,String,f64),String>((count,name,volume))})();
+            if let Some(ui)=ui.upgrade(){match result{Ok((count,name,v))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text(format!("Exact solid loft · volume {v:.3} mm³").into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(format!("Loft failed: {e}").into())}}
+        });
+    }
+    #[cfg(not(feature = "occt"))]
+    window.on_create_exact_loft({let ui=window.as_weak();move||if let Some(ui)=ui.upgrade(){ui.set_status_text("Exact loft requires the OCCT-enabled build".into());}});
+    #[cfg(feature = "occt")]
+    {
+        let ui=window.as_weak();let shapes=Rc::clone(&exact_shapes);
+        let doc=Rc::clone(&document);let hist=Rc::clone(&history);let sel=Rc::clone(&selected);let store=Rc::clone(&meshes);let view=Rc::clone(&camera);
         window.on_fillet_selected(move||{
             let result=(||{
                 let fillet={let list=shapes.borrow();list.last().ok_or_else(||"Create an exact solid first".to_string())?.fillet_all_edges(1.0).map_err(|e|e.to_string())?};
