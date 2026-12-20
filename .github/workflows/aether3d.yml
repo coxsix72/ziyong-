@@ -192,10 +192,12 @@ jobs:
           test -n "$OCCT_STEP_LIB"
           OCCT_DE_LIB="$(find "$GITHUB_WORKSPACE/occt-install" -name 'libTKDE.a' -print -quit)"
           test -n "$OCCT_DE_LIB"
+          OCCT_LIBRARY_DIR="$(dirname "$OCCT_STEP_LIB")"
           echo "Verified STEP exchange toolkit: $OCCT_STEP_LIB"
           echo "Verified data exchange toolkit: $OCCT_DE_LIB"
           echo "OpenCASCADE_DIR=$(dirname "$OCCT_CONFIG")" >> "$GITHUB_ENV"
           echo "CMAKE_PREFIX_PATH=$GITHUB_WORKSPACE/occt-install" >> "$GITHUB_ENV"
+          echo "AETHER_OCCT_LIBRARY_DIR=$OCCT_LIBRARY_DIR" >> "$GITHUB_ENV"
       - name: Build installable Aether 3D APK with exact B-rep kernel
         working-directory: Aether3D/android
         run: cargo apk2 build --target aarch64-linux-android --lib --release --features occt
