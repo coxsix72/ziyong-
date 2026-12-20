@@ -29,6 +29,7 @@ AETHER_OCCT_API AetherOcctStatus aether_shape_make_torus(double major_radius,dou
 AETHER_OCCT_API AetherOcctStatus aether_shape_make_bspline_surface(
     const double* xyz,uint32_t count_u,uint32_t count_v,
     uint32_t degree_u,uint32_t degree_v,AetherShape** out_shape);
+AETHER_OCCT_API AetherOcctStatus aether_shape_translate(const AetherShape* shape,double dx,double dy,double dz,AetherShape** out_shape);
 AETHER_OCCT_API AetherOcctStatus aether_shape_boolean(const AetherShape* left,const AetherShape* right,int operation,AetherShape** out_shape);
 AETHER_OCCT_API AetherOcctStatus aether_shape_fillet(const AetherShape* shape,double radius,AetherShape** out_shape);
 AETHER_OCCT_API AetherOcctStatus aether_shape_volume(const AetherShape* shape,double* out_volume);
