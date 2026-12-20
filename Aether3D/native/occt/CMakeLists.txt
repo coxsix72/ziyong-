@@ -1,30 +1,49 @@
 cmake_minimum_required(VERSION 3.20)
 project(aether_occt_bridge LANGUAGES CXX)
 
-find_package(OpenCASCADE REQUIRED COMPONENTS
- FoundationClasses
- ModelingData
- ModelingAlgorithms
- DataExchange
+set(AETHER_OCCT_ROOT "" CACHE PATH "Open CASCADE SDK prefix")
+find_path(OpenCASCADE_INCLUDE_DIR BRepAlgoAPI_Fuse.hxx
+ HINTS "${AETHER_OCCT_ROOT}/include/opencascade" /usr/include/opencascade
+ REQUIRED
 )
 
-add_library(aether_occt_bridge SHARED src/aether_occt.cpp)
-target_compile_features(aether_occt_bridge PUBLIC cxx_std_17)
-target_include_directories(aether_occt_bridge PUBLIC include PRIVATE ${OpenCASCADE_INCLUDE_DIR})
-
-set(AETHER_OCCT_LIBRARIES
+set(AETHER_OCCT_COMMON_TOOLKITS
  TKernel TKMath
  TKG2d TKG3d TKGeomBase TKBRep
  TKGeomAlgo TKTopAlgo TKPrim TKBO TKBool TKFillet TKOffset TKShHealing TKMesh
  TKXSBase
 )
-if(OpenCASCADE_VERSION VERSION_GREATER_EQUAL "7.8.0")
- list(APPEND AETHER_OCCT_LIBRARIES TKDE TKDESTEP)
+set(AETHER_OCCT_LIBRARIES)
+foreach(toolkit IN LISTS AETHER_OCCT_COMMON_TOOLKITS)
+ string(MAKE_C_IDENTIFIER "${toolkit}" toolkit_id)
+ find_library("AETHER_LIB_${toolkit_id}" NAMES "${toolkit}"
+  HINTS "${AETHER_OCCT_ROOT}/lib"
+  REQUIRED
+ )
+ list(APPEND AETHER_OCCT_LIBRARIES "${AETHER_LIB_${toolkit_id}}")
+endforeach()
+
+find_library(AETHER_TKDESTEP NAMES TKDESTEP HINTS "${AETHER_OCCT_ROOT}/lib")
+if(AETHER_TKDESTEP)
+ find_library(AETHER_TKDE NAMES TKDE HINTS "${AETHER_OCCT_ROOT}/lib" REQUIRED)
+ list(APPEND AETHER_OCCT_LIBRARIES "${AETHER_TKDESTEP}" "${AETHER_TKDE}")
 else()
- list(APPEND AETHER_OCCT_LIBRARIES TKSTEP TKSTEPBase TKSTEPAttr TKSTEP209)
+ foreach(toolkit TKSTEP TKSTEPBase TKSTEPAttr TKSTEP209)
+  find_library("AETHER_LIB_${toolkit}" NAMES "${toolkit}"
+   HINTS "${AETHER_OCCT_ROOT}/lib"
+   REQUIRED
+  )
+  list(APPEND AETHER_OCCT_LIBRARIES "${AETHER_LIB_${toolkit}}")
+ endforeach()
+endif()
+
+add_library(aether_occt_bridge SHARED src/aether_occt.cpp)
+target_compile_features(aether_occt_bridge PUBLIC cxx_std_17)
+target_include_directories(aether_occt_bridge PUBLIC include PRIVATE "${OpenCASCADE_INCLUDE_DIR}")
+if(AETHER_OCCT_ROOT)
+ target_link_directories(aether_occt_bridge PRIVATE "${AETHER_OCCT_ROOT}/lib")
 endif()
 target_link_libraries(aether_occt_bridge PRIVATE ${AETHER_OCCT_LIBRARIES})
-
 set_target_properties(aether_occt_bridge PROPERTIES
  POSITION_INDEPENDENT_CODE ON
  CXX_VISIBILITY_PRESET hidden
