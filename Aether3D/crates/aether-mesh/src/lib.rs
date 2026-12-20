@@ -250,6 +250,16 @@ mod tests {
     }
 
     #[test]
+    fn cube_analysis_matches_exact_area_volume_and_centroid() {
+        let mesh = cuboid(2.0, 2.0, 2.0).expect("cube");
+        let a = mesh.analyze();
+        assert!((a.surface_area - 24.0).abs() < 1.0e-9);
+        assert!((a.volume - 8.0).abs() < 1.0e-9);
+        assert!(a.watertight);
+        assert!(a.centroid.distance(Vec3::new(0.0,0.0,0.0)) < 1.0e-9);
+    }
+
+    #[test]
     fn bounds_cover_all_vertices() {
         let bounds = square().bounds().expect("bounds");
         assert_eq!(bounds.min, Vec3::new(0.0, 0.0, 0.0));
