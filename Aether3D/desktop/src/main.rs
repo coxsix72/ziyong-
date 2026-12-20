@@ -2,8 +2,9 @@ slint::include_modules!();
 
 use aether_core::ObjectId;
 use aether_document::{Command, History, ObjectKind, SceneDocument, SceneObject, Transform};
+use aether_core::Translation3;
 use aether_geometry::Vec3;
-use aether_mesh::{TriangleMesh, cuboid};
+use aether_mesh::{TriangleMesh, cone, cuboid, cylinder, sphere};
 use aether_render::{MeshInstance, Viewport, render};
 use std::{cell::RefCell, collections::HashMap, rc::Rc};
 
@@ -35,6 +36,17 @@ fn refresh_viewport(
         &pixels, view.width, view.height,
     );
     ui.set_viewport_image(slint::Image::from_rgba8(buffer));
+}
+
+fn add_primitive(name: &str, mesh: TriangleMesh, document: &Rc<RefCell<SceneDocument>>, history: &Rc<RefCell<History>>, selected: &Rc<RefCell<Option<ObjectId>>>, meshes: &MeshStore) -> Result<(usize, String), String> {
+    let mut doc = document.borrow_mut();
+    let id = doc.allocate_id().map_err(|e| format!("{e:?}"))?;
+    let object = SceneObject { id, name: format!("{name}_{:03}", id.get()), kind: ObjectKind::Solid, transform: Transform::default(), parent: None, visible: true, locked: false };
+    let object_name = object.name.clone();
+    history.borrow_mut().execute(&mut doc, Command::AddObject(object)).map_err(|e| format!("{e:?}"))?;
+    meshes.borrow_mut().insert(id, mesh);
+    *selected.borrow_mut() = Some(id);
+    Ok((doc.len(), object_name))
 }
 
 fn main() -> Result<(), slint::PlatformError> {
@@ -180,7 +192,7 @@ fn main() -> Result<(), slint::PlatformError> {
         let store = Rc::clone(&meshes); let view = Rc::clone(&camera);
         if callback == 0 {
             window.on_zoom_in(move || {
-                view.borrow_mut().scale = (view.borrow().scale * factor).clamp(0.5, 100.0);
+                { let mut camera = view.borrow_mut(); camera.scale = (camera.scale * factor).clamp(0.5, 100.0); }
                 if let Some(ui) = ui.upgrade() { refresh_viewport(&ui, &doc, &store, &view); }
             });
         } else {
@@ -205,6 +217,55 @@ fn main() -> Result<(), slint::PlatformError> {
         window.on_view_top(move || {
             { let mut v=view.borrow_mut(); v.yaw=0.0; v.pitch=std::f64::consts::FRAC_PI_2-0.01; }
             if let Some(ui)=ui.upgrade(){refresh_viewport(&ui,&doc,&store,&view);}
+        });
+    }
+
+
+    {
+        let ui=window.as_weak(); let doc=Rc::clone(&document); let hist=Rc::clone(&history);
+        let sel=Rc::clone(&selected); let store=Rc::clone(&meshes); let view=Rc::clone(&camera);
+        window.on_add_sphere(move || {
+            let result=add_primitive("Sphere",sphere(1.0,32,16).expect("valid sphere"),&doc,&hist,&sel,&store);
+            if let Some(ui)=ui.upgrade(){match result{Ok((count,name))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text("UV sphere mesh created".into());ui.set_history_text("Add sphere · mesh committed".into());refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(format!("Sphere failed: {e}").into())}}
+        });
+    }
+    {
+        let ui=window.as_weak(); let doc=Rc::clone(&document); let hist=Rc::clone(&history);
+        let sel=Rc::clone(&selected); let store=Rc::clone(&meshes); let view=Rc::clone(&camera);
+        window.on_add_cylinder(move || {
+            let result=add_primitive("Cylinder",cylinder(1.0,2.0,32).expect("valid cylinder"),&doc,&hist,&sel,&store);
+            if let Some(ui)=ui.upgrade(){match result{Ok((count,name))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text("Cylinder solid created".into());ui.set_history_text("Add cylinder · mesh committed".into());refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(format!("Cylinder failed: {e}").into())}}
+        });
+    }
+    {
+        let ui=window.as_weak(); let doc=Rc::clone(&document); let hist=Rc::clone(&history);
+        let sel=Rc::clone(&selected); let store=Rc::clone(&meshes); let view=Rc::clone(&camera);
+        window.on_add_cone(move || {
+            let result=add_primitive("Cone",cone(1.0,2.0,32).expect("valid cone"),&doc,&hist,&sel,&store);
+            if let Some(ui)=ui.upgrade(){match result{Ok((count,name))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text("Cone solid created".into());ui.set_history_text("Add cone · mesh committed".into());refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(format!("Cone failed: {e}").into())}}
+        });
+    }
+    {
+        let ui=window.as_weak(); let doc=Rc::clone(&document); let hist=Rc::clone(&history);
+        let sel=Rc::clone(&selected); let store=Rc::clone(&meshes); let view=Rc::clone(&camera);
+        window.on_move_selected(move |dx,dy,dz| {
+            let result=(||{let id=(*sel.borrow()).ok_or_else(||"Select an object first".to_string())?;
+                let mut doc=doc.borrow_mut();let object=doc.get(id).cloned().ok_or_else(||"Object not found".to_string())?;
+                let mut after=object.transform;after.translation=Translation3{x:after.translation.x+f64::from(dx),y:after.translation.y+f64::from(dy),z:after.translation.z+f64::from(dz)};
+                hist.borrow_mut().execute(&mut doc,Command::SetTransform{id,before:object.transform,after}).map_err(|e|format!("{e:?}"))?;Ok::<(),String>(())})();
+            if let Some(ui)=ui.upgrade(){match result{Ok(())=>{ui.set_status_text("Object translated".into());ui.set_history_text("Move · transform committed".into());refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(e.into())}}
+        });
+    }
+    {
+        let ui=window.as_weak(); let doc=Rc::clone(&document); let hist=Rc::clone(&history);
+        let sel=Rc::clone(&selected); let store=Rc::clone(&meshes); let view=Rc::clone(&camera);
+        window.on_rotate_selected(move |axis| {
+            let result=(||{let id=(*sel.borrow()).ok_or_else(||"Select an object first".to_string())?;
+                let mut doc=doc.borrow_mut();let object=doc.get(id).cloned().ok_or_else(||"Object not found".to_string())?;
+                let mut after=object.transform;let angle=std::f64::consts::FRAC_PI_4;
+                match axis{0=>after.rotation.x+=angle,1=>after.rotation.y+=angle,_=>after.rotation.z+=angle}
+                hist.borrow_mut().execute(&mut doc,Command::SetTransform{id,before:object.transform,after}).map_err(|e|format!("{e:?}"))?;Ok::<(),String>(())})();
+            if let Some(ui)=ui.upgrade(){match result{Ok(())=>{ui.set_status_text("Object rotated 45°".into());ui.set_history_text("Rotate · transform committed".into());refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(e.into())}}
         });
     }
 
