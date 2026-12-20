@@ -2,6 +2,9 @@
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
+mod solver;
+pub use solver::{Point2, SketchConstraint, SolveError, SolveReport, solve_sketch};
+
 /// Stable identifier for a parametric feature.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct FeatureId(pub u64);
