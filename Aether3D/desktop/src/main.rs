@@ -761,6 +761,7 @@ fn main() -> Result<(), slint::PlatformError> {
         window.on_solve_parametric_sketch(move|width,height|{
             let result=(||{
                 if !width.is_finite()||!height.is_finite()||width<=0.0||height<=0.0{return Err("Sketch dimensions must be positive finite values".to_string())}
+                let width=f64::from(width);let height=f64::from(height);
                 let mut points=[
                     Point2::new(0.3,0.2),Point2::new(width+0.2,-0.1),
                     Point2::new(width-0.1,height+0.2),Point2::new(-0.2,height-0.1),
@@ -771,8 +772,8 @@ fn main() -> Result<(), slint::PlatformError> {
                     SketchConstraint::Vertical{a:1,b:2},
                     SketchConstraint::Horizontal{a:2,b:3},
                     SketchConstraint::Vertical{a:3,b:0},
-                    SketchConstraint::Distance{a:0,b:1,value:f64::from(width)},
-                    SketchConstraint::Distance{a:1,b:2,value:f64::from(height)},
+                    SketchConstraint::Distance{a:0,b:1,value:width},
+                    SketchConstraint::Distance{a:1,b:2,value:height},
                 ];
                 let report=solve_sketch(&mut points,&constraints,180,1.0e-7).map_err(|e|format!("Constraint solver: {e:?}"))?;
                 if !report.converged{return Err(format!("Sketch solver did not converge; residual {:.6}",report.residual))}
