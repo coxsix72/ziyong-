@@ -268,10 +268,12 @@ mod tests {
     #[test]
     fn topology_detects_inconsistent_face_winding() {
         let mesh=TriangleMesh::new(
-            vec![Vec3::new(0.0,0.0,0.0),Vec3::new(1.0,0.0,0.0),Vec3::new(1.0,1.0,0.0),Vec3::new(0.0,1.0,0.0)],
-            vec![[0,1,2],[0,3,2]],
-        ).expect("valid triangles");
-        assert_eq!(mesh.topology_report().orientation_conflicts,1);
+            vec![Vec3::new(0.0,0.0,0.0),Vec3::new(1.0,0.0,0.0),Vec3::new(0.0,1.0,0.0),Vec3::new(0.0,0.0,1.0)],
+            vec![[0,2,1],[0,3,1],[0,3,2],[1,2,3]],
+        ).expect("valid tetrahedron");
+        let topology=mesh.topology_report();
+        assert_eq!(topology.boundary_edges,0);
+        assert!(topology.orientation_conflicts>0);
         assert!(!mesh.analyze().watertight);
     }
 
