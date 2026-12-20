@@ -33,7 +33,8 @@ AETHER_OCCT_API AetherOcctStatus aether_shape_boolean(const AetherShape* left,co
 AETHER_OCCT_API AetherOcctStatus aether_shape_fillet_all_edges(const AetherShape* shape,double radius,AetherShape** out_shape);
 AETHER_OCCT_API AetherOcctStatus aether_shape_chamfer_all_edges(const AetherShape* shape,double distance,AetherShape** out_shape);
 AETHER_OCCT_API AetherOcctStatus aether_shape_tessellate(const AetherShape* shape,double linear_deflection,double angular_deflection,double** out_vertices,size_t* out_vertex_count,uint32_t** out_triangles,size_t* out_triangle_count);
-AETHER_OCCT_API void aether_free_buffer(void* buffer);
+AETHER_OCCT_API void aether_free_vertices(double* buffer);
+AETHER_OCCT_API void aether_free_triangles(uint32_t* buffer);
 AETHER_OCCT_API AetherOcctStatus aether_shape_volume(const AetherShape* shape,double* out_volume);
 AETHER_OCCT_API AetherOcctStatus aether_shape_is_valid(const AetherShape* shape,int* out_valid);
 AETHER_OCCT_API AetherOcctStatus aether_shape_export_step(const AetherShape* shape,const char* utf8_path);
