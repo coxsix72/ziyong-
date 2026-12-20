@@ -11,6 +11,7 @@ set_target_properties(aether_occt_bridge PROPERTIES
  VISIBILITY_INLINES_HIDDEN YES
  VERSION 0.1.0
  SOVERSION 0
+ INSTALL_RPATH "$ORIGIN"
 )
 install(TARGETS aether_occt_bridge
  LIBRARY DESTINATION lib
