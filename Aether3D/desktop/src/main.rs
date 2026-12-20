@@ -494,5 +494,40 @@ fn main() -> Result<(), slint::PlatformError> {
         });
     }
 
+
+    {
+        let ui=window.as_weak(); let doc=Rc::clone(&document); let store=Rc::clone(&meshes); let view=Rc::clone(&camera);
+        window.on_fit_all(move || {
+            let result=(||{
+                let document=doc.borrow(); let meshes=store.borrow();
+                let mut min=Vec3::new(f64::INFINITY,f64::INFINITY,f64::INFINITY);
+                let mut max=Vec3::new(f64::NEG_INFINITY,f64::NEG_INFINITY,f64::NEG_INFINITY);
+                let mut found=false;
+                for object in document.objects() {
+                    if !object.visible { continue; }
+                    if let Some(mesh)=meshes.get(&object.id) {
+                        let world=world_space_mesh(object,mesh)?;
+                        for p in world.vertices() {
+                            min.x=min.x.min(p.x); min.y=min.y.min(p.y); min.z=min.z.min(p.z);
+                            max.x=max.x.max(p.x); max.y=max.y.max(p.y); max.z=max.z.max(p.z);
+                            found=true;
+                        }
+                    }
+                }
+                if !found { return Err("Scene is empty".to_string()); }
+                let extent=(max.x-min.x).max(max.y-min.y).max(max.z-min.z).max(1.0);
+                Ok::<_,String>((Vec3::new((min.x+max.x)*0.5,(min.y+max.y)*0.5,(min.z+max.z)*0.5),extent))
+            })();
+            if let Some(ui)=ui.upgrade(){match result{
+                Ok((target,extent))=>{
+                    {let mut v=view.borrow_mut();v.target=target;v.scale=extent*1.4;v.distance=extent*3.0;}
+                    ui.set_status_text("Camera framed to all visible objects".into());
+                    refresh_viewport(&ui,&doc,&store,&view);
+                },
+                Err(e)=>ui.set_status_text(format!("Fit all failed: {e}").into())
+            }}
+        });
+    }
+
     window.run()
 }
