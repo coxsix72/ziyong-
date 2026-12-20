@@ -9,12 +9,16 @@ build = "build.rs"
 [lib]
 crate-type = ["cdylib"]
 
+[features]
+default = []
+occt = ["aether-brep/occt"]
+
 [dependencies]
 slint = { version = "1.19.1", features = ["backend-android-activity-06"] }
 aether-geometry = { path = "../crates/aether-geometry" }
 aether-mesh = { path = "../crates/aether-mesh" }
 aether-render = { path = "../crates/aether-render" }
-aether-brep = { path = "../crates/aether-brep", features = ["occt"] }
+aether-brep = { path = "../crates/aether-brep" }
 
 [build-dependencies]
 slint-build = "1.19.1"
