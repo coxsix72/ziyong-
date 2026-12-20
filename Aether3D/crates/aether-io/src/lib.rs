@@ -86,7 +86,7 @@ pub fn from_stl_bytes(bytes: &[u8]) -> Result<TriangleMesh, ImportError> {
     if bytes.len() >= 84 {
         let count=u32::from_le_bytes([bytes[80],bytes[81],bytes[82],bytes[83]]) as usize;
         let expected=84usize.checked_add(count.checked_mul(50).ok_or(ImportError::NoGeometry)?).ok_or(ImportError::NoGeometry)?;
-        if count>0 && expected<=bytes.len() {
+        if count>0 && expected==bytes.len() {
             use std::collections::HashMap;
             let mut vertices=Vec::new();
             let mut triangles=Vec::with_capacity(count);
