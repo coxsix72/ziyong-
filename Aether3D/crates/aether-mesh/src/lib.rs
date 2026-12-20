@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 mod primitives;
 
-pub use primitives::{PrimitiveError, cone, cuboid, cylinder, sphere};
+pub use primitives::{PrimitiveError, cone, cuboid, cylinder, sphere, torus};
 
 use aether_geometry::{Aabb3, GeometryError, Vec3};
 use std::collections::BTreeMap;
@@ -33,6 +33,25 @@ pub enum MeshError {
     DegenerateTriangle { triangle: usize },
     /// The bounds could not be constructed.
     InvalidBounds(GeometryError),
+}
+
+/// Geometric measurements and closure diagnostics for a triangle mesh.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MeshAnalysis {
+    /// Sum of all triangle areas.
+    pub surface_area: f64,
+    /// Absolute enclosed volume.
+    pub volume: f64,
+    /// Signed volume.
+    pub signed_volume: f64,
+    /// Geometric centroid.
+    pub centroid: Vec3,
+    /// True when all edges are shared by exactly two triangles.
+    pub watertight: bool,
+    /// Boundary edge count.
+    pub boundary_edges: usize,
+    /// Non-manifold edge count.
+    pub non_manifold_edges: usize,
 }
 
 /// Summary of undirected edge usage in a triangle mesh.
@@ -107,6 +126,40 @@ impl TriangleMesh {
             let c = self.vertices[triangle[2] as usize];
             normalize(cross(subtract(b, a), subtract(c, a)))
         }).collect()
+    }
+
+
+    /// Computes surface area, signed volume, centroid and closure diagnostics.
+    pub fn analyze(&self) -> MeshAnalysis {
+        let mut area = 0.0;
+        let mut volume = 0.0;
+        let mut weighted = Vec3::new(0.0, 0.0, 0.0);
+        for tri in &self.triangles {
+            let a = self.vertices[tri[0] as usize];
+            let b = self.vertices[tri[1] as usize];
+            let c = self.vertices[tri[2] as usize];
+            area += 0.5 * length(cross(subtract(b,a), subtract(c,a)));
+            let v = (a.x*(b.y*c.z-b.z*c.y)+a.y*(b.z*c.x-b.x*c.z)+a.z*(b.x*c.y-b.y*c.x))/6.0;
+            volume += v;
+            weighted.x += (a.x+b.x+c.x)*v*0.25;
+            weighted.y += (a.y+b.y+c.y)*v*0.25;
+            weighted.z += (a.z+b.z+c.z)*v*0.25;
+        }
+        let topology = self.topology_report();
+        let centroid = if volume.abs() > 1.0e-12 {
+            Vec3::new(weighted.x/volume, weighted.y/volume, weighted.z/volume)
+        } else {
+            let mut sum = Vec3::new(0.0,0.0,0.0);
+            for v in &self.vertices { sum.x+=v.x; sum.y+=v.y; sum.z+=v.z; }
+            let n=self.vertices.len() as f64;
+            Vec3::new(sum.x/n,sum.y/n,sum.z/n)
+        };
+        MeshAnalysis {
+            surface_area: area, volume: volume.abs(), signed_volume: volume, centroid,
+            watertight: topology.boundary_edges == 0 && topology.non_manifold_edges == 0,
+            boundary_edges: topology.boundary_edges,
+            non_manifold_edges: topology.non_manifold_edges,
+        }
     }
 
     /// Counts boundary, manifold and non-manifold edges.
