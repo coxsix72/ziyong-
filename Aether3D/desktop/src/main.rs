@@ -354,5 +354,41 @@ fn main() -> Result<(), slint::PlatformError> {
         });
     }
 
+
+    {
+        let ui=window.as_weak(); let doc=Rc::clone(&document); let hist=Rc::clone(&history);
+        let selected_id=Rc::clone(&selected); let store=Rc::clone(&meshes); let view=Rc::clone(&camera);
+        window.on_duplicate_selected(move || {
+            let result=(||{
+                let source_id=(*selected_id.borrow()).ok_or_else(||"Select an object first".to_string())?;
+                let mut doc=doc.borrow_mut();
+                let source=doc.get(source_id).cloned().ok_or_else(||"Selected object no longer exists".to_string())?;
+                let mesh=store.borrow().get(&source_id).cloned().ok_or_else(||"Selected object has no editable mesh".to_string())?;
+                let id=doc.allocate_id().map_err(|e|format!("{e:?}"))?;
+                let mut copy=source.clone(); copy.id=id; copy.name=format!("{}_copy_{:03}",source.name,id.get());
+                hist.borrow_mut().execute(&mut doc,Command::AddObject(copy.clone())).map_err(|e|format!("{e:?}"))?;
+                store.borrow_mut().insert(id,mesh);
+                *selected_id.borrow_mut()=Some(id);
+                Ok::<(usize,String),String>((doc.len(),copy.name))
+            })();
+            if let Some(ui)=ui.upgrade(){match result{Ok((count,name))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text("Object duplicated".into());ui.set_history_text("Duplicate · mesh copied".into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(format!("Duplicate failed: {e}").into())}}
+        });
+    }
+    {
+        let ui=window.as_weak(); let doc=Rc::clone(&document); let hist=Rc::clone(&history);
+        let selected_id=Rc::clone(&selected); let store=Rc::clone(&meshes); let view=Rc::clone(&camera);
+        window.on_scale_selected(move |factor| {
+            let result=(||{
+                if !factor.is_finite() || factor<=0.0 {return Err("Scale factor must be positive".to_string());}
+                let id=(*selected_id.borrow()).ok_or_else(||"Select an object first".to_string())?;
+                let mut doc=doc.borrow_mut();let object=doc.get(id).cloned().ok_or_else(||"Object not found".to_string())?;
+                let mut after=object.transform;after.scale.x*=f64::from(factor);after.scale.y*=f64::from(factor);after.scale.z*=f64::from(factor);
+                hist.borrow_mut().execute(&mut doc,Command::SetTransform{id,before:object.transform,after}).map_err(|e|format!("{e:?}"))?;
+                Ok::<(),String>(())
+            })();
+            if let Some(ui)=ui.upgrade(){match result{Ok(())=>{ui.set_status_text("Uniform scale applied".into());ui.set_history_text("Scale · transform committed".into());refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(e.into())}}
+        });
+    }
+
     window.run()
 }
