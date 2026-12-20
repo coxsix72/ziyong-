@@ -80,7 +80,7 @@ export component MainWindow inherits Window {
         }
 
         Rectangle {
-            height: 160px;
+            height: 194px;
             background: #0d1727;
             VerticalLayout {
                 padding: 6px;
@@ -112,6 +112,23 @@ export component MainWindow inherits Window {
                     Button { text: "Import STL"; clicked => { root.import-stl(root.mesh-path); } }
                     Button { text: "Export OBJ"; clicked => { root.export-obj(root.mesh-path); } }
                     Button { text: "Export STL"; clicked => { root.export-stl(root.mesh-path); } }
+                }
+                HorizontalLayout {
+                    spacing: 7px;
+                    Text { text: "B-REP"; color: #69b9ed; font-size: 10px; vertical-alignment: center; }
+                    Button { text: "Exact Box"; clicked => { root.add-exact-box(); } }
+                    Button { text: "Exact Sphere"; clicked => { root.add-exact-sphere(); } }
+                    Button { text: "Fuse"; clicked => { root.boolean-union(); } }
+                    Button { text: "Cut"; clicked => { root.boolean-cut(); } }
+                    Button { text: "Common"; clicked => { root.boolean-common(); } }
+                    Button { text: "Fillet"; clicked => { root.fillet-selected(); } }
+                    Button { text: "Chamfer"; clicked => { root.chamfer-selected(); } }
+                    Button { text: "B-Rep Extrude"; clicked => { root.extrude-selected(); } }
+                    Button { text: "Revolve"; clicked => { root.revolve-selected(); } }
+                    Button { text: "NURBS"; clicked => { root.make-nurbs-patch(); } }
+                    LineEdit { width: 130px; text: root.mesh-path; edited => { root.mesh-path = self.text; } }
+                    Button { text: "STEP In"; clicked => { root.import-step(root.mesh-path); } }
+                    Button { text: "STEP Out"; clicked => { root.export-step(root.mesh-path); } }
                 }
                 HorizontalLayout {
                     spacing: 7px;
