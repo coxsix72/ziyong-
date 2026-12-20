@@ -50,14 +50,9 @@ pub fn solve_sketch(points:&mut [Point2],constraints:&[SketchConstraint],max_ite
     let mut accepted=0;
     let mut converged=cost<=tolerance;
     for iteration in 0..max_iterations {
-        if converged { return Ok(report(true,iteration,cost,points.len(),constraints.len())); }
+        if converged { return Ok(report(true,iteration,cost,points,constraints)); }
         let m=residuals.len(); let n=x.len();
-        let mut jac=vec![vec![0.0;n];m];
-        for j in 0..n {
-            let mut shifted=x.clone(); let step=1.0e-6*(1.0+x[j].abs()); shifted[j]+=step;
-            let shifted_r=evaluate(&shifted,constraints);
-            for i in 0..m { jac[i][j]=(shifted_r[i]-residuals[i])/step; }
-        }
+        let jac=numerical_jacobian(&x,constraints,&residuals);
         let mut normal=vec![vec![0.0;n];n]; let mut gradient=vec![0.0;n];
         for i in 0..m { for j in 0..n {
             gradient[j]+=jac[i][j]*residuals[i];
@@ -74,7 +69,7 @@ pub fn solve_sketch(points:&mut [Point2],constraints:&[SketchConstraint],max_ite
             let improvement=cost-candidate_cost;
             x=candidate; residuals=candidate_r; cost=candidate_cost; lambda=(lambda/3.0).max(1.0e-12); accepted+=1;
             converged=cost<=tolerance || improvement<=tolerance*0.1;
-            if converged {write_back(points,&x);return Ok(report(cost<=tolerance,iteration+1,cost,points.len(),constraints.len()));}
+            if converged {write_back(points,&x);return Ok(report(cost<=tolerance,iteration+1,cost,points,constraints));}
         } else {
             lambda=(lambda*10.0).min(1.0e12);
             if lambda>=1.0e12 {break;}
@@ -82,10 +77,43 @@ pub fn solve_sketch(points:&mut [Point2],constraints:&[SketchConstraint],max_ite
     }
     write_back(points,&x);
     let _=accepted;
-    Ok(report(cost<=tolerance,max_iterations,cost,points.len(),constraints.len()))
+    Ok(report(cost<=tolerance,max_iterations,cost,points,constraints))
 }
-fn report(converged:bool,iterations:usize,residual:f64,points:usize,constraints:usize)->SolveReport{
-    SolveReport{converged,iterations,residual,degrees_of_freedom_estimate:points.saturating_mul(2).saturating_sub(constraints)}
+fn report(converged:bool,iterations:usize,residual:f64,points:&[Point2],constraints:&[SketchConstraint])->SolveReport{
+    let x=flatten(points);
+    let values=evaluate(&x,constraints);
+    let rank=matrix_rank(numerical_jacobian(&x,constraints,&values));
+    SolveReport{converged,iterations,residual,degrees_of_freedom_estimate:points.len().saturating_mul(2).saturating_sub(rank)}
+}
+fn numerical_jacobian(x:&[f64],constraints:&[SketchConstraint],base:&[f64])->Vec<Vec<f64>>{
+    let mut jac=vec![vec![0.0;x.len()];base.len()];
+    for j in 0..x.len(){
+        let mut shifted=x.to_vec();let step=1.0e-6*(1.0+x[j].abs());shifted[j]+=step;
+        let values=evaluate(&shifted,constraints);
+        for i in 0..base.len(){jac[i][j]=(values[i]-base[i])/step;}
+    }
+    jac
+}
+fn matrix_rank(mut matrix:Vec<Vec<f64>>)->usize{
+    if matrix.is_empty(){return 0;}
+    let rows=matrix.len();let columns=matrix[0].len();
+    let scale=matrix.iter().flatten().fold(0.0_f64,|m,v|m.max(v.abs()));
+    let tolerance=(scale*1.0e-9).max(1.0e-12);
+    let mut rank=0;
+    for column in 0..columns{
+        let Some(pivot)=(rank..rows).max_by(|&a,&b|matrix[a][column].abs().total_cmp(&matrix[b][column].abs())) else {break};
+        if matrix[pivot][column].abs()<=tolerance{continue;}
+        matrix.swap(rank,pivot);
+        let divisor=matrix[rank][column];
+        for j in column..columns{matrix[rank][j]/=divisor;}
+        for i in rank+1..rows{
+            let factor=matrix[i][column];
+            for j in column..columns{matrix[i][j]-=factor*matrix[rank][j];}
+        }
+        rank+=1;
+        if rank==rows{break;}
+    }
+    rank
 }
 fn validate(points:&[Point2],cs:&[SketchConstraint])->Result<(),SolveError>{
     for p in points {if !p.x.is_finite()||!p.y.is_finite(){return Err(SolveError::InvalidParameter)}}
