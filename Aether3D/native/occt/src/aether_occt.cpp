@@ -1,130 +1,124 @@
 #define AETHER_OCCT_BUILD
 #include "aether_occt.h"
-
 #include <BRepAlgoAPI_Common.hxx>
 #include <BRepAlgoAPI_Cut.hxx>
 #include <BRepAlgoAPI_Fuse.hxx>
+#include <BRepCheck_Analyzer.hxx>
+#include <BRepFilletAPI_MakeFillet.hxx>
 #include <BRepGProp.hxx>
+#include <BRepBuilderAPI_MakeFace.hxx>
 #include <BRepPrimAPI_MakeBox.hxx>
+#include <BRepPrimAPI_MakeCone.hxx>
 #include <BRepPrimAPI_MakeCylinder.hxx>
+#include <BRepPrimAPI_MakeSphere.hxx>
+#include <BRepPrimAPI_MakeTorus.hxx>
 #include <GProp_GProps.hxx>
-#include <STEPControl_Writer.hxx>
+#include <Geom_BSplineSurface.hxx>
 #include <IFSelect_ReturnStatus.hxx>
+#include <STEPControl_Reader.hxx>
+#include <STEPControl_Writer.hxx>
+#include <TColgp_Array2OfPnt.hxx>
+#include <TColStd_Array1OfReal.hxx>
+#include <TColStd_Array1OfInteger.hxx>
+#include <TopExp_Explorer.hxx>
+#include <TopoDS.hxx>
+#include <TopoDS_Edge.hxx>
 #include <TopoDS_Shape.hxx>
-
 #include <cmath>
 #include <new>
-
-struct AetherShape {
-    TopoDS_Shape value;
-};
-
+#include <vector>
+struct AetherShape { TopoDS_Shape value; };
 namespace {
-bool valid_positive(double value) {
-    return std::isfinite(value) && value > 0.0;
+bool positive(double x){return std::isfinite(x)&&x>0.0;}
+AetherOcctStatus wrap_shape(const TopoDS_Shape& s,AetherShape** out){
+ if(out==nullptr)return AETHER_OCCT_INVALID_ARGUMENT; *out=nullptr;
+ if(s.IsNull())return AETHER_OCCT_KERNEL_FAILURE;
+ auto* p=new(std::nothrow) AetherShape{s}; if(!p)return AETHER_OCCT_KERNEL_FAILURE;
+ *out=p; return AETHER_OCCT_OK;
 }
 }
-
-extern "C" AetherOcctStatus aether_shape_make_box(
-    double x, double y, double z, AetherShape** out_shape) {
-    if (out_shape == nullptr) return AETHER_OCCT_INVALID_ARGUMENT;
-    *out_shape = nullptr;
-    if (!valid_positive(x) || !valid_positive(y) || !valid_positive(z))
-        return AETHER_OCCT_INVALID_ARGUMENT;
-    try {
-        TopoDS_Shape shape = BRepPrimAPI_MakeBox(x, y, z).Shape();
-        auto* result = new (std::nothrow) AetherShape{shape};
-        if (result == nullptr) return AETHER_OCCT_KERNEL_FAILURE;
-        *out_shape = result;
-        return AETHER_OCCT_OK;
-    } catch (...) {
-        return AETHER_OCCT_KERNEL_FAILURE;
-    }
+extern "C" AetherOcctStatus aether_shape_make_box(double x,double y,double z,AetherShape** out){
+ if(!positive(x)||!positive(y)||!positive(z)||!out)return AETHER_OCCT_INVALID_ARGUMENT;
+ try{return wrap_shape(BRepPrimAPI_MakeBox(x,y,z).Shape(),out);}catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
 }
-
-extern "C" AetherOcctStatus aether_shape_make_cylinder(
-    double radius, double height, AetherShape** out_shape) {
-    if (out_shape == nullptr) return AETHER_OCCT_INVALID_ARGUMENT;
-    *out_shape = nullptr;
-    if (!valid_positive(radius) || !valid_positive(height))
-        return AETHER_OCCT_INVALID_ARGUMENT;
-    try {
-        TopoDS_Shape shape = BRepPrimAPI_MakeCylinder(radius, height).Shape();
-        auto* result = new (std::nothrow) AetherShape{shape};
-        if (result == nullptr) return AETHER_OCCT_KERNEL_FAILURE;
-        *out_shape = result;
-        return AETHER_OCCT_OK;
-    } catch (...) {
-        return AETHER_OCCT_KERNEL_FAILURE;
-    }
+extern "C" AetherOcctStatus aether_shape_make_cylinder(double r,double h,AetherShape** out){
+ if(!positive(r)||!positive(h)||!out)return AETHER_OCCT_INVALID_ARGUMENT;
+ try{return wrap_shape(BRepPrimAPI_MakeCylinder(r,h).Shape(),out);}catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
 }
-
-extern "C" AetherOcctStatus aether_shape_boolean(
-    const AetherShape* left, const AetherShape* right, int operation,
-    AetherShape** out_shape) {
-    if (left == nullptr || right == nullptr || out_shape == nullptr)
-        return AETHER_OCCT_INVALID_ARGUMENT;
-    *out_shape = nullptr;
-    try {
-        TopoDS_Shape result_shape;
-        if (operation == 0) {
-            BRepAlgoAPI_Fuse operation_builder(left->value, right->value);
-            operation_builder.Build();
-            if (!operation_builder.IsDone()) return AETHER_OCCT_KERNEL_FAILURE;
-            result_shape = operation_builder.Shape();
-        } else if (operation == 1) {
-            BRepAlgoAPI_Cut operation_builder(left->value, right->value);
-            operation_builder.Build();
-            if (!operation_builder.IsDone()) return AETHER_OCCT_KERNEL_FAILURE;
-            result_shape = operation_builder.Shape();
-        } else if (operation == 2) {
-            BRepAlgoAPI_Common operation_builder(left->value, right->value);
-            operation_builder.Build();
-            if (!operation_builder.IsDone()) return AETHER_OCCT_KERNEL_FAILURE;
-            result_shape = operation_builder.Shape();
-        } else {
-            return AETHER_OCCT_INVALID_ARGUMENT;
-        }
-        auto* result = new (std::nothrow) AetherShape{result_shape};
-        if (result == nullptr) return AETHER_OCCT_KERNEL_FAILURE;
-        *out_shape = result;
-        return AETHER_OCCT_OK;
-    } catch (...) {
-        return AETHER_OCCT_KERNEL_FAILURE;
-    }
+extern "C" AetherOcctStatus aether_shape_make_sphere(double r,AetherShape** out){
+ if(!positive(r)||!out)return AETHER_OCCT_INVALID_ARGUMENT;
+ try{return wrap_shape(BRepPrimAPI_MakeSphere(r).Shape(),out);}catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
 }
-
-extern "C" AetherOcctStatus aether_shape_volume(
-    const AetherShape* shape, double* out_volume) {
-    if (shape == nullptr || out_volume == nullptr) return AETHER_OCCT_INVALID_ARGUMENT;
-    *out_volume = 0.0;
-    try {
-        GProp_GProps properties;
-        BRepGProp::VolumeProperties(shape->value, properties);
-        const double volume = properties.Mass();
-        if (!std::isfinite(volume)) return AETHER_OCCT_KERNEL_FAILURE;
-        *out_volume = volume;
-        return AETHER_OCCT_OK;
-    } catch (...) {
-        return AETHER_OCCT_KERNEL_FAILURE;
-    }
+extern "C" AetherOcctStatus aether_shape_make_cone(double r1,double r2,double h,AetherShape** out){
+ if(!std::isfinite(r1)||!std::isfinite(r2)||r1<0||r2<0||(r1==0&&r2==0)||!positive(h)||!out)return AETHER_OCCT_INVALID_ARGUMENT;
+ try{return wrap_shape(BRepPrimAPI_MakeCone(r1,r2,h).Shape(),out);}catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
 }
-
-extern "C" AetherOcctStatus aether_shape_export_step(
-    const AetherShape* shape, const char* utf8_path) {
-    if (shape == nullptr || utf8_path == nullptr || utf8_path[0] == '\0')
-        return AETHER_OCCT_INVALID_ARGUMENT;
-    try {
-        STEPControl_Writer writer;
-        if (writer.Transfer(shape->value, STEPControl_AsIs) != IFSelect_RetDone)
-            return AETHER_OCCT_IO_FAILURE;
-        return writer.Write(utf8_path) == IFSelect_RetDone
-            ? AETHER_OCCT_OK : AETHER_OCCT_IO_FAILURE;
-    } catch (...) {
-        return AETHER_OCCT_IO_FAILURE;
-    }
+extern "C" AetherOcctStatus aether_shape_make_torus(double major,double minor,AetherShape** out){
+ if(!positive(major)||!positive(minor)||minor>=major||!out)return AETHER_OCCT_INVALID_ARGUMENT;
+ try{return wrap_shape(BRepPrimAPI_MakeTorus(major,minor).Shape(),out);}catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
 }
-
-extern "C" void aether_shape_destroy(AetherShape* shape) {
-    delete shape;
+extern "C" AetherOcctStatus aether_shape_make_bspline_surface(const double* xyz,uint32_t nu,uint32_t nv,uint32_t du,uint32_t dv,AetherShape** out){
+ if(!xyz||!out||nu<2||nv<2||du<1||dv<1||du>=nu||dv>=nv||nu>256||nv>256)return AETHER_OCCT_INVALID_ARGUMENT;
+ try{
+  TColgp_Array2OfPnt poles(1,(Standard_Integer)nu,1,(Standard_Integer)nv);
+  for(uint32_t u=0;u<nu;++u)for(uint32_t v=0;v<nv;++v){
+   const size_t i=((size_t)u*nv+v)*3; double x=xyz[i],y=xyz[i+1],z=xyz[i+2];
+   if(!std::isfinite(x)||!std::isfinite(y)||!std::isfinite(z))return AETHER_OCCT_INVALID_ARGUMENT;
+   poles.SetValue((Standard_Integer)u+1,(Standard_Integer)v+1,gp_Pnt(x,y,z));
+  }
+  auto make_knots=[](uint32_t n,uint32_t degree,TColStd_Array1OfReal& knots,TColStd_Array1OfInteger& mults){
+   const uint32_t internal=n-degree-1; Standard_Integer idx=1;
+   knots.SetValue(idx,0.0); mults.SetValue(idx++, (Standard_Integer)degree+1);
+   for(uint32_t k=1;k<=internal;++k){knots.SetValue(idx,(double)k/(internal+1));mults.SetValue(idx++,1);}
+   knots.SetValue(idx,1.0);mults.SetValue(idx,(Standard_Integer)degree+1);
+  };
+  const uint32_t ku=nu-du+1,kv=nv-dv+1;
+  TColStd_Array1OfReal knots_u(1,(Standard_Integer)ku),knots_v(1,(Standard_Integer)kv);
+  TColStd_Array1OfInteger mults_u(1,(Standard_Integer)ku),mults_v(1,(Standard_Integer)kv);
+  make_knots(nu,du,knots_u,mults_u); make_knots(nv,dv,knots_v,mults_v);
+  Handle(Geom_BSplineSurface) surface=new Geom_BSplineSurface(poles,knots_u,knots_v,mults_u,mults_v,(Standard_Integer)du,(Standard_Integer)dv,Standard_False,Standard_False);
+  TopoDS_Shape face=BRepBuilderAPI_MakeFace(surface,1.0e-7).Shape();
+  return wrap_shape(face,out);
+ }catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
 }
+extern "C" AetherOcctStatus aether_shape_boolean(const AetherShape* a,const AetherShape* b,int op,AetherShape** out){
+ if(!a||!b||!out)return AETHER_OCCT_INVALID_ARGUMENT;
+ try{TopoDS_Shape result;
+  if(op==0){BRepAlgoAPI_Fuse f(a->value,b->value);f.Build();if(!f.IsDone())return AETHER_OCCT_KERNEL_FAILURE;result=f.Shape();}
+  else if(op==1){BRepAlgoAPI_Cut c(a->value,b->value);c.Build();if(!c.IsDone())return AETHER_OCCT_KERNEL_FAILURE;result=c.Shape();}
+  else if(op==2){BRepAlgoAPI_Common c(a->value,b->value);c.Build();if(!c.IsDone())return AETHER_OCCT_KERNEL_FAILURE;result=c.Shape();}
+  else return AETHER_OCCT_INVALID_ARGUMENT;
+  if(!BRepCheck_Analyzer(result).IsValid())return AETHER_OCCT_INVALID_TOPOLOGY;
+  return wrap_shape(result,out);
+ }catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
+}
+extern "C" AetherOcctStatus aether_shape_fillet(const AetherShape* shape,double radius,AetherShape** out){
+ if(!shape||!out||!positive(radius))return AETHER_OCCT_INVALID_ARGUMENT;
+ try{BRepFilletAPI_MakeFillet fillet(shape->value);TopExp_Explorer it(shape->value,TopAbs_EDGE);
+  for(;it.More();it.Next())fillet.Add(radius,TopoDS::Edge(it.Current()));
+  fillet.Build();if(!fillet.IsDone())return AETHER_OCCT_KERNEL_FAILURE;
+  TopoDS_Shape result=fillet.Shape();if(!BRepCheck_Analyzer(result).IsValid())return AETHER_OCCT_INVALID_TOPOLOGY;
+  return wrap_shape(result,out);
+ }catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
+}
+extern "C" AetherOcctStatus aether_shape_volume(const AetherShape* s,double* out){
+ if(!s||!out)return AETHER_OCCT_INVALID_ARGUMENT;*out=0;
+ try{GProp_GProps p;BRepGProp::VolumeProperties(s->value,p);double v=p.Mass();if(!std::isfinite(v))return AETHER_OCCT_KERNEL_FAILURE;*out=v;return AETHER_OCCT_OK;}catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
+}
+extern "C" AetherOcctStatus aether_shape_area(const AetherShape* s,double* out){
+ if(!s||!out)return AETHER_OCCT_INVALID_ARGUMENT;*out=0;
+ try{GProp_GProps p;BRepGProp::SurfaceProperties(s->value,p);double v=p.Mass();if(!std::isfinite(v))return AETHER_OCCT_KERNEL_FAILURE;*out=v;return AETHER_OCCT_OK;}catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
+}
+extern "C" AetherOcctStatus aether_shape_is_valid(const AetherShape* s,int* out){
+ if(!s||!out)return AETHER_OCCT_INVALID_ARGUMENT;
+ try{*out=BRepCheck_Analyzer(s->value).IsValid()?1:0;return AETHER_OCCT_OK;}catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
+}
+extern "C" AetherOcctStatus aether_shape_export_step(const AetherShape* s,const char* path){
+ if(!s||!path||!*path)return AETHER_OCCT_INVALID_ARGUMENT;
+ try{STEPControl_Writer w;if(w.Transfer(s->value,STEPControl_AsIs)!=IFSelect_RetDone)return AETHER_OCCT_IO_FAILURE;return w.Write(path)==IFSelect_RetDone?AETHER_OCCT_OK:AETHER_OCCT_IO_FAILURE;}catch(...){return AETHER_OCCT_IO_FAILURE;}
+}
+extern "C" AetherOcctStatus aether_shape_import_step(const char* path,AetherShape** out){
+ if(!path||!*path||!out)return AETHER_OCCT_INVALID_ARGUMENT;*out=nullptr;
+ try{STEPControl_Reader r;if(r.ReadFile(path)!=IFSelect_RetDone)return AETHER_OCCT_IO_FAILURE;if(r.TransferRoots()<=0)return AETHER_OCCT_IO_FAILURE;TopoDS_Shape s=r.OneShape();if(s.IsNull())return AETHER_OCCT_IO_FAILURE;return wrap_shape(s,out);}catch(...){return AETHER_OCCT_IO_FAILURE;}
+}
+extern "C" void aether_shape_destroy(AetherShape* s){delete s;}
