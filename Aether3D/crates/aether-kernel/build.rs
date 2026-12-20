@@ -1,8 +1,12 @@
+use std::path::Path;
+
 fn main() {
     println!("cargo:rerun-if-changed=../../native/occt/CMakeLists.txt");
     println!("cargo:rerun-if-changed=../../native/occt/src/aether_occt.cpp");
     println!("cargo:rerun-if-changed=../../native/occt/include/aether_occt.h");
-    if std::env::var_os("CARGO_FEATURE_OCCT").is_none() { return; }
+    if std::env::var_os("CARGO_FEATURE_OCCT").is_none() {
+        return;
+    }
 
     let target = std::env::var("TARGET").unwrap_or_default();
     let mut config = cmake::Config::new("../../native/occt");
@@ -26,7 +30,6 @@ fn main() {
     }
     let dst = config.build();
     println!("cargo:rustc-link-search=native={}/lib", dst.display());
-    println!("cargo:rustc-link-lib=static=aether_occt_bridge");
 
     let metadata = dst.join("share/aether_occt_link.txt");
     let link_data = std::fs::read_to_string(&metadata)
@@ -37,8 +40,26 @@ fn main() {
                 println!("cargo:rustc-link-search=native={value}");
             }
         } else if let Some(value) = line.strip_prefix("LIB=") {
-            if value.starts_with('/') || value.ends_with(".a") || value.ends_with(".so") {
-                println!("cargo:rustc-link-arg={value}");
+            let path = Path::new(value);
+            if path.is_absolute() {
+                if let Some(parent) = path.parent() {
+                    println!("cargo:rustc-link-search=native={}", parent.display());
+                }
+                let filename = path.file_name().and_then(|n| n.to_str()).unwrap_or(value);
+                let (kind, name) = if let Some(stem) = filename.strip_prefix("lib") {
+                    if let Some(end) = stem.find(".so") {
+                        ("dylib", &stem[..end])
+                    } else if let Some(name) = stem.strip_suffix(".a") {
+                        ("static", name)
+                    } else if let Some(name) = stem.strip_suffix(".dylib") {
+                        ("dylib", name)
+                    } else {
+                        ("dylib", stem)
+                    }
+                } else {
+                    ("dylib", filename)
+                };
+                println!("cargo:rustc-link-lib={kind}={name}");
             } else if target.contains("android") {
                 println!("cargo:rustc-link-lib=static={value}");
             } else {
@@ -46,15 +67,18 @@ fn main() {
             }
         }
     }
+
+    println!("cargo:rustc-link-lib=static=aether_occt_bridge");
     if target.contains("android") {
         println!("cargo:rustc-link-lib=static=c++_static");
+        println!("cargo:rustc-link-lib=dylib=z");
+        println!("cargo:rustc-link-lib=dylib=dl");
+        println!("cargo:rustc-link-lib=dylib=log");
+        println!("cargo:rustc-link-lib=dylib=android");
+        println!("cargo:rustc-link-lib=dylib=m");
     } else if target.contains("apple") {
         println!("cargo:rustc-link-lib=dylib=c++");
     } else {
         println!("cargo:rustc-link-lib=dylib=stdc++");
-    }
-    if target.contains("linux") {
-        println!("cargo:rustc-link-arg=-Wl,-rpath,/usr/lib");
-        println!("cargo:rustc-link-arg=-Wl,-rpath,/usr/lib/x86_64-linux-gnu");
     }
 }
