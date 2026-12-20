@@ -34,6 +34,8 @@
 #include <gp_Pnt.hxx>
 #include <cmath>
 #include <new>
+#include <vector>
+#include <algorithm>
 
 struct AetherShape { TopoDS_Shape value; };
 namespace {
@@ -136,7 +138,8 @@ extern "C" AetherOcctStatus aether_shape_tessellate(const AetherShape* s,double 
   *out_v=v;*out_vn=vertices.size()/3;*out_t=t;*out_tn=triangles.size()/3;return AETHER_OCCT_OK;
  }catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
 }
-extern "C" void aether_free_buffer(void* buffer){delete[] static_cast<unsigned char*>(buffer);}
+extern "C" void aether_free_vertices(double* buffer){delete[] buffer;}
+extern "C" void aether_free_triangles(uint32_t* buffer){delete[] buffer;}
 extern "C" AetherOcctStatus aether_shape_volume(const AetherShape* s,double* out){
  if(!s||!out)return AETHER_OCCT_INVALID_ARGUMENT;*out=0.0;
  try{GProp_GProps p;BRepGProp::VolumeProperties(s->value,p);double v=p.Mass();if(!std::isfinite(v))return AETHER_OCCT_KERNEL_FAILURE;*out=v;return AETHER_OCCT_OK;}catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
