@@ -124,6 +124,20 @@ impl BrepShape {
             poles_xyz.as_ptr(),u_count,v_count,u_degree,v_degree,u_knots.as_ptr(),u_multiplicities.as_ptr(),
             u_knots.len(),v_knots.as_ptr(),v_multiplicities.as_ptr(),v_knots.len(),weights_ptr,out)})
     }
+    /// Extrudes a planar face or wire along an exact 3D vector.
+    pub fn extrude(&self,vector:Vec3)->Result<Self,BrepError>{
+        Self::from_call(|out|unsafe{native::aether_shape_extrude(self.ptr(),vector.x,vector.y,vector.z,out)})
+    }
+    /// Revolves a profile around the world Z axis by an angle in radians.
+    pub fn revolve_z(&self,angle_radians:f64)->Result<Self,BrepError>{
+        Self::from_call(|out|unsafe{native::aether_shape_revolve_z(self.ptr(),angle_radians,out)})
+    }
+    /// Creates a solid loft through closed polygon sections with equal point counts.
+    pub fn loft(sections:&[Vec<Vec3>])->Result<Self,BrepError>{
+        if sections.len()<2||sections[0].len()<3||sections.iter().any(|s|s.len()!=sections[0].len()||s.iter().any(|p|!p.is_finite())){return Err(BrepError::InvalidArgument)}
+        let flattened:Vec<f64>=sections.iter().flat_map(|s|s.iter().flat_map(|p|[p.x,p.y,p.z])).collect();
+        Self::from_call(|out|unsafe{native::aether_shape_make_loft(flattened.as_ptr(),sections.len(),sections[0].len(),out)})
+    }
     /// Performs exact OCCT fuse, cut or common.
     pub fn boolean(&self,other:&Self,op:BooleanOp)->Result<Self,BrepError>{
         Self::from_call(|out|unsafe{native::aether_shape_boolean(self.ptr(),other.ptr(),op as i32,out)})
