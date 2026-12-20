@@ -63,6 +63,7 @@ fn main() -> Result<(), slint::PlatformError> {
     let selected: Rc<RefCell<Option<ObjectId>>> = Rc::new(RefCell::new(None));
     let meshes: MeshStore = Rc::new(RefCell::new(HashMap::new()));
     let camera = Rc::new(RefCell::new(Viewport::default()));
+    let drag_origin: Rc<RefCell<Option<(f32, f32)>>> = Rc::new(RefCell::new(None));
     refresh_scene_list(&window, &document);
     refresh_viewport(&window, &document, &meshes, &camera);
 
@@ -288,6 +289,27 @@ fn main() -> Result<(), slint::PlatformError> {
             let result={let doc=doc.borrow();doc.objects().nth(index as usize).map(|object|(object.id,object.name.clone()))};
             if let Some(ui)=ui.upgrade(){if let Some((id,name))=result{*selected_id.borrow_mut()=Some(id);ui.set_selected_object(name.into());ui.set_status_text("Scene object selected".into());}else{ui.set_status_text("Scene selection is no longer available".into());}}
         });
+    }
+
+
+    {
+        let origin=Rc::clone(&drag_origin);
+        window.on_begin_orbit(move |x,y| { *origin.borrow_mut()=Some((x,y)); });
+    }
+    {
+        let ui=window.as_weak(); let origin=Rc::clone(&drag_origin);
+        let doc=Rc::clone(&document); let store=Rc::clone(&meshes); let view=Rc::clone(&camera);
+        window.on_drag_orbit(move |x,y| {
+            let delta={let mut previous=origin.borrow_mut();if let Some((px,py))=*previous{*previous=Some((x,y));Some((x-px,y-py))}else{*previous=Some((x,y));None}};
+            if let Some((dx,dy))=delta {
+                {let mut v=view.borrow_mut();v.yaw+=f64::from(dx)*0.012;v.pitch=(v.pitch+f64::from(dy)*0.012).clamp(-1.45,1.45);}
+                if let Some(ui)=ui.upgrade(){refresh_viewport(&ui,&doc,&store,&view);}
+            }
+        });
+    }
+    {
+        let origin=Rc::clone(&drag_origin);
+        window.on_end_orbit(move || { *origin.borrow_mut()=None; });
     }
 
     window.run()
