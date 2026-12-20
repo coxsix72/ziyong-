@@ -178,7 +178,8 @@ mod tests {
         let instance=MeshInstance{mesh:&mesh,translation:Vec3::new(0.0,0.0,0.0),rotation:Vec3::new(0.0,0.0,0.0),scale:Vec3::new(1.0,1.0,1.0),color:[80,160,220]};
         assert_eq!(pick(view,&[instance],160.0,124.8),Some(0));
     }
-\n    #[test] fn renders_visible_depth_buffered_cube() {
+
+    #[test] fn renders_visible_depth_buffered_cube() {
         let mesh=cuboid(2.0,2.0,2.0).expect("cube");
         let view=Viewport{width:320,height:240,..Viewport::default()};
         let frame=render(view,&[MeshInstance{mesh:&mesh,translation:Vec3::new(0.0,0.0,0.0),rotation:Vec3::new(0.0,0.0,0.0),scale:Vec3::new(1.0,1.0,1.0),color:[65,160,230]}]);
