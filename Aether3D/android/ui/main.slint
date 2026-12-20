@@ -13,6 +13,10 @@ export component AndroidWindow inherits Window {
     callback add-exact-sphere();
     callback boolean-cut();
     callback fillet-last();
+    callback chamfer-last();
+    callback extrude-last();
+    callback revolve-last();
+    callback make-nurbs-patch();
     callback export-step();
     callback solve-sketch();
     callback delete-last();
@@ -45,6 +49,28 @@ export component AndroidWindow inherits Window {
                 Button { text: "Sphere"; clicked => { root.add-sphere(); } }
                 Button { text: "Cylinder"; clicked => { root.add-cylinder(); } }
                 Button { text: "Delete"; clicked => { root.delete-last(); } }
+            }
+        }
+        Rectangle {
+            height: 58px; background: #102039;
+            HorizontalLayout {
+                padding: 6px; spacing: 5px;
+                Button { text: "B-Rep Box"; clicked => { root.add-exact-box(); } }
+                Button { text: "B-Rep Sphere"; clicked => { root.add-exact-sphere(); } }
+                Button { text: "Exact Cut"; clicked => { root.boolean-cut(); } }
+                Button { text: "Fillet"; clicked => { root.fillet-last(); } }
+                Button { text: "Chamfer"; clicked => { root.chamfer-last(); } }
+            }
+        }
+        Rectangle {
+            height: 58px; background: #102039;
+            HorizontalLayout {
+                padding: 6px; spacing: 5px;
+                Button { text: "Extrude"; clicked => { root.extrude-last(); } }
+                Button { text: "Revolve"; clicked => { root.revolve-last(); } }
+                Button { text: "NURBS"; clicked => { root.make-nurbs-patch(); } }
+                Button { text: "STEP Out"; clicked => { root.export-step(); } }
+                Button { text: "Solve"; clicked => { root.solve-sketch(); } }
             }
         }
         Rectangle {
