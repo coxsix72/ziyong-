@@ -48,6 +48,9 @@ export component MainWindow inherits Window {
     callback fit-all();
     callback create-exact-box();
     callback create-exact-sphere();
+    callback create-exact-nurbs();
+    callback fillet-selected();
+    callback chamfer-selected();
     callback exact-boolean-cut();
     callback export-exact-step(path: string);
 
@@ -72,7 +75,7 @@ export component MainWindow inherits Window {
         }
 
         Rectangle {
-            height: 158px;
+            height: 190px;
             background: #0d1727;
             VerticalLayout {
                 padding: 6px;
@@ -123,6 +126,14 @@ export component MainWindow inherits Window {
                     Button { text: "Boolean Cut"; clicked => { root.exact-boolean-cut(); } }
                     Button { text: "Export STEP"; clicked => { root.export-exact-step(root.mesh-path); } }
                     Text { text: "OCCT kernel"; color: #86a6ca; font-size: 10px; vertical-alignment: center; }
+                }
+                HorizontalLayout {
+                    spacing: 7px;
+                    Text { text: "SURFACES / EDGE TOOLS"; color: #62d9b0; font-size: 10px; vertical-alignment: center; }
+                    Button { text: "NURBS Patch"; clicked => { root.create-exact-nurbs(); } }
+                    Button { text: "Fillet"; clicked => { root.fillet-selected(); } }
+                    Button { text: "Chamfer"; clicked => { root.chamfer-selected(); } }
+                    Text { text: "Exact face & edge operations"; color: #86a6ca; font-size: 10px; vertical-alignment: center; }
                 }
             }
         }
