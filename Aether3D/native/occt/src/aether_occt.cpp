@@ -7,6 +7,9 @@
 #include <BRepFilletAPI_MakeFillet.hxx>
 #include <BRepGProp.hxx>
 #include <BRepBuilderAPI_MakeFace.hxx>
+#include <BRepBuilderAPI_Transform.hxx>
+#include <gp_Trsf.hxx>
+#include <gp_Vec.hxx>
 #include <BRepPrimAPI_MakeBox.hxx>
 #include <BRepMesh_IncrementalMesh.hxx>
 #include <BRep_Tool.hxx>
@@ -87,6 +90,10 @@ extern "C" AetherOcctStatus aether_shape_make_bspline_surface(const double* xyz,
   TopoDS_Shape face=BRepBuilderAPI_MakeFace(surface,1.0e-7).Shape();
   return wrap_shape(face,out);
  }catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
+}
+extern "C" AetherOcctStatus aether_shape_translate(const AetherShape* shape,double dx,double dy,double dz,AetherShape** out){
+ if(!shape||!out||!std::isfinite(dx)||!std::isfinite(dy)||!std::isfinite(dz))return AETHER_OCCT_INVALID_ARGUMENT;
+ try{gp_Trsf transform;transform.SetTranslation(gp_Vec(dx,dy,dz));BRepBuilderAPI_Transform moved(shape->value,transform,Standard_True);return wrap_shape(moved.Shape(),out);}catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
 }
 extern "C" AetherOcctStatus aether_shape_boolean(const AetherShape* a,const AetherShape* b,int op,AetherShape** out){
  if(!a||!b||!out)return AETHER_OCCT_INVALID_ARGUMENT;
