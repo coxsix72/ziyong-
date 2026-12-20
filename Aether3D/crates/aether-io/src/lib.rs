@@ -1,7 +1,5 @@
-//! Dependency-free mesh interchange exporters.
-
+//! Mesh interchange importers and exporters.
 use aether_mesh::TriangleMesh;
-
 
 /// Errors returned while parsing a Wavefront OBJ mesh.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -14,21 +12,6 @@ pub enum ImportError {
     NoGeometry,
     /// Parsed geometry failed triangle-mesh validation.
     InvalidGeometry(String),
-
-    #[test]
-    fn obj_import_triangulates_polygon_and_supports_negative_indices() {
-        let input = "v 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\nf -4 -3 -2 -1\n";
-        let mesh = from_obj(input).expect("valid OBJ");
-        assert_eq!(mesh.vertices().len(), 4);
-        assert_eq!(mesh.triangles().len(), 2);
-    }
-
-    #[test]
-    fn obj_import_rejects_out_of_range_face_indices() {
-        let input = "v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 9\n";
-        assert_eq!(from_obj(input), Err(ImportError::InvalidIndex(4)));
-    }
-
 }
 
 /// Imports polygonal geometry from Wavefront OBJ text.
@@ -81,9 +64,7 @@ pub enum ExportError {
 
 /// Exports a validated triangle mesh as Wavefront OBJ.
 pub fn to_obj(mesh: &TriangleMesh) -> Result<String, ExportError> {
-    if mesh.vertices().len() > u32::MAX as usize {
-        return Err(ExportError::IndexOverflow);
-    }
+    if mesh.vertices().len() > u32::MAX as usize { return Err(ExportError::IndexOverflow); }
     let mut output = String::with_capacity(mesh.vertices().len() * 48 + mesh.triangles().len() * 24);
     output.push_str("# Aether 3D Studio - Wavefront OBJ\n");
     for vertex in mesh.vertices() {
@@ -94,12 +75,8 @@ pub fn to_obj(mesh: &TriangleMesh) -> Result<String, ExportError> {
     }
     for (index, triangle) in mesh.triangles().iter().enumerate() {
         let normal = index + 1;
-        output.push_str(&format!(
-            "f {}//{} {}//{} {}//{}\n",
-            triangle[0] + 1, normal,
-            triangle[1] + 1, normal,
-            triangle[2] + 1, normal,
-        ));
+        output.push_str(&format!("f {}//{} {}//{} {}//{}\n",
+            triangle[0] + 1, normal, triangle[1] + 1, normal, triangle[2] + 1, normal));
     }
     Ok(output)
 }
@@ -108,13 +85,11 @@ pub fn to_obj(mesh: &TriangleMesh) -> Result<String, ExportError> {
 pub fn to_ascii_stl(mesh: &TriangleMesh, solid_name: &str) -> String {
     let name: String = solid_name.chars()
         .map(|ch| if ch.is_ascii_alphanumeric() || ch == '_' || ch == '-' { ch } else { '_' })
-        .take(64)
-        .collect();
+        .take(64).collect();
     let safe_name = if name.is_empty() { "aether_mesh" } else { &name };
     let mut output = format!("solid {safe_name}\n");
     for (triangle, normal) in mesh.triangles().iter().zip(mesh.face_normals()) {
-        output.push_str(&format!("  facet normal {:.9} {:.9} {:.9}\n    outer loop\n",
-            normal.x, normal.y, normal.z));
+        output.push_str(&format!("  facet normal {:.9} {:.9} {:.9}\n    outer loop\n", normal.x, normal.y, normal.z));
         for index in triangle {
             let vertex = mesh.vertices()[*index as usize];
             output.push_str(&format!("      vertex {:.9} {:.9} {:.9}\n", vertex.x, vertex.y, vertex.z));
@@ -133,14 +108,14 @@ mod tests {
 
     fn triangle() -> TriangleMesh {
         TriangleMesh::new(
-            vec![Vec3::new(0.0, 0.0, 0.0), Vec3::new(1.0, 0.0, 0.0), Vec3::new(0.0, 1.0, 0.0)],
-            vec![[0, 1, 2]],
+            vec![Vec3::new(0.0,0.0,0.0),Vec3::new(1.0,0.0,0.0),Vec3::new(0.0,1.0,0.0)],
+            vec![[0,1,2]],
         ).expect("valid triangle")
     }
 
     #[test]
     fn obj_uses_one_based_indices_and_face_normals() {
-        let obj = to_obj(&triangle()).expect("OBJ export");
+        let obj=to_obj(&triangle()).expect("OBJ export");
         assert!(obj.contains("v 1.000000000 0.000000000 0.000000000"));
         assert!(obj.contains("vn 0.000000000 0.000000000 1.000000000"));
         assert!(obj.contains("f 1//1 2//1 3//1"));
@@ -148,9 +123,23 @@ mod tests {
 
     #[test]
     fn stl_sanitizes_solid_name_and_exports_facets() {
-        let stl = to_ascii_stl(&triangle(), "part one");
+        let stl=to_ascii_stl(&triangle(),"part one");
         assert!(stl.starts_with("solid part_one\n"));
-        assert_eq!(stl.matches("facet normal").count(), 1);
+        assert_eq!(stl.matches("facet normal").count(),1);
         assert!(stl.ends_with("endsolid part_one\n"));
+    }
+
+    #[test]
+    fn obj_import_triangulates_polygon_and_supports_negative_indices() {
+        let input="v 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\nf -4 -3 -2 -1\n";
+        let mesh=from_obj(input).expect("valid OBJ");
+        assert_eq!(mesh.vertices().len(),4);
+        assert_eq!(mesh.triangles().len(),2);
+    }
+
+    #[test]
+    fn obj_import_rejects_out_of_range_face_indices() {
+        let input="v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 9\n";
+        assert_eq!(from_obj(input),Err(ImportError::InvalidIndex(4)));
     }
 }
