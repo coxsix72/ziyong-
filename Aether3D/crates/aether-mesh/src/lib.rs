@@ -2,7 +2,7 @@
 
 mod primitives;
 
-pub use primitives::{PrimitiveError, cuboid};
+pub use primitives::{PrimitiveError, cone, cuboid, cylinder, sphere};
 
 use aether_geometry::{Aabb3, GeometryError, Vec3};
 use std::collections::BTreeMap;
