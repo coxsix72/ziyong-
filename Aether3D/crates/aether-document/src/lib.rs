@@ -1,10 +1,12 @@
 //! Document, scene graph, and command history foundation.
 
+use serde::{Deserialize, Serialize};
+
 use aether_core::{ObjectId, Translation3};
 use std::collections::BTreeMap;
 
 /// Persistent object category in a scene.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ObjectKind {
     /// Generic polygon mesh.
     Mesh,
@@ -19,7 +21,7 @@ pub enum ObjectKind {
 }
 
 /// Editable object transform in local coordinates.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct Transform {
     /// Local translation.
     pub translation: Translation3,
@@ -58,7 +60,7 @@ impl Transform {
 }
 
 /// One object in the scene graph.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SceneObject {
     /// Stable document identifier.
     pub id: ObjectId,
@@ -100,7 +102,7 @@ pub enum DocumentError {
 }
 
 /// A scene document with deterministic object ordering and stable identifiers.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SceneDocument {
     objects: BTreeMap<ObjectId, SceneObject>,
     next_id: u64,
