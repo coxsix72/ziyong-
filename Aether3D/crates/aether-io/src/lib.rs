@@ -80,6 +80,37 @@ pub fn from_ascii_stl(input: &str) -> Result<TriangleMesh, ImportError> {
     TriangleMesh::new(vertices,triangles).map_err(|error|ImportError::InvalidGeometry(format!("{error:?}")))
 }
 
+
+/// Imports either binary or ASCII STL data and welds identical vertex positions.
+pub fn from_stl_bytes(bytes: &[u8]) -> Result<TriangleMesh, ImportError> {
+    if bytes.len() >= 84 {
+        let count=u32::from_le_bytes([bytes[80],bytes[81],bytes[82],bytes[83]]) as usize;
+        let expected=84usize.checked_add(count.checked_mul(50).ok_or(ImportError::NoGeometry)?).ok_or(ImportError::NoGeometry)?;
+        if count>0 && expected<=bytes.len() {
+            use std::collections::HashMap;
+            let mut vertices=Vec::new();
+            let mut triangles=Vec::with_capacity(count);
+            let mut lookup:HashMap<(u64,u64,u64),u32>=HashMap::new();
+            for face in 0..count {
+                let start=84+face*50;
+                let mut triangle=[0u32;3];
+                for corner in 0..3 {
+                    let offset=start+12+corner*12;
+                    let read=|i:usize|f32::from_le_bytes([bytes[i],bytes[i+1],bytes[i+2],bytes[i+3]]) as f64;
+                    let p=aether_geometry::Vec3::new(read(offset),read(offset+4),read(offset+8));
+                    if !p.is_finite(){return Err(ImportError::InvalidLine(face+1));}
+                    let key=((if p.x==0.0{0.0}else{p.x}).to_bits(),(if p.y==0.0{0.0}else{p.y}).to_bits(),(if p.z==0.0{0.0}else{p.z}).to_bits());
+                    triangle[corner]=*lookup.entry(key).or_insert_with(||{let id=vertices.len() as u32;vertices.push(p);id});
+                }
+                triangles.push(triangle);
+            }
+            return TriangleMesh::new(vertices,triangles).map_err(|e|ImportError::InvalidGeometry(format!("{e:?}")));
+        }
+    }
+    let text=std::str::from_utf8(bytes).map_err(|_|ImportError::NoGeometry)?;
+    from_ascii_stl(text)
+}
+
 /// Supported interchange export failures.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ExportError {
@@ -138,6 +169,21 @@ mod tests {
         ).expect("valid triangle")
     }
 
+
+
+    #[test]
+    fn binary_stl_import_reads_little_endian_facets() {
+        let mut bytes=vec![0u8;134];
+        bytes[80..84].copy_from_slice(&1u32.to_le_bytes());
+        let points=[[0.0f32,0.0,0.0],[1.0,0.0,0.0],[0.0,1.0,0.0]];
+        for (i,p) in points.iter().enumerate() {
+            let offset=96+i*12;
+            for (axis,value) in p.iter().enumerate() { bytes[offset+axis*4..offset+axis*4+4].copy_from_slice(&value.to_le_bytes()); }
+        }
+        let mesh=from_stl_bytes(&bytes).expect("binary STL");
+        assert_eq!(mesh.vertices().len(),3);
+        assert_eq!(mesh.triangles().len(),1);
+    }
 
     #[test]
     fn ascii_stl_round_trip_welds_shared_vertices() {
