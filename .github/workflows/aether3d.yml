@@ -207,6 +207,25 @@ jobs:
           echo "AETHER_OCCT_EXPECT_TKDE=ON" >> "$GITHUB_ENV"
           echo "Android OCCT toolkit directory: $OCCT_LIBRARY_DIR"
           find "$OCCT_LIBRARY_DIR" -maxdepth 1 -type f -name 'libTKDE*.a' -print
+      - name: Create temporary Android release signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          KEYSTORE="$RUNNER_TEMP/aether3d-ci-release.keystore"
+          STORE_PASSWORD="$(openssl rand -hex 24)"
+          keytool -genkeypair -v \
+            -keystore "$KEYSTORE" \
+            -storetype JKS \
+            -storepass "$STORE_PASSWORD" \
+            -keypass "$STORE_PASSWORD" \
+            -alias aether3d-ci \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Aether3D CI Build,O=Aether3D,C=US" \
+            -noprompt
+          test -s "$KEYSTORE"
+          echo "CARGO_APK_RELEASE_KEYSTORE=$KEYSTORE" >> "$GITHUB_ENV"
+          echo "CARGO_APK_RELEASE_KEYSTORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "Temporary CI signing keystore created and verified."
       - name: Build installable Aether 3D APK with exact B-rep kernel
         working-directory: Aether3D/android
         run: cargo apk2 build --target aarch64-linux-android --lib --release --features occt
