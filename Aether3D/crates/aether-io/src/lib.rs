@@ -14,6 +14,21 @@ pub enum ImportError {
     NoGeometry,
     /// Parsed geometry failed triangle-mesh validation.
     InvalidGeometry(String),
+
+    #[test]
+    fn obj_import_triangulates_polygon_and_supports_negative_indices() {
+        let input = "v 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\nf -4 -3 -2 -1\n";
+        let mesh = from_obj(input).expect("valid OBJ");
+        assert_eq!(mesh.vertices().len(), 4);
+        assert_eq!(mesh.triangles().len(), 2);
+    }
+
+    #[test]
+    fn obj_import_rejects_out_of_range_face_indices() {
+        let input = "v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 9\n";
+        assert_eq!(from_obj(input), Err(ImportError::InvalidIndex(4)));
+    }
+
 }
 
 /// Imports polygonal geometry from Wavefront OBJ text.
