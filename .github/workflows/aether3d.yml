@@ -176,7 +176,7 @@ jobs:
             -DBUILD_DOC_Overview=OFF -DBUILD_DOC_RefMan=OFF -DBUILD_GTEST=OFF
       - name: Build and install Open CASCADE Android libraries
         run: |
-          cmake --build occt-build --parallel 2
+          cmake --build occt-build --parallel 4
           cmake --install occt-build
           OCCT_CONFIG="$(find "$GITHUB_WORKSPACE/occt-install" -name OpenCASCADEConfig.cmake -print -quit)"
           test -n "$OCCT_CONFIG"
