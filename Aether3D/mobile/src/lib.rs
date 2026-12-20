@@ -114,5 +114,5 @@ pub fn android_main(app:slint::android::AndroidApp){
 }
 
 #[cfg(not(target_os="android"))]
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn aether_mobile_entry(){}
