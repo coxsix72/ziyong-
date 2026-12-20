@@ -1,0 +1,73 @@
+import { Button } from "std-widgets.slint";
+export component AndroidWindow inherits Window {
+    title: "Aether 3D Studio";
+    background: #07111f;
+    in-out property <image> viewport-image;
+    in-out property <string> status-text: "Aether 3D ready";
+    in-out property <int> object-count: 0;
+    callback add-cube();
+    callback add-sphere();
+    callback add-cylinder();
+    callback delete-last();
+    callback undo-command();
+    callback redo-command();
+    callback orbit-left();
+    callback orbit-right();
+    callback zoom-in();
+    callback zoom-out();
+    callback reset-view();
+    callback begin-orbit(x:float,y:float);
+    callback drag-orbit(x:float,y:float);
+    callback end-orbit();
+    VerticalLayout {
+        spacing: 0px;
+        Rectangle {
+            height: 52px; background: #101e31;
+            HorizontalLayout {
+                padding: 12px; spacing: 8px;
+                Text { text: "◈ AETHER 3D"; color: #f2f7ff; font-size: 18px; font-weight: 700; vertical-alignment: center; }
+                Rectangle { background: transparent; }
+                Text { text: root.object-count + " OBJECTS"; color: #6eddbb; font-size: 11px; vertical-alignment: center; }
+            }
+        }
+        Rectangle {
+            height: 58px; background: #0d1a2c;
+            HorizontalLayout {
+                padding: 6px; spacing: 6px;
+                Button { text: "+ Cube"; clicked => { root.add-cube(); } }
+                Button { text: "Sphere"; clicked => { root.add-sphere(); } }
+                Button { text: "Cylinder"; clicked => { root.add-cylinder(); } }
+                Button { text: "Delete"; clicked => { root.delete-last(); } }
+            }
+        }
+        Rectangle {
+            background: #07111f;
+            Image { source: root.viewport-image; image-fit: contain; width: 100%; height: 100%; }
+            TouchArea {
+                width: 100%; height: 100%;
+                pointer-event(event) => {
+                    if (event.kind == PointerEventKind.down) { root.begin-orbit(self.mouse-x / 1px, self.mouse-y / 1px); }
+                    if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) { root.end-orbit(); }
+                }
+                moved => { root.drag-orbit(self.mouse-x / 1px, self.mouse-y / 1px); }
+            }
+        }
+        Rectangle {
+            height: 64px; background: #0d1a2c;
+            HorizontalLayout {
+                padding: 7px; spacing: 6px;
+                Button { text: "↶ Undo"; clicked => { root.undo-command(); } }
+                Button { text: "↷ Redo"; clicked => { root.redo-command(); } }
+                Button { text: "◀"; clicked => { root.orbit-left(); } }
+                Button { text: "▶"; clicked => { root.orbit-right(); } }
+                Button { text: "＋"; clicked => { root.zoom-in(); } }
+                Button { text: "－"; clicked => { root.zoom-out(); } }
+                Button { text: "Fit"; clicked => { root.reset-view(); } }
+            }
+        }
+        Rectangle {
+            height: 38px; background: #050c16;
+            Text { text: root.status-text; color: #72d8b4; font-size: 11px; vertical-alignment: center; horizontal-alignment: center; }
+        }
+    }
+}
