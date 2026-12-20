@@ -8,6 +8,7 @@ export component MainWindow inherits Window {
 
     in-out property <image> viewport-image;
     in-out property <int> object-count: 0;
+    in-out property <[string]> object-names: [];
     in-out property <string> selected-object: "No object selected";
     in-out property <string> status-text: "Ready · Aether document initialized";
     in-out property <string> history-text: "No operations yet";
@@ -17,6 +18,7 @@ export component MainWindow inherits Window {
     callback add-cone();
     callback move-selected(dx: float, dy: float, dz: float);
     callback rotate-selected(axis: int);
+    callback select-object(index: int);
     callback delete-selected();
     callback undo-command();
     callback redo-command();
@@ -85,6 +87,7 @@ export component MainWindow inherits Window {
                     Text { text: "    ◈  Aether Document"; color: #8fa9c9; font-size: 12px; }
                     Rectangle { height: 1px; background: #273950; }
                     Text { text: "OBJECTS"; color: #6885a9; font-size: 10px; }
+                    for object-name[index] in root.object-names: Button { text: object-name; clicked => { root.select-object(index); } }
                     Text { text: "    ◇  " + root.selected-object; color: #e4f1ff; font-size: 12px; wrap: word-wrap; }
                     Text { text: "    Total objects: " + root.object-count; color: #7f9bbb; font-size: 11px; }
                     Rectangle { background: transparent; }
