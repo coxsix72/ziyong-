@@ -4,7 +4,7 @@
 #include <BRepAlgoAPI_Cut.hxx>
 #include <BRepAlgoAPI_Fuse.hxx>
 #include <BRepCheck_Analyzer.hxx>
-#include <BRepFilletAPI_MakeFillet.hxx>
+#include <BRepFilletAPI_MakeFillet.hxx>\n#include <BRepFilletAPI_MakeChamfer.hxx>\n#include <BRepPrimAPI_MakePrism.hxx>\n#include <BRepPrimAPI_MakeRevol.hxx>
 #include <BRepGProp.hxx>
 #include <BRepBuilderAPI_MakeFace.hxx>
 #include <BRepBuilderAPI_Transform.hxx>
@@ -25,7 +25,7 @@
 #include <TColgp_Array2OfPnt.hxx>
 #include <TColStd_Array1OfReal.hxx>
 #include <TColStd_Array1OfInteger.hxx>
-#include <TopExp_Explorer.hxx>
+#include <TopExp_Explorer.hxx>\n#include <TopExp.hxx>\n#include <TopTools_IndexedDataMapOfShapeListOfShape.hxx>\n#include <TopTools_ListOfShape.hxx>\n#include <gp_Ax1.hxx>\n#include <gp_Dir.hxx>
 #include <Poly_Triangulation.hxx>
 #include <TopLoc_Location.hxx>
 #include <TopAbs_Orientation.hxx>
@@ -67,14 +67,14 @@ extern "C" AetherOcctStatus aether_shape_make_torus(double major,double minor,Ae
  if(!positive(major)||!positive(minor)||minor>=major||!out)return AETHER_OCCT_INVALID_ARGUMENT;
  try{return wrap_shape(BRepPrimAPI_MakeTorus(major,minor).Shape(),out);}catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
 }
-extern "C" AetherOcctStatus aether_shape_make_bspline_surface(const double* xyz,uint32_t nu,uint32_t nv,uint32_t du,uint32_t dv,AetherShape** out){
+extern "C" AetherOcctStatus aether_shape_make_bspline_surface(const double* xyz,const double* weights,uint32_t nu,uint32_t nv,uint32_t du,uint32_t dv,AetherShape** out){
  if(!xyz||!out||nu<2||nv<2||du<1||dv<1||du>=nu||dv>=nv||nu>256||nv>256)return AETHER_OCCT_INVALID_ARGUMENT;
  try{
-  TColgp_Array2OfPnt poles(1,(Standard_Integer)nu,1,(Standard_Integer)nv);
+  TColgp_Array2OfPnt poles(1,(Standard_Integer)nu,1,(Standard_Integer)nv);\n  TColStd_Array2OfReal pole_weights(1,(Standard_Integer)nu,1,(Standard_Integer)nv);
   for(uint32_t u=0;u<nu;++u)for(uint32_t v=0;v<nv;++v){
    const size_t i=((size_t)u*nv+v)*3; double x=xyz[i],y=xyz[i+1],z=xyz[i+2];
    if(!std::isfinite(x)||!std::isfinite(y)||!std::isfinite(z))return AETHER_OCCT_INVALID_ARGUMENT;
-   poles.SetValue((Standard_Integer)u+1,(Standard_Integer)v+1,gp_Pnt(x,y,z));
+   const double weight=weights?weights[(size_t)u*nv+v]:1.0;if(!std::isfinite(weight)||weight<=0.0)return AETHER_OCCT_INVALID_ARGUMENT;\n   poles.SetValue((Standard_Integer)u+1,(Standard_Integer)v+1,gp_Pnt(x,y,z));pole_weights.SetValue((Standard_Integer)u+1,(Standard_Integer)v+1,weight);
   }
   auto make_knots=[](uint32_t n,uint32_t degree,TColStd_Array1OfReal& knots,TColStd_Array1OfInteger& mults){
    const uint32_t internal=n-degree-1; Standard_Integer idx=1;
@@ -86,7 +86,7 @@ extern "C" AetherOcctStatus aether_shape_make_bspline_surface(const double* xyz,
   TColStd_Array1OfReal knots_u(1,(Standard_Integer)ku),knots_v(1,(Standard_Integer)kv);
   TColStd_Array1OfInteger mults_u(1,(Standard_Integer)ku),mults_v(1,(Standard_Integer)kv);
   make_knots(nu,du,knots_u,mults_u); make_knots(nv,dv,knots_v,mults_v);
-  Handle(Geom_BSplineSurface) surface=new Geom_BSplineSurface(poles,knots_u,knots_v,mults_u,mults_v,(Standard_Integer)du,(Standard_Integer)dv,Standard_False,Standard_False);
+  Handle(Geom_BSplineSurface) surface=new Geom_BSplineSurface(poles,pole_weights,knots_u,knots_v,mults_u,mults_v,(Standard_Integer)du,(Standard_Integer)dv,Standard_False,Standard_False);
   TopoDS_Shape face=BRepBuilderAPI_MakeFace(surface,1.0e-7).Shape();
   return wrap_shape(face,out);
  }catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
@@ -115,7 +115,24 @@ extern "C" AetherOcctStatus aether_shape_fillet(const AetherShape* shape,double 
   return wrap_shape(result,out);
  }catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
 }
-extern "C" AetherOcctStatus aether_shape_volume(const AetherShape* s,double* out){
+extern "C" AetherOcctStatus aether_shape_chamfer(const AetherShape* shape,double distance,AetherShape** out){
+ if(!shape||!out||!positive(distance))return AETHER_OCCT_INVALID_ARGUMENT;
+ try{TopTools_IndexedDataMapOfShapeListOfShape edge_faces;TopExp::MapShapesAndAncestors(shape->value,TopAbs_EDGE,TopAbs_FACE,edge_faces);
+  BRepFilletAPI_MakeChamfer chamfer(shape->value);
+  for(Standard_Integer i=1;i<=edge_faces.Extent();++i){const TopTools_ListOfShape& faces=edge_faces.FindFromIndex(i);if(faces.IsEmpty())continue;chamfer.Add(distance,TopoDS::Edge(edge_faces.FindKey(i)),TopoDS::Face(faces.First()));}
+  chamfer.Build();if(!chamfer.IsDone())return AETHER_OCCT_KERNEL_FAILURE;TopoDS_Shape result=chamfer.Shape();
+  if(!BRepCheck_Analyzer(result).IsValid())return AETHER_OCCT_INVALID_TOPOLOGY;return wrap_shape(result,out);
+ }catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
+}
+extern "C" AetherOcctStatus aether_shape_extrude(const AetherShape* shape,double dx,double dy,double dz,AetherShape** out){
+ if(!shape||!out||!std::isfinite(dx)||!std::isfinite(dy)||!std::isfinite(dz)||(dx==0&&dy==0&&dz==0))return AETHER_OCCT_INVALID_ARGUMENT;
+ try{BRepPrimAPI_MakePrism prism(shape->value,gp_Vec(dx,dy,dz),Standard_True);prism.Build();if(!prism.IsDone())return AETHER_OCCT_KERNEL_FAILURE;TopoDS_Shape result=prism.Shape();if(!BRepCheck_Analyzer(result).IsValid())return AETHER_OCCT_INVALID_TOPOLOGY;return wrap_shape(result,out);}catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
+}
+extern "C" AetherOcctStatus aether_shape_revolve(const AetherShape* shape,double ox,double oy,double oz,double ax,double ay,double az,double angle,AetherShape** out){
+ if(!shape||!out||!std::isfinite(ox)||!std::isfinite(oy)||!std::isfinite(oz)||!std::isfinite(ax)||!std::isfinite(ay)||!std::isfinite(az)||!std::isfinite(angle)||(ax==0&&ay==0&&az==0)||angle==0||std::abs(angle)>6.283185307179586)return AETHER_OCCT_INVALID_ARGUMENT;
+ try{BRepPrimAPI_MakeRevol revol(shape->value,gp_Ax1(gp_Pnt(ox,oy,oz),gp_Dir(ax,ay,az)),angle,Standard_True);revol.Build();if(!revol.IsDone())return AETHER_OCCT_KERNEL_FAILURE;TopoDS_Shape result=revol.Shape();if(!BRepCheck_Analyzer(result).IsValid())return AETHER_OCCT_INVALID_TOPOLOGY;return wrap_shape(result,out);}catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
+}
+\nextern "C" AetherOcctStatus aether_shape_volume(const AetherShape* s,double* out){
  if(!s||!out)return AETHER_OCCT_INVALID_ARGUMENT;*out=0;
  try{GProp_GProps p;BRepGProp::VolumeProperties(s->value,p);double v=p.Mass();if(!std::isfinite(v))return AETHER_OCCT_KERNEL_FAILURE;*out=v;return AETHER_OCCT_OK;}catch(...){return AETHER_OCCT_KERNEL_FAILURE;}
 }
