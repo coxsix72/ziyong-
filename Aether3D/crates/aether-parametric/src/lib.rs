@@ -1,5 +1,8 @@
 //! Parametric feature graph and deterministic dependency evaluation.
 
+pub mod sketch;
+pub use sketch::{Constraint as SketchConstraint, Point2, PointId, Sketch, SolveError, SolveReport};
+
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 /// Stable identifier for a parametric feature.
