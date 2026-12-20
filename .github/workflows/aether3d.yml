@@ -180,7 +180,7 @@ jobs:
           BRIDGE=$(find Aether3D/desktop/target/release/build -path '*/out/lib/libaether_occt_bridge.so' -print -quit)
           test -n "$BRIDGE"
           cp "$BRIDGE" dist/lib/
-          ldd "$BRIDGE" | awk '/=> \\// {print $3} /^\\// {print $1}' | sort -u | while read -r dep; do
+          ldd "$BRIDGE" | awk '$2 == "=>" {print $3} $1 ~ /^\// {print $1}' | sort -u | while read -r dep; do
             case "$dep" in */libc.so*|*/libm.so*|*/libdl.so*|*/libpthread.so*|*/librt.so*|*/libgcc_s.so*|*/libstdc++.so*|*/ld-linux*) ;; *) cp -L "$dep" dist/lib/ ;; esac
           done
       - name: Package macOS binary
