@@ -79,6 +79,8 @@ fn main() -> Result<(), slint::PlatformError> {
     let selected: Rc<RefCell<Option<ObjectId>>> = Rc::new(RefCell::new(None));
     let meshes: MeshStore = Rc::new(RefCell::new(HashMap::new()));
     let camera = Rc::new(RefCell::new(Viewport::default()));
+    #[cfg(feature = "occt")]
+    let exact_shapes: Rc<RefCell<Vec<aether_brep::BrepShape>>> = Rc::new(RefCell::new(Vec::new()));
     let drag_origin: Rc<RefCell<Option<(f32, f32)>>> = Rc::new(RefCell::new(None));
     refresh_scene_list(&window, &document);
     refresh_viewport(&window, &document, &meshes, &camera);
@@ -572,6 +574,47 @@ fn main() -> Result<(), slint::PlatformError> {
             }
         });
     }
+
+    #[cfg(feature = "occt")]
+    {
+        let ui=window.as_weak(); let shapes=Rc::clone(&exact_shapes);
+        window.on_create_exact_box(move||{
+            let result=(||{let shape=aether_brep::BrepShape::make_box(20.0,20.0,20.0)?;let volume=shape.volume()?;let valid=shape.is_valid()?;shapes.borrow_mut().push(shape);Ok::<(f64,bool),aether_brep::BrepError>((volume,valid))})();
+            if let Some(ui)=ui.upgrade(){match result{Ok((v,valid))=>ui.set_status_text(format!("OCCT exact box · volume {v:.3} mm³ · valid {valid}").into()),Err(e)=>ui.set_status_text(format!("OCCT box failed: {e}").into())}}
+        });
+    }
+    #[cfg(not(feature = "occt"))]
+    window.on_create_exact_box({let ui=window.as_weak();move||if let Some(ui)=ui.upgrade(){ui.set_status_text("Build with --features occt and install Open CASCADE to enable exact solids".into());}});
+    #[cfg(feature = "occt")]
+    {
+        let ui=window.as_weak(); let shapes=Rc::clone(&exact_shapes);
+        window.on_create_exact_sphere(move||{
+            let result=(||{let shape=aether_brep::BrepShape::make_sphere(10.0)?;let volume=shape.volume()?;shapes.borrow_mut().push(shape);Ok::<f64,aether_brep::BrepError>(volume)})();
+            if let Some(ui)=ui.upgrade(){match result{Ok(v)=>ui.set_status_text(format!("OCCT exact sphere · volume {v:.3} mm³").into()),Err(e)=>ui.set_status_text(format!("OCCT sphere failed: {e}").into())}}
+        });
+    }
+    #[cfg(not(feature = "occt"))]
+    window.on_create_exact_sphere({let ui=window.as_weak();move||if let Some(ui)=ui.upgrade(){ui.set_status_text("Exact sphere requires the OCCT-enabled desktop build".into());}});
+    #[cfg(feature = "occt")]
+    {
+        let ui=window.as_weak(); let shapes=Rc::clone(&exact_shapes);
+        window.on_exact_boolean_cut(move||{
+            let result=(||{let mut list=shapes.borrow_mut();if list.len()<2{return Err(aether_brep::BrepError::InvalidArgument)}let right=list.pop().ok_or(aether_brep::BrepError::KernelFailure)?;let left=list.pop().ok_or(aether_brep::BrepError::KernelFailure)?;let cut=left.boolean(&right,aether_brep::BooleanOp::Difference)?;let volume=cut.volume()?;let valid=cut.is_valid()?;list.push(cut);Ok::<(f64,bool),aether_brep::BrepError>((volume,valid))})();
+            if let Some(ui)=ui.upgrade(){match result{Ok((v,valid))=>ui.set_status_text(format!("Exact Boolean Difference · volume {v:.3} mm³ · valid {valid}").into()),Err(e)=>ui.set_status_text(format!("Boolean cut failed: {e} · create two exact bodies first").into())}}
+        });
+    }
+    #[cfg(not(feature = "occt"))]
+    window.on_exact_boolean_cut({let ui=window.as_weak();move||if let Some(ui)=ui.upgrade(){ui.set_status_text("Exact Boolean is unavailable until the OCCT-enabled build is installed".into());}});
+    #[cfg(feature = "occt")]
+    {
+        let ui=window.as_weak(); let shapes=Rc::clone(&exact_shapes);
+        window.on_export_exact_step(move|path|{
+            let result=(||{let list=shapes.borrow();let shape=list.last().ok_or(aether_brep::BrepError::InvalidArgument)?;shape.export_step(path.as_str())})();
+            if let Some(ui)=ui.upgrade(){match result{Ok(())=>ui.set_status_text(format!("STEP exported: {path}").into()),Err(e)=>ui.set_status_text(format!("STEP export failed: {e}").into())}}
+        });
+    }
+    #[cfg(not(feature = "occt"))]
+    window.on_export_exact_step({let ui=window.as_weak();move|_|if let Some(ui)=ui.upgrade(){ui.set_status_text("STEP export requires the OCCT-enabled desktop build".into());}});
 
     window.run()
 }
