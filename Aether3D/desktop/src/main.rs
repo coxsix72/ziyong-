@@ -320,7 +320,7 @@ fn main() -> Result<(), slint::PlatformError> {
         window.on_save_project(move |path| {
             let result=(||{
                 let document=doc.borrow().clone();
-                let mesh_map=store.borrow().iter().map(|(id,mesh)|(*id,mesh.clone())).collect();
+                let mesh_map=store.borrow().iter().filter(|(id,_)|document.get(**id).is_some()).map(|(id,mesh)|(*id,mesh.clone())).collect();
                 let project=ProjectFile::new(document,mesh_map).map_err(|e|format!("{e:?}"))?;
                 let bytes=project.encode().map_err(|e|format!("{e:?}"))?;
                 std::fs::write(path.as_str(),bytes).map_err(|e|e.to_string())?;
