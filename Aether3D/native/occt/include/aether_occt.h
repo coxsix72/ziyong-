@@ -31,7 +31,10 @@ AETHER_OCCT_API AetherOcctStatus aether_shape_make_bspline_surface(
     uint32_t degree_u,uint32_t degree_v,AetherShape** out_shape);
 AETHER_OCCT_API AetherOcctStatus aether_shape_translate(const AetherShape* shape,double dx,double dy,double dz,AetherShape** out_shape);
 AETHER_OCCT_API AetherOcctStatus aether_shape_boolean(const AetherShape* left,const AetherShape* right,int operation,AetherShape** out_shape);
-AETHER_OCCT_API AetherOcctStatus aether_shape_fillet(const AetherShape* shape,double radius,AetherShape** out_shape);\nAETHER_OCCT_API AetherOcctStatus aether_shape_chamfer(const AetherShape* shape,double distance,AetherShape** out_shape);\nAETHER_OCCT_API AetherOcctStatus aether_shape_extrude(const AetherShape* shape,double dx,double dy,double dz,AetherShape** out_shape);\nAETHER_OCCT_API AetherOcctStatus aether_shape_revolve(const AetherShape* shape,double ox,double oy,double oz,double ax,double ay,double az,double angle,AetherShape** out_shape);
+AETHER_OCCT_API AetherOcctStatus aether_shape_fillet(const AetherShape* shape,double radius,AetherShape** out_shape);
+AETHER_OCCT_API AetherOcctStatus aether_shape_chamfer(const AetherShape* shape,double distance,AetherShape** out_shape);
+AETHER_OCCT_API AetherOcctStatus aether_shape_extrude(const AetherShape* shape,double dx,double dy,double dz,AetherShape** out_shape);
+AETHER_OCCT_API AetherOcctStatus aether_shape_revolve(const AetherShape* shape,double ox,double oy,double oz,double ax,double ay,double az,double angle,AetherShape** out_shape);
 AETHER_OCCT_API AetherOcctStatus aether_shape_volume(const AetherShape* shape,double* out_volume);
 AETHER_OCCT_API AetherOcctStatus aether_shape_area(const AetherShape* shape,double* out_area);
 AETHER_OCCT_API AetherOcctStatus aether_shape_is_valid(const AetherShape* shape,int* out_valid);
