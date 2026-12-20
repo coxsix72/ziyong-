@@ -84,6 +84,38 @@ pub fn cone(radius: f64, height: f64, segments: u32) -> Result<TriangleMesh, Pri
     TriangleMesh::new(vertices,triangles).map_err(PrimitiveError::InvalidMesh)
 }
 
+
+/// Creates a closed torus centered at the origin with its symmetry axis on Z.
+pub fn torus(major_radius: f64, minor_radius: f64, major_segments: u32, minor_segments: u32) -> Result<TriangleMesh, PrimitiveError> {
+    if !major_radius.is_finite() || !minor_radius.is_finite() || major_radius <= 0.0 || minor_radius <= 0.0 || minor_radius >= major_radius || major_segments < 3 || minor_segments < 3 || major_segments > 2048 || minor_segments > 2048 {
+        return Err(PrimitiveError::InvalidDimension);
+    }
+    let mut vertices = Vec::with_capacity(major_segments as usize * minor_segments as usize);
+    for i in 0..major_segments {
+        let theta = std::f64::consts::TAU * i as f64 / major_segments as f64;
+        let (st, ct) = theta.sin_cos();
+        for j in 0..minor_segments {
+            let phi = std::f64::consts::TAU * j as f64 / minor_segments as f64;
+            let (sp, cp) = phi.sin_cos();
+            let radial = major_radius + minor_radius * cp;
+            vertices.push(Vec3::new(radial * ct, radial * st, minor_radius * sp));
+        }
+    }
+    let mut triangles = Vec::with_capacity(major_segments as usize * minor_segments as usize * 2);
+    for i in 0..major_segments {
+        let ni = (i + 1) % major_segments;
+        for j in 0..minor_segments {
+            let nj = (j + 1) % minor_segments;
+            let a = i * minor_segments + j;
+            let b = ni * minor_segments + j;
+            let c = ni * minor_segments + nj;
+            let d = i * minor_segments + nj;
+            triangles.extend([[a, b, c], [a, c, d]]);
+        }
+    }
+    TriangleMesh::new(vertices, triangles).map_err(PrimitiveError::InvalidMesh)
+}
+
 /// Creates a closed UV sphere centered at the origin.
 pub fn sphere(radius: f64, segments: u32, rings: u32) -> Result<TriangleMesh, PrimitiveError> {
     if !radius.is_finite() || radius <= 0.0 || segments < 3 || rings < 2 || segments > 1024 || rings > 1024 {
@@ -112,6 +144,7 @@ pub fn sphere(radius: f64, segments: u32, rings: u32) -> Result<TriangleMesh, Pr
 #[cfg(test)]
 mod primitive_tests {
     use super::*;
+    #[test] fn torus_is_closed_manifold() { let mesh=torus(2.0,0.5,32,16).expect("torus"); let t=mesh.topology_report(); assert_eq!(t.boundary_edges,0); assert_eq!(t.non_manifold_edges,0); }
     #[test] fn standard_solids_are_closed_manifolds() {
         for mesh in [cylinder(1.0,2.0,24).expect("cylinder"), cone(1.0,2.0,24).expect("cone"), sphere(1.0,24,12).expect("sphere")] {
             let topology=mesh.topology_report();
