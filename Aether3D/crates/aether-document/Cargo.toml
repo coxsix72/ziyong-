@@ -11,3 +11,7 @@ aether-geometry = { path = "../aether-geometry" }
 
 [lints]
 workspace = true
+
+[dependencies]
+aether-core = { path = "../aether-core" }
+serde.workspace = true
