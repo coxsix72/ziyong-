@@ -54,7 +54,7 @@ jobs:
             -DBUILD_MODULE_ModelingAlgorithms=ON -DBUILD_MODULE_Mesh=ON -DBUILD_MODULE_DETools=OFF \
             -DUSE_TK=OFF -DUSE_FREETYPE=OFF -DUSE_OPENGL=OFF -DUSE_GLES2=OFF -DUSE_XLIB=OFF \
             -DUSE_TBB=OFF -DUSE_VTK=OFF -DUSE_FREEIMAGE=OFF -DUSE_RAPIDJSON=OFF -DUSE_DRACO=OFF \
-            -DUSE_FFMPEG=OFF -DUSE_OPENVR=OFF -DUSE_EIGEN=OFF -DBUILD_USE_VCPKG=OFF -DBUILD_YACCLEX=ON
+            -DUSE_FFMPEG=OFF -DUSE_OPENVR=OFF -DUSE_EIGEN=OFF -DBUILD_USE_VCPKG=OFF -DBUILD_YACCLEX=ON -DFLEX_INCLUDE_DIR=/usr/include
           cmake --build "$RUNNER_TEMP/occt-build" --target install --parallel 4
           echo "AETHER_OCCT_ANDROID_PREFIX=$RUNNER_TEMP/occt-android" >> "$GITHUB_ENV"
       - uses: dtolnay/rust-toolchain@stable
