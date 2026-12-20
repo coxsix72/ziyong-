@@ -78,21 +78,21 @@ fn launch()->Result<(),slint::PlatformError>{
         let weak=ui.as_weak();let s=scene.clone();let c=camera.clone();let sel=selected.clone();let exact=exact_shapes.clone();
         ui.on_add_exact_box(move||{
             let result=(||{let shape=BrepShape::make_box(20.0,20.0,20.0)?;let mesh=shape.tessellate(0.15,0.45)?;let volume=shape.volume()?;exact.borrow_mut().push(shape);Ok::<(TriangleMesh,f64),aether_brep::BrepError>((mesh,volume))})();
-            if let Some(ui)=weak.upgrade(){match result{Ok((mesh,volume))=>{add_mesh(&ui,&s,&c,&sel,"Exact_Box",Ok(mesh));ui.set_status_text(format!("OCCT exact box · volume {volume:.2} mm³").into());},Err(e)=>ui.set_status_text(format!("Exact box failed: {e}").into())}}
+            if let Some(ui)=weak.upgrade(){match result{Ok((mesh,volume))=>{add_mesh(&ui,&s,&c,&sel,"Exact_Box",Ok::<TriangleMesh,aether_mesh::PrimitiveError>(mesh));ui.set_status_text(format!("OCCT exact box · volume {volume:.2} mm³").into());},Err(e)=>ui.set_status_text(format!("Exact box failed: {e}").into())}}
         });
     }
     {
         let weak=ui.as_weak();let s=scene.clone();let c=camera.clone();let sel=selected.clone();let exact=exact_shapes.clone();
         ui.on_add_exact_sphere(move||{
             let result=(||{let shape=BrepShape::make_sphere(10.0)?;let mesh=shape.tessellate(0.15,0.45)?;let volume=shape.volume()?;exact.borrow_mut().push(shape);Ok::<(TriangleMesh,f64),aether_brep::BrepError>((mesh,volume))})();
-            if let Some(ui)=weak.upgrade(){match result{Ok((mesh,volume))=>{add_mesh(&ui,&s,&c,&sel,"Exact_Sphere",Ok(mesh));ui.set_status_text(format!("OCCT exact sphere · volume {volume:.2} mm³").into());},Err(e)=>ui.set_status_text(format!("Exact sphere failed: {e}").into())}}
+            if let Some(ui)=weak.upgrade(){match result{Ok((mesh,volume))=>{add_mesh(&ui,&s,&c,&sel,"Exact_Sphere",Ok::<TriangleMesh,aether_mesh::PrimitiveError>(mesh));ui.set_status_text(format!("OCCT exact sphere · volume {volume:.2} mm³").into());},Err(e)=>ui.set_status_text(format!("Exact sphere failed: {e}").into())}}
         });
     }
     {
         let weak=ui.as_weak();let s=scene.clone();let c=camera.clone();let sel=selected.clone();let exact=exact_shapes.clone();
         ui.on_exact_boolean_cut(move||{
             let result=(||{let list=exact.borrow();if list.len()<2{return Err(aether_brep::BrepError::InvalidArgument)}let count=list.len();let cut=list[count-2].boolean(&list[count-1],BooleanOp::Difference)?;drop(list);let mesh=cut.tessellate(0.15,0.45)?;let volume=cut.volume()?;let valid=cut.is_valid()?;let mut list=exact.borrow_mut();list.truncate(count-2);list.push(cut);Ok::<(TriangleMesh,f64,bool),aether_brep::BrepError>((mesh,volume,valid))})();
-            if let Some(ui)=weak.upgrade(){match result{Ok((mesh,volume,valid))=>{add_mesh(&ui,&s,&c,&sel,"Exact_Cut",Ok(mesh));ui.set_status_text(format!("OCCT exact Boolean Cut · {volume:.2} mm³ · valid {valid}").into());},Err(e)=>ui.set_status_text(format!("Exact Boolean Cut failed: {e} · create two exact solids first").into())}}
+            if let Some(ui)=weak.upgrade(){match result{Ok((mesh,volume,valid))=>{add_mesh(&ui,&s,&c,&sel,"Exact_Cut",Ok::<TriangleMesh,aether_mesh::PrimitiveError>(mesh));ui.set_status_text(format!("OCCT exact Boolean Cut · {volume:.2} mm³ · valid {valid}").into());},Err(e)=>ui.set_status_text(format!("Exact Boolean Cut failed: {e} · create two exact solids first").into())}}
         });
     }
     {
