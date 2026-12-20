@@ -56,7 +56,7 @@ jobs:
         run: cargo clippy --workspace --all-targets
       - name: Create clean source archive
         if: runner.os == 'Linux'
-        run: git archive --format=zip --output "$RUNNER_TEMP/Aether3D-source.zip" HEAD Aether3D
+        run: cd Aether3D && zip -qr "$RUNNER_TEMP/Aether3D-source.zip" . -x "*/target/*" "target/*" "*/.git/*" ".git/*" ".git"
       - name: Upload source package
         if: runner.os == 'Linux'
         uses: actions/upload-artifact@v4
