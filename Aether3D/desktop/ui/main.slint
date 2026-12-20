@@ -42,6 +42,7 @@ export component MainWindow inherits Window {
     callback zoom-out();
     callback view-front();
     callback view-top();
+    callback fit-all();
 
     VerticalLayout {
         spacing: 0px;
@@ -135,6 +136,7 @@ export component MainWindow inherits Window {
                             Text { text: "Perspective · shaded"; color: #6885a9; font-size: 11px; vertical-alignment: center; }
                             Button { text: "Front"; clicked => { root.view-front(); } }
                             Button { text: "Top"; clicked => { root.view-top(); } }
+                            Button { text: "Fit All"; clicked => { root.fit-all(); } }
                             Rectangle { background: transparent; }
                             Text { text: "XYZ  |  mm  |  Grid"; color: #6e8db3; font-size: 10px; vertical-alignment: center; }
                         }
