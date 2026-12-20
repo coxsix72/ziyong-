@@ -16,6 +16,7 @@ aether-geometry = { path = "../crates/aether-geometry" }
 aether-io = { path = "../crates/aether-io" }
 aether-mesh = { path = "../crates/aether-mesh" }
 aether-project = { path = "../crates/aether-project" }
+aether-parametric = { path = "../crates/aether-parametric" }
 aether-render = { path = "../crates/aether-render" }
 aether-brep = { path = "../crates/aether-brep", optional = true }
 
