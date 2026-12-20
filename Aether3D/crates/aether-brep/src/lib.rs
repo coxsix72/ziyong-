@@ -167,6 +167,43 @@ mod tests {
   assert!(b.is_valid().expect("validity"));
   assert!((b.volume().expect("volume")-24.0).abs()<1e-7);
  }
+
+ #[test] fn exact_nurbs_patch_tessellates(){
+  let mut poles=Vec::new();
+  for u in 0..4 { for v in 0..4 {
+   let x=u as f64*10.0;let y=v as f64*10.0;
+   let z=2.0*(std::f64::consts::PI*u as f64/3.0).sin()*(std::f64::consts::PI*v as f64/3.0).sin();
+   poles.extend([x,y,z]);
+  }}
+  let surface=BrepShape::make_nurbs_surface(&poles,4,4,3,3,&[0.0,1.0],&[4,4],&[0.0,1.0],&[4,4],None).expect("cubic NURBS face");
+  assert!(surface.is_valid().expect("NURBS validity"));
+  let mesh=surface.tessellate(0.1,0.35).expect("surface tessellation");
+  assert!(!mesh.triangles().is_empty());
+ }
+ #[test] fn exact_fillet_and_chamfer_produce_valid_shapes(){
+  let block=BrepShape::make_box(10.0,10.0,10.0).expect("block");
+  let fillet=block.fillet_all_edges(0.5).expect("fillet");
+  assert!(fillet.is_valid().expect("fillet validity"));
+  let chamfer=block.chamfer_all_edges(0.5).expect("chamfer");
+  assert!(chamfer.is_valid().expect("chamfer validity"));
+ }
+ #[test] fn step_round_trip_preserves_exact_volume(){
+  let path=std::env::temp_dir().join(format!("aether-occt-{}.step",std::process::id()));
+  let block=BrepShape::make_box(3.0,4.0,5.0).expect("box");
+  block.export_step(&path).expect("STEP export");
+  let loaded=BrepShape::import_step(&path).expect("STEP import");
+  assert!(loaded.is_valid().expect("STEP validity"));
+  assert!((loaded.volume().expect("STEP volume")-60.0).abs()<1.0e-6);
+  let _=std::fs::remove_file(path);
+ }
+ #[test] fn exact_cone_and_torus_are_supported(){
+  let cone=BrepShape::make_cone(5.0,1.0,8.0).expect("cone");
+  let torus=BrepShape::make_torus(8.0,2.0).expect("torus");
+  assert!(cone.is_valid().expect("cone validity"));
+  assert!(torus.is_valid().expect("torus validity"));
+  assert!(cone.volume().expect("cone volume")>0.0);
+  assert!(torus.volume().expect("torus volume")>0.0);
+ }
  #[test] fn exact_boolean_subtraction(){
   let a=BrepShape::make_box(10.0,10.0,10.0).expect("base");
   let b=BrepShape::make_box(5.0,10.0,10.0).expect("tool");
