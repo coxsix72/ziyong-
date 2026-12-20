@@ -14,7 +14,7 @@ default = []
 occt = ["aether-kernel/occt"]
 
 [dependencies]
-slint = { version = "1.19.1", default-features = false, features = ["std", "backend-android-activity-06", "renderer-software"] }
+slint = { version = "1.19.1", default-features = false, features = ["std", "backend-android-activity-06", "renderer-software", "compat-1-18"] }
 aether-geometry = { path = "../crates/aether-geometry" }
 aether-mesh = { path = "../crates/aether-mesh" }
 aether-render = { path = "../crates/aether-render" }
