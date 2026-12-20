@@ -207,10 +207,20 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libwayland-dev libegl1-mesa-dev libfontconfig1-dev libfreetype6-dev
+      - name: Install Open CASCADE for Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libocct-data-exchange-dev
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
       - name: Build optimized desktop application
-        run: cargo build --release --manifest-path Aether3D/desktop/Cargo.toml
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            cargo build --release --features occt --manifest-path Aether3D/desktop/Cargo.toml
+          else
+            cargo build --release --manifest-path Aether3D/desktop/Cargo.toml
+          fi
       - name: Package Linux binary
         if: runner.os == 'Linux'
         run: |
