@@ -16,6 +16,3 @@ aether-mesh = { path = "../aether-mesh" }
 
 [build-dependencies]
 cmake = "0.1"
-
-[lints]
-workspace = true
