@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 mod primitives;
 
-pub use primitives::{PrimitiveError, cone, cuboid, cylinder, sphere, torus};
+pub use primitives::{PrimitiveError, cone, cuboid, cylinder, extrude_convex_polygon, sphere, torus};
 
 use aether_geometry::{Aabb3, GeometryError, Vec3};
 use std::collections::BTreeMap;
