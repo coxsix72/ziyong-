@@ -2,35 +2,69 @@ slint::include_modules!();
 
 use aether_core::ObjectId;
 use aether_document::{Command, History, ObjectKind, SceneDocument, SceneObject, Transform};
-use std::{cell::RefCell, rc::Rc};
+use aether_geometry::Vec3;
+use aether_mesh::{TriangleMesh, cuboid};
+use aether_render::{MeshInstance, Viewport, render};
+use std::{cell::RefCell, collections::HashMap, rc::Rc};
+
+type MeshStore = Rc<RefCell<HashMap<ObjectId, TriangleMesh>>>;
+
+fn refresh_viewport(
+    ui: &MainWindow,
+    document: &Rc<RefCell<SceneDocument>>,
+    meshes: &MeshStore,
+    camera: &Rc<RefCell<Viewport>>,
+) {
+    let doc = document.borrow();
+    let store = meshes.borrow();
+    let instances: Vec<MeshInstance<'_>> = doc.objects().filter_map(|object| {
+        if !object.visible { return None; }
+        let mesh = store.get(&object.id)?;
+        let t = object.transform;
+        Some(MeshInstance {
+            mesh,
+            translation: Vec3::new(t.translation.x, t.translation.y, t.translation.z),
+            rotation: Vec3::new(t.rotation.x, t.rotation.y, t.rotation.z),
+            scale: Vec3::new(t.scale.x, t.scale.y, t.scale.z),
+            color: [67, 151, 220],
+        })
+    }).collect();
+    let view = *camera.borrow();
+    let pixels = render(view, &instances);
+    let buffer = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(
+        &pixels, view.width, view.height,
+    );
+    ui.set_viewport_image(slint::Image::from_rgba8(buffer));
+}
 
 fn main() -> Result<(), slint::PlatformError> {
     let window = MainWindow::new()?;
     let document = Rc::new(RefCell::new(SceneDocument::new()));
     let history = Rc::new(RefCell::new(History::new()));
     let selected: Rc<RefCell<Option<ObjectId>>> = Rc::new(RefCell::new(None));
+    let meshes: MeshStore = Rc::new(RefCell::new(HashMap::new()));
+    let camera = Rc::new(RefCell::new(Viewport::default()));
+    refresh_viewport(&window, &document, &meshes, &camera);
 
     {
         let ui = window.as_weak();
         let doc = Rc::clone(&document);
         let undo = Rc::clone(&history);
         let selected_id = Rc::clone(&selected);
+        let mesh_store = Rc::clone(&meshes);
+        let view = Rc::clone(&camera);
         window.on_add_cube(move || {
             let result = (|| {
                 let mut doc = doc.borrow_mut();
                 let id = doc.allocate_id().map_err(|e| format!("{e:?}"))?;
                 let object = SceneObject {
-                    id,
-                    name: format!("Cube_{:03}", id.get()),
-                    kind: ObjectKind::Solid,
-                    transform: Transform::default(),
-                    parent: None,
-                    visible: true,
-                    locked: false,
+                    id, name: format!("Cube_{:03}", id.get()), kind: ObjectKind::Solid,
+                    transform: Transform::default(), parent: None, visible: true, locked: false,
                 };
                 let name = object.name.clone();
                 undo.borrow_mut().execute(&mut doc, Command::AddObject(object))
                     .map_err(|e| format!("{e:?}"))?;
+                mesh_store.borrow_mut().insert(id, cuboid(2.0, 2.0, 2.0).map_err(|e| format!("{e:?}"))?);
                 *selected_id.borrow_mut() = Some(id);
                 Ok::<(usize, String), String>((doc.len(), name))
             })();
@@ -39,8 +73,9 @@ fn main() -> Result<(), slint::PlatformError> {
                     Ok((count, name)) => {
                         ui.set_object_count(count as i32);
                         ui.set_selected_object(name.into());
-                        ui.set_status_text("Cube added to scene document".into());
-                        ui.set_history_text("Add object · committed".into());
+                        ui.set_status_text("Live 3D solid created".into());
+                        ui.set_history_text("Add cube · mesh committed".into());
+                        refresh_viewport(&ui, &doc, &mesh_store, &view);
                     }
                     Err(error) => ui.set_status_text(format!("Add failed: {error}").into()),
                 }
@@ -49,10 +84,9 @@ fn main() -> Result<(), slint::PlatformError> {
     }
 
     {
-        let ui = window.as_weak();
-        let doc = Rc::clone(&document);
-        let undo = Rc::clone(&history);
-        let selected_id = Rc::clone(&selected);
+        let ui = window.as_weak(); let doc = Rc::clone(&document);
+        let undo = Rc::clone(&history); let selected_id = Rc::clone(&selected);
+        let mesh_store = Rc::clone(&meshes); let view = Rc::clone(&camera);
         window.on_delete_selected(move || {
             let id = *selected_id.borrow();
             let Some(id) = id else {
@@ -62,8 +96,7 @@ fn main() -> Result<(), slint::PlatformError> {
             let result = (|| {
                 let mut doc = doc.borrow_mut();
                 let object = doc.get(id).cloned().ok_or_else(|| "selected object no longer exists".to_string())?;
-                undo.borrow_mut().execute(&mut doc, Command::DeleteObject(object))
-                    .map_err(|e| format!("{e:?}"))?;
+                undo.borrow_mut().execute(&mut doc, Command::DeleteObject(object)).map_err(|e| format!("{e:?}"))?;
                 Ok::<usize, String>(doc.len())
             })();
             if let Some(ui) = ui.upgrade() {
@@ -72,8 +105,9 @@ fn main() -> Result<(), slint::PlatformError> {
                         *selected_id.borrow_mut() = None;
                         ui.set_object_count(count as i32);
                         ui.set_selected_object("No object selected".into());
-                        ui.set_status_text("Selected object deleted".into());
+                        ui.set_status_text("Selected solid deleted".into());
                         ui.set_history_text("Delete object · committed".into());
+                        refresh_viewport(&ui, &doc, &mesh_store, &view);
                     }
                     Err(error) => ui.set_status_text(format!("Delete failed: {error}").into()),
                 }
@@ -82,23 +116,18 @@ fn main() -> Result<(), slint::PlatformError> {
     }
 
     {
-        let ui = window.as_weak();
-        let doc = Rc::clone(&document);
-        let history = Rc::clone(&history);
-        let selected_id = Rc::clone(&selected);
+        let ui = window.as_weak(); let doc = Rc::clone(&document);
+        let history = Rc::clone(&history); let selected_id = Rc::clone(&selected);
+        let mesh_store = Rc::clone(&meshes); let view = Rc::clone(&camera);
         window.on_undo_command(move || {
-            let result = {
-                let mut doc = doc.borrow_mut();
-                history.borrow_mut().undo(&mut doc).map(|changed| (changed, doc.len()))
-            };
+            let result = { let mut doc = doc.borrow_mut(); history.borrow_mut().undo(&mut doc).map(|changed| (changed, doc.len())) };
             if let Some(ui) = ui.upgrade() {
                 match result {
                     Ok((true, count)) => {
-                        *selected_id.borrow_mut() = None;
-                        ui.set_object_count(count as i32);
-                        ui.set_selected_object("No object selected".into());
-                        ui.set_status_text("Undo completed".into());
+                        *selected_id.borrow_mut() = None; ui.set_object_count(count as i32);
+                        ui.set_selected_object("No object selected".into()); ui.set_status_text("Undo completed".into());
                         ui.set_history_text("Undo · last command reverted".into());
+                        refresh_viewport(&ui, &doc, &mesh_store, &view);
                     }
                     Ok((false, _)) => ui.set_status_text("Undo stack is empty".into()),
                     Err(error) => ui.set_status_text(format!("Undo failed: {error:?}").into()),
@@ -108,28 +137,74 @@ fn main() -> Result<(), slint::PlatformError> {
     }
 
     {
-        let ui = window.as_weak();
-        let doc = Rc::clone(&document);
-        let history = Rc::clone(&history);
-        let selected_id = Rc::clone(&selected);
+        let ui = window.as_weak(); let doc = Rc::clone(&document);
+        let history = Rc::clone(&history); let selected_id = Rc::clone(&selected);
+        let mesh_store = Rc::clone(&meshes); let view = Rc::clone(&camera);
         window.on_redo_command(move || {
-            let result = {
-                let mut doc = doc.borrow_mut();
-                history.borrow_mut().redo(&mut doc).map(|changed| (changed, doc.len()))
-            };
+            let result = { let mut doc = doc.borrow_mut(); history.borrow_mut().redo(&mut doc).map(|changed| (changed, doc.len())) };
             if let Some(ui) = ui.upgrade() {
                 match result {
                     Ok((true, count)) => {
-                        *selected_id.borrow_mut() = None;
-                        ui.set_object_count(count as i32);
-                        ui.set_selected_object("No object selected".into());
-                        ui.set_status_text("Redo completed".into());
+                        *selected_id.borrow_mut() = None; ui.set_object_count(count as i32);
+                        ui.set_selected_object("No object selected".into()); ui.set_status_text("Redo completed".into());
                         ui.set_history_text("Redo · command reapplied".into());
+                        refresh_viewport(&ui, &doc, &mesh_store, &view);
                     }
                     Ok((false, _)) => ui.set_status_text("Redo stack is empty".into()),
                     Err(error) => ui.set_status_text(format!("Redo failed: {error:?}").into()),
                 }
             }
+        });
+    }
+
+    for (callback, delta) in [
+        (0u8, -0.18f64), (1u8, 0.18f64),
+    ] {
+        let ui = window.as_weak(); let doc = Rc::clone(&document);
+        let store = Rc::clone(&meshes); let view = Rc::clone(&camera);
+        if callback == 0 {
+            window.on_orbit_left(move || {
+                view.borrow_mut().yaw -= delta;
+                if let Some(ui) = ui.upgrade() { refresh_viewport(&ui, &doc, &store, &view); }
+            });
+        } else {
+            window.on_orbit_right(move || {
+                view.borrow_mut().yaw += delta;
+                if let Some(ui) = ui.upgrade() { refresh_viewport(&ui, &doc, &store, &view); }
+            });
+        }
+    }
+
+    for (callback, factor) in [(0u8, 0.82f64), (1u8, 1.22f64)] {
+        let ui = window.as_weak(); let doc = Rc::clone(&document);
+        let store = Rc::clone(&meshes); let view = Rc::clone(&camera);
+        if callback == 0 {
+            window.on_zoom_in(move || {
+                view.borrow_mut().scale = (view.borrow().scale * factor).clamp(0.5, 100.0);
+                if let Some(ui) = ui.upgrade() { refresh_viewport(&ui, &doc, &store, &view); }
+            });
+        } else {
+            window.on_zoom_out(move || {
+                view.borrow_mut().scale = (view.borrow().scale * factor).clamp(0.5, 100.0);
+                if let Some(ui) = ui.upgrade() { refresh_viewport(&ui, &doc, &store, &view); }
+            });
+        }
+    }
+
+    {
+        let ui = window.as_weak(); let doc = Rc::clone(&document);
+        let store = Rc::clone(&meshes); let view = Rc::clone(&camera);
+        window.on_view_front(move || {
+            { let mut v=view.borrow_mut(); v.yaw=0.0; v.pitch=0.0; }
+            if let Some(ui)=ui.upgrade(){refresh_viewport(&ui,&doc,&store,&view);}
+        });
+    }
+    {
+        let ui = window.as_weak(); let doc = Rc::clone(&document);
+        let store = Rc::clone(&meshes); let view = Rc::clone(&camera);
+        window.on_view_top(move || {
+            { let mut v=view.borrow_mut(); v.yaw=0.0; v.pitch=std::f64::consts::FRAC_PI_2-0.01; }
+            if let Some(ui)=ui.upgrade(){refresh_viewport(&ui,&doc,&store,&view);}
         });
     }
 
