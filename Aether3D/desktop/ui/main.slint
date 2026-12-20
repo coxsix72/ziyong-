@@ -31,6 +31,7 @@ export component MainWindow inherits Window {
     callback save-project(path: string);
     callback open-project(path: string);
     callback import-obj(path: string);
+    callback import-stl(path: string);
     callback export-obj(path: string);
     callback export-stl(path: string);
     callback delete-selected();
@@ -86,6 +87,7 @@ export component MainWindow inherits Window {
                 Button { text: "Save"; clicked => { root.save-project(root.project-path); } }
                 Button { text: "Open"; clicked => { root.open-project(root.project-path); } }
                 Button { text: "Import OBJ"; clicked => { root.import-obj(root.project-path); } }
+                Button { text: "Import STL"; clicked => { root.import-stl(root.project-path); } }
                 Button { text: "Export OBJ"; clicked => { root.export-obj(root.project-path); } }
                 Button { text: "Export STL"; clicked => { root.export-stl(root.project-path); } }
                 Button { text: "◀ Orbit"; clicked => { root.orbit-left(); } }
