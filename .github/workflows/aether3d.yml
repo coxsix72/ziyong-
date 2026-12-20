@@ -210,11 +210,23 @@ jobs:
       - name: Build installable Aether 3D APK with exact B-rep kernel
         working-directory: Aether3D/android
         run: cargo apk2 build --target aarch64-linux-android --lib --release --features occt
+      - name: Stage and verify Android APK
+        working-directory: ${{ github.workspace }}
+        shell: bash
+        run: |
+          mkdir -p Aether3D/android/dist
+          echo "Searching workspace build output for APK files..."
+          find Aether3D -type f -name '*.apk' -print
+          APK_PATH="$(find Aether3D -type f -name '*.apk' -print -quit)"
+          test -n "$APK_PATH"
+          cp "$APK_PATH" Aether3D/android/dist/
+          test -s "Aether3D/android/dist/$(basename "$APK_PATH")"
+          echo "Verified APK artifact: Aether3D/android/dist/$(basename "$APK_PATH")"
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
           name: Aether3D-android-arm64-apk
-          path: Aether3D/android/target/release/apk/*.apk
+          path: Aether3D/android/dist/*.apk
           if-no-files-found: error
           retention-days: 14
   desktop-binaries:
