@@ -1,4 +1,4 @@
-//! Exact solid modeling adapter. Enable the `occt` feature and install Open CASCADE to use B-rep operations.
+//! Exact solid modeling adapter. Enable the `occt` feature and install Open CASCADE to use B-rep operations.\n#![deny(unsafe_op_in_unsafe_fn)]
 #[cfg(feature = "occt")]
 mod native;
 
