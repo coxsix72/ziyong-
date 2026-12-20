@@ -7,7 +7,7 @@ use aether_geometry::Vec3;
 use aether_mesh::{TriangleMesh, cone, cuboid, cylinder, extrude_convex_polygon, sphere, torus};
 use aether_render::{MeshInstance, Viewport, pick, render};
 use aether_project::ProjectFile;
-use aether_io::{from_ascii_stl, from_obj, to_ascii_stl, to_obj};
+use aether_io::{from_obj, from_stl_bytes, to_ascii_stl, to_obj};
 use std::{cell::RefCell, collections::HashMap, rc::Rc};
 
 type MeshStore = Rc<RefCell<HashMap<ObjectId, TriangleMesh>>>;
@@ -535,8 +535,8 @@ fn main() -> Result<(), slint::PlatformError> {
         let sel=Rc::clone(&selected); let store=Rc::clone(&meshes); let view=Rc::clone(&camera);
         window.on_import_stl(move |path| {
             let result=(||{
-                let text=std::fs::read_to_string(path.as_str()).map_err(|e|e.to_string())?;
-                let mesh=from_ascii_stl(&text).map_err(|e|format!("{e:?}"))?;
+                let bytes=std::fs::read(path.as_str()).map_err(|e|e.to_string())?;
+                let mesh=from_stl_bytes(&bytes).map_err(|e|format!("{e:?}"))?;
                 add_primitive("STL_Import",mesh,&doc,&hist,&sel,&store)
             })();
             if let Some(ui)=ui.upgrade(){match result{
