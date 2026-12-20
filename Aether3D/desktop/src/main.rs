@@ -6,6 +6,7 @@ use aether_core::Translation3;
 use aether_geometry::Vec3;
 use aether_mesh::{TriangleMesh, cone, cuboid, cylinder, sphere};
 use aether_render::{MeshInstance, Viewport, render};
+use aether_project::ProjectFile;
 use std::{cell::RefCell, collections::HashMap, rc::Rc};
 
 type MeshStore = Rc<RefCell<HashMap<ObjectId, TriangleMesh>>>;
@@ -310,6 +311,47 @@ fn main() -> Result<(), slint::PlatformError> {
     {
         let origin=Rc::clone(&drag_origin);
         window.on_end_orbit(move || { *origin.borrow_mut()=None; });
+    }
+
+
+    {
+        let ui=window.as_weak(); let doc=Rc::clone(&document); let store=Rc::clone(&meshes);
+        window.on_save_project(move |path| {
+            let result=(||{
+                let document=doc.borrow().clone();
+                let mesh_map=store.borrow().iter().map(|(id,mesh)|(*id,mesh.clone())).collect();
+                let project=ProjectFile::new(document,mesh_map).map_err(|e|format!("{e:?}"))?;
+                let bytes=project.encode().map_err(|e|format!("{e:?}"))?;
+                std::fs::write(path.as_str(),bytes).map_err(|e|e.to_string())?;
+                Ok::<(),String>(())
+            })();
+            if let Some(ui)=ui.upgrade(){match result{Ok(())=>ui.set_status_text(format!("Project saved: {path}").into()),Err(e)=>ui.set_status_text(format!("Save failed: {e}").into())}}
+        });
+    }
+    {
+        let ui=window.as_weak(); let doc=Rc::clone(&document); let store=Rc::clone(&meshes);
+        let history=Rc::clone(&history); let selected_id=Rc::clone(&selected);
+        let view=Rc::clone(&camera);
+        window.on_open_project(move |path| {
+            let result=(||{
+                let bytes=std::fs::read(path.as_str()).map_err(|e|e.to_string())?;
+                let project=ProjectFile::decode(&bytes).map_err(|e|format!("{e:?}"))?;
+                Ok::<_,String>(project.into_parts())
+            })();
+            if let Some(ui)=ui.upgrade(){match result{
+                Ok((new_document,new_meshes))=>{
+                    *doc.borrow_mut()=new_document;
+                    *store.borrow_mut()=new_meshes.into_iter().collect();
+                    *history.borrow_mut()=History::new();
+                    *selected_id.borrow_mut()=None;
+                    ui.set_selected_object("No object selected".into());
+                    refresh_scene_list(&ui,&doc);
+                    refresh_viewport(&ui,&doc,&store,&view);
+                    ui.set_status_text(format!("Project opened: {path}").into());
+                }
+                Err(e)=>ui.set_status_text(format!("Open failed: {e}").into())
+            }}
+        });
     }
 
     window.run()
