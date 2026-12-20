@@ -47,6 +47,20 @@ fn refresh_scene_list(ui: &MainWindow, document: &Rc<RefCell<SceneDocument>>) {
     ui.set_object_names(slint::ModelRc::new(slint::VecModel::from(names)));
 }
 
+
+fn world_space_mesh(object: &SceneObject, mesh: &TriangleMesh) -> Result<TriangleMesh, String> {
+    let t = object.transform;
+    let vertices = mesh.vertices().iter().map(|v| {
+        let mut p=Vec3::new(v.x*t.scale.x,v.y*t.scale.y,v.z*t.scale.z);
+        let (sx,cx)=t.rotation.x.sin_cos(); let (sy,cy)=t.rotation.y.sin_cos(); let (sz,cz)=t.rotation.z.sin_cos();
+        p=Vec3::new(p.x,p.y*cx-p.z*sx,p.y*sx+p.z*cx);
+        p=Vec3::new(p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy);
+        p=Vec3::new(p.x*cz-p.y*sz,p.x*sz+p.y*cz,p.z);
+        Vec3::new(p.x+t.translation.x,p.y+t.translation.y,p.z+t.translation.z)
+    }).collect();
+    TriangleMesh::new(vertices,mesh.triangles().to_vec()).map_err(|e|format!("{e:?}"))
+}
+
 fn add_primitive(name: &str, mesh: TriangleMesh, document: &Rc<RefCell<SceneDocument>>, history: &Rc<RefCell<History>>, selected: &Rc<RefCell<Option<ObjectId>>>, meshes: &MeshStore) -> Result<(usize, String), String> {
     let mut doc = document.borrow_mut();
     let id = doc.allocate_id().map_err(|e| format!("{e:?}"))?;
@@ -393,12 +407,14 @@ fn main() -> Result<(), slint::PlatformError> {
 
 
     {
-        let ui=window.as_weak(); let store=Rc::clone(&meshes); let selected_id=Rc::clone(&selected);
+        let ui=window.as_weak(); let store=Rc::clone(&meshes); let selected_id=Rc::clone(&selected); let doc=Rc::clone(&document);
         window.on_export_obj(move |path| {
             let result=(||{
                 let id=(*selected_id.borrow()).ok_or_else(||"Select an object first".to_string())?;
                 let store=store.borrow();let mesh=store.get(&id).ok_or_else(||"Selected object has no mesh".to_string())?;
-                let data=to_obj(mesh).map_err(|e|format!("{e:?}"))?;
+                let object=doc.borrow();let object=object.get(id).ok_or_else(||"Selected object no longer exists".to_string())?;
+                let world=world_space_mesh(object,mesh)?;
+                let data=to_obj(&world).map_err(|e|format!("{e:?}"))?;
                 std::fs::write(path.as_str(),data).map_err(|e|e.to_string())?;
                 Ok::<(),String>(())
             })();
@@ -406,12 +422,14 @@ fn main() -> Result<(), slint::PlatformError> {
         });
     }
     {
-        let ui=window.as_weak(); let store=Rc::clone(&meshes); let selected_id=Rc::clone(&selected);
+        let ui=window.as_weak(); let store=Rc::clone(&meshes); let selected_id=Rc::clone(&selected); let doc=Rc::clone(&document);
         window.on_export_stl(move |path| {
             let result=(||{
                 let id=(*selected_id.borrow()).ok_or_else(||"Select an object first".to_string())?;
                 let store=store.borrow();let mesh=store.get(&id).ok_or_else(||"Selected object has no mesh".to_string())?;
-                let data=to_ascii_stl(mesh,"AetherSolid");
+                let object=doc.borrow();let object=object.get(id).ok_or_else(||"Selected object no longer exists".to_string())?;
+                let world=world_space_mesh(object,mesh)?;
+                let data=to_ascii_stl(&world,"AetherSolid");
                 std::fs::write(path.as_str(),data).map_err(|e|e.to_string())?;
                 Ok::<(),String>(())
             })();
