@@ -4,7 +4,7 @@ use aether_core::ObjectId;
 use aether_document::{Command, History, ObjectKind, SceneDocument, SceneObject, Transform};
 use aether_core::Translation3;
 use aether_geometry::Vec3;
-use aether_mesh::{TriangleMesh, cone, cuboid, cylinder, sphere, torus};
+use aether_mesh::{TriangleMesh, cone, cuboid, cylinder, extrude_convex_polygon, sphere, torus};
 use aether_render::{MeshInstance, Viewport, render};
 use aether_project::ProjectFile;
 use aether_io::{from_obj, to_ascii_stl, to_obj};
@@ -475,6 +475,21 @@ fn main() -> Result<(), slint::PlatformError> {
             if let Some(ui)=ui.upgrade(){match result{
                 Ok(a)=>ui.set_status_text(format!("Area {:.3} mm² · Volume {:.3} mm³ · Watertight: {} · Boundary edges: {}",a.surface_area,a.volume,a.watertight,a.boundary_edges).into()),
                 Err(e)=>ui.set_status_text(format!("Analysis failed: {e}").into())
+            }}
+        });
+    }
+
+
+    {
+        let ui=window.as_weak(); let doc=Rc::clone(&document); let hist=Rc::clone(&history);
+        let sel=Rc::clone(&selected); let store=Rc::clone(&meshes); let view=Rc::clone(&camera);
+        window.on_extrude_profile(move || {
+            let profile=[Vec3::new(-1.0,-1.0,0.0),Vec3::new(1.0,-1.0,0.0),Vec3::new(1.0,1.0,0.0),Vec3::new(-1.0,1.0,0.0)];
+            let result=extrude_convex_polygon(&profile,3.0).map_err(|e|format!("{e:?}"))
+                .and_then(|mesh|add_primitive("Extrusion",mesh,&doc,&hist,&sel,&store));
+            if let Some(ui)=ui.upgrade(){match result{
+                Ok((count,name))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text("Sketch profile extruded · 3.0 mm".into());ui.set_history_text("Extrude sketch · solid committed".into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&store,&view);},
+                Err(e)=>ui.set_status_text(format!("Extrusion failed: {e}").into())
             }}
         });
     }
