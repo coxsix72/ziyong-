@@ -7,6 +7,7 @@ use aether_geometry::Vec3;
 use aether_mesh::{TriangleMesh, cone, cuboid, cylinder, extrude_convex_polygon, sphere, torus};
 use aether_render::{MeshInstance, Viewport, pick, render};
 use aether_project::ProjectFile;
+use aether_parametric::{solve_sketch, Point2, SketchConstraint};
 use aether_io::{from_obj, from_stl_bytes, to_ascii_stl, to_obj};
 use std::{cell::RefCell, collections::HashMap, rc::Rc};
 
@@ -720,6 +721,36 @@ fn main() -> Result<(), slint::PlatformError> {
     window.on_import_exact_step({let ui=window.as_weak();move|_|if let Some(ui)=ui.upgrade(){ui.set_status_text("STEP import requires the OCCT-enabled desktop build".into());}});
     #[cfg(not(feature = "occt"))]
     window.on_export_exact_step({let ui=window.as_weak();move|_|if let Some(ui)=ui.upgrade(){ui.set_status_text("STEP export requires the OCCT-enabled desktop build".into());}});
+
+    {
+        let ui=window.as_weak();let doc=Rc::clone(&document);let hist=Rc::clone(&history);
+        let sel=Rc::clone(&selected);let store=Rc::clone(&meshes);let view=Rc::clone(&camera);
+        window.on_solve_parametric_sketch(move|width,height|{
+            let result=(||{
+                if !width.is_finite()||!height.is_finite()||width<=0.0||height<=0.0{return Err("Sketch dimensions must be positive finite values".to_string())}
+                let mut points=[
+                    Point2::new(0.3,0.2),Point2::new(width+0.2,-0.1),
+                    Point2::new(width-0.1,height+0.2),Point2::new(-0.2,height-0.1),
+                ];
+                let constraints=[
+                    SketchConstraint::Fixed{point:0,position:Point2::new(0.0,0.0)},
+                    SketchConstraint::Horizontal{a:0,b:1},
+                    SketchConstraint::Vertical{a:1,b:2},
+                    SketchConstraint::Horizontal{a:2,b:3},
+                    SketchConstraint::Vertical{a:3,b:0},
+                    SketchConstraint::Distance{a:0,b:1,value:f64::from(width)},
+                    SketchConstraint::Distance{a:1,b:2,value:f64::from(height)},
+                ];
+                let report=solve_sketch(&mut points,&constraints,180,1.0e-7).map_err(|e|format!("Constraint solver: {e:?}"))?;
+                if !report.converged{return Err(format!("Sketch solver did not converge; residual {:.6}",report.residual))}
+                let profile:Vec<Vec3>=points.iter().map(|p|Vec3::new(p.x,p.y,0.0)).collect();
+                let mesh=extrude_convex_polygon(&profile,10.0).map_err(|e|format!("Extrusion: {e:?}"))?;
+                let (count,name)=add_primitive("Parametric_Extrude",mesh,&doc,&hist,&sel,&store)?;
+                Ok::<(usize,String,f64),String>((count,name,report.residual))
+            })();
+            if let Some(ui)=ui.upgrade(){match result{Ok((count,name,residual))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text(format!("Parametric sketch solved · residual {residual:.2e} · extruded 10 mm").into());ui.set_history_text("Solve constraints → extrude feature committed".into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(format!("Parametric solve failed: {e}").into())}}
+        });
+    }
 
     window.run()
 }
