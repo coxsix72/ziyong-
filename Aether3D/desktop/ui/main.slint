@@ -19,6 +19,14 @@ export component MainWindow inherits Window {
     callback add-cylinder();
     callback add-cone();
     callback add-torus();
+    callback add-exact-box();
+    callback add-exact-sphere();
+    callback boolean-union();
+    callback boolean-cut();
+    callback boolean-common();
+    callback fillet-selected();
+    callback import-step(path: string);
+    callback export-step(path: string);
     callback extrude-profile();
     callback analyze-selected();
     callback move-selected(dx: float, dy: float, dz: float);
@@ -68,7 +76,7 @@ export component MainWindow inherits Window {
         }
 
         Rectangle {
-            height: 126px;
+            height: 160px;
             background: #0d1727;
             VerticalLayout {
                 padding: 6px;
