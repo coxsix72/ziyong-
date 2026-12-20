@@ -108,7 +108,7 @@ fn raster_triangle(p:&mut [u8],zbuf:&mut [f64],w:usize,h:usize,a:(f64,f64,f64),b
         let px=x as f64+0.5; let py=y as f64+0.5;
         let u=edge(b,c,px,py)/area; let v=edge(c,a,px,py)/area; let t=1.0-u-v;
         if u>=-1e-8 && v>=-1e-8 && t>=-1e-8 {
-            let z=u*a.2+v*b.2+t*c.2; let idx=y*w+x;
+            let inv_z=u/a.2+v/b.2+t/c.2; let z=1.0/inv_z; let idx=y*w+x;
             if z<zbuf[idx] { zbuf[idx]=z; let o=idx*4;
                 for k in 0..3 { p[o+k]=(color[k] as f64*light).clamp(0.0,255.0) as u8; } p[o+3]=255;
             }
