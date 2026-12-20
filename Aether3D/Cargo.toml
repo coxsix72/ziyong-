@@ -10,6 +10,7 @@ members = [
   "crates/aether-parametric",
   "crates/aether-io",
   "crates/aether-brep",
+  "mobile",
   "crates/aether-app",
 ]
 
