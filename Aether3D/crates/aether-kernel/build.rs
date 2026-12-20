@@ -8,6 +8,7 @@ fn main() {
     println!("cargo:rerun-if-env-changed=CMAKE_PREFIX_PATH");
     println!("cargo:rerun-if-env-changed=AETHER_OCCT_LIBRARY_DIR");
     println!("cargo:rerun-if-env-changed=AETHER_OCCT_EXPECT_TKDE");
+    println!("cargo:rerun-if-env-changed=AETHER_ANDROID_CXX_LIB_DIR");
     if std::env::var_os("CARGO_FEATURE_OCCT").is_none() {
         return;
     }
@@ -49,6 +50,30 @@ fn main() {
         config.define("ANDROID_ABI", "arm64-v8a");
         config.define("ANDROID_PLATFORM", "android-26");
         config.define("ANDROID_STL", "c++_static");
+
+        // Rust's native linker does not inherit the C++ runtime search paths
+        // configured internally by the Android CMake toolchain. Resolve and
+        // validate the NDK ARM64 libc++ archive, then pass its directory to rustc.
+        let cxx_lib_dir = if let Ok(dir) = std::env::var("AETHER_ANDROID_CXX_LIB_DIR") {
+            Path::new(&dir).to_path_buf()
+        } else {
+            let prebuilt = Path::new(&ndk).join("toolchains/llvm/prebuilt");
+            std::fs::read_dir(&prebuilt)
+                .unwrap_or_else(|e| panic!("Cannot inspect Android NDK toolchains at {}: {e}", prebuilt.display()))
+                .filter_map(Result::ok)
+                .map(|entry| entry.path().join("sysroot/usr/lib/aarch64-linux-android"))
+                .find(|dir| dir.join("libc++_static.a").is_file())
+                .unwrap_or_else(|| panic!(
+                    "Android NDK ARM64 libc++_static.a not found under {}",
+                    prebuilt.display()
+                ))
+        };
+        let cxx_archive = cxx_lib_dir.join("libc++_static.a");
+        if !cxx_archive.is_file() {
+            panic!("Android C++ static runtime archive is missing: {}", cxx_archive.display());
+        }
+        println!("cargo:rustc-link-search=native={}", cxx_lib_dir.display());
+        println!("cargo:warning=Using Android ARM64 C++ runtime: {}", cxx_archive.display());
     }
     let dst = config.build();
     println!("cargo:rustc-link-search=native={}/lib", dst.display());
