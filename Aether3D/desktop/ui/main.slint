@@ -1,4 +1,4 @@
-import { Button, LineEdit } from "std-widgets.slint";
+import { Button, LineEdit, Slider } from "std-widgets.slint";
 
 export component MainWindow inherits Window {
     title: "Aether 3D Studio";
@@ -14,6 +14,8 @@ export component MainWindow inherits Window {
     in-out property <string> selected-object: "No object selected";
     in-out property <string> status-text: "Ready · Aether document initialized";
     in-out property <string> history-text: "No operations yet";
+    in-out property <float> sketch-width: 40.0;
+    in-out property <float> sketch-height: 25.0;
     callback add-cube();
     callback add-sphere();
     callback add-cylinder();
@@ -54,6 +56,7 @@ export component MainWindow inherits Window {
     callback exact-boolean-cut();
     callback export-exact-step(path: string);
     callback import-exact-step(path: string);
+    callback solve-parametric-sketch(width: float, height: float);
 
     VerticalLayout {
         spacing: 0px;
@@ -162,6 +165,13 @@ export component MainWindow inherits Window {
                     Text { text: "FEATURES"; color: #6885a9; font-size: 10px; }
                     Text { text: "    •  Parametric history"; color: #8fa9c9; font-size: 12px; }
                     Text { text: "    •  Undo / Redo stack"; color: #8fa9c9; font-size: 12px; }
+                    Rectangle { height: 1px; background: #273950; }
+                    Text { text: "PARAMETRIC SKETCH"; color: #62d9b0; font-size: 10px; }
+                    Text { text: "Width  " + round(root.sketch-width) + " mm"; color: #dce8f8; font-size: 11px; }
+                    Slider { minimum: 10; maximum: 100; value: root.sketch-width; changed => { root.sketch-width = self.value; } }
+                    Text { text: "Height  " + round(root.sketch-height) + " mm"; color: #dce8f8; font-size: 11px; }
+                    Slider { minimum: 10; maximum: 80; value: root.sketch-height; changed => { root.sketch-height = self.value; } }
+                    Button { text: "Solve + Extrude"; clicked => { root.solve-parametric-sketch(root.sketch-width, root.sketch-height); } }
                 }
             }
 
