@@ -1,5 +1,7 @@
 //! Indexed triangle-mesh data, topology validation and primitive construction.
 
+use serde::{Deserialize, Serialize};
+
 mod primitives;
 
 pub use primitives::{PrimitiveError, cone, cuboid, cylinder, sphere};
@@ -8,7 +10,7 @@ use aether_geometry::{Aabb3, GeometryError, Vec3};
 use std::collections::BTreeMap;
 
 /// A triangle mesh stored as positions and indexed triangles.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct TriangleMesh {
     vertices: Vec<Vec3>,
     triangles: Vec<[u32; 3]>,
