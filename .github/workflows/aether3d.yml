@@ -54,12 +54,15 @@ jobs:
         run: cargo test --workspace --all-targets --verbose
       - name: Run Clippy
         run: cargo clippy --workspace --all-targets
+      - name: Create clean source archive
+        if: runner.os == 'Linux'
+        run: git archive --format=zip --output "$RUNNER_TEMP/Aether3D-source.zip" HEAD Aether3D
       - name: Upload source package
         if: runner.os == 'Linux'
         uses: actions/upload-artifact@v4
         with:
           name: Aether3D-source
-          path: Aether3D/
+          path: ${{ runner.temp }}/Aether3D-source.zip
           if-no-files-found: error
           retention-days: 14
 
