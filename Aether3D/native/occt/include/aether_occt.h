@@ -36,6 +36,8 @@ AETHER_OCCT_API AetherOcctStatus aether_shape_area(const AetherShape* shape,doub
 AETHER_OCCT_API AetherOcctStatus aether_shape_is_valid(const AetherShape* shape,int* out_valid);
 AETHER_OCCT_API AetherOcctStatus aether_shape_export_step(const AetherShape* shape,const char* utf8_path);
 AETHER_OCCT_API AetherOcctStatus aether_shape_import_step(const char* utf8_path,AetherShape** out_shape);
+AETHER_OCCT_API AetherOcctStatus aether_shape_triangulate(const AetherShape* shape,double** xyz,uint32_t* vertex_count,uint32_t** triangles,uint32_t* triangle_count);
+AETHER_OCCT_API void aether_shape_free_buffer(void* buffer);
 AETHER_OCCT_API void aether_shape_destroy(AetherShape* shape);
 #ifdef __cplusplus
 }
