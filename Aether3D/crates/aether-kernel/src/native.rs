@@ -61,6 +61,31 @@ impl Shape {
     pub fn chamfer_all_edges(&self,distance:f64)->Result<Self,KernelError>{Self::from_call(|o|unsafe{aether_shape_chamfer(self.ptr(),distance,o)})}
     pub fn extruded(&self,dx:f64,dy:f64,dz:f64)->Result<Self,KernelError>{Self::from_call(|o|unsafe{aether_shape_extrude(self.ptr(),dx,dy,dz,o)})}
     pub fn revolved(&self,origin:[f64;3],axis:[f64;3],angle_radians:f64)->Result<Self,KernelError>{Self::from_call(|o|unsafe{aether_shape_revolve(self.ptr(),origin[0],origin[1],origin[2],axis[0],axis[1],axis[2],angle_radians,o)})}
+
+    /// Tessellates the exact topological shape into a welded triangle mesh for the viewport.
+    pub fn to_triangle_mesh(&self)->Result<TriangleMesh,KernelError>{
+        let(mut xyz,mut vertex_count,mut triangles,mut triangle_count)=
+            (std::ptr::null_mut(),0u32,std::ptr::null_mut(),0u32);
+        status(unsafe{
+            aether_shape_triangulate(
+                self.ptr(),&mut xyz,&mut vertex_count,&mut triangles,&mut triangle_count
+            )
+        })?;
+        if xyz.is_null()||triangles.is_null()||vertex_count==0||triangle_count==0{
+            if !xyz.is_null(){unsafe{aether_shape_free_buffer(xyz.cast());}}
+            if !triangles.is_null(){unsafe{aether_shape_free_buffer(triangles.cast());}}
+            return Err(KernelError::KernelFailure);
+        }
+        let vertices=unsafe{slice::from_raw_parts(xyz,(vertex_count as usize)*3)}
+            .chunks_exact(3).map(|p|Vec3::new(p[0],p[1],p[2])).collect();
+        let faces=unsafe{slice::from_raw_parts(triangles,(triangle_count as usize)*3)}
+            .chunks_exact(3).map(|t|[t[0],t[1],t[2]]).collect();
+        unsafe{
+            aether_shape_free_buffer(xyz.cast());
+            aether_shape_free_buffer(triangles.cast());
+        }
+        TriangleMesh::new(vertices,faces).map_err(|_|KernelError::KernelFailure)
+    }
     pub fn volume(&self)->Result<f64,KernelError>{let mut v=0.0;status(unsafe{aether_shape_volume(self.ptr(),&mut v)})?;Ok(v)}
     pub fn surface_area(&self)->Result<f64,KernelError>{let mut v=0.0;status(unsafe{aether_shape_area(self.ptr(),&mut v)})?;Ok(v)}
     pub fn is_valid(&self)->Result<bool,KernelError>{let mut v=0;status(unsafe{aether_shape_is_valid(self.ptr(),&mut v)})?;Ok(v!=0)}
