@@ -1,0 +1,174 @@
+//! Exact boundary-representation kernel adapter.
+//!
+//! Enable the `occt` feature and install an Open CASCADE SDK to compile the native bridge.
+//! The default build remains portable and reports that the exact kernel is unavailable.
+
+use std::{ffi::{CString, c_char, c_double, c_int, c_void}, path::Path, ptr::NonNull};
+
+/// Exact-kernel operation failures.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum BrepError {
+    /// The crate was compiled without the Open CASCADE feature.
+    KernelNotEnabled,
+    /// A parameter or path is invalid.
+    InvalidArgument,
+    /// Open CASCADE rejected or failed the modeling operation.
+    KernelFailure,
+    /// STEP file read or write failed.
+    IoFailure,
+    /// The requested path contains an interior NUL byte.
+    InvalidPath,
+}
+
+impl std::fmt::Display for BrepError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{self:?}")
+    }
+}
+impl std::error::Error for BrepError {}
+
+/// Boolean operation between exact solids.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[repr(i32)]
+pub enum BooleanOp { Union = 0, Difference = 1, Intersection = 2 }
+
+#[cfg(feature = "occt")]
+mod native {
+    use super::*;
+    #[link(name = "aether_occt_bridge")]
+    unsafe extern "C" {
+        pub fn aether_shape_make_box(x:c_double,y:c_double,z:c_double,out:*mut *mut c_void)->c_int;
+        pub fn aether_shape_make_sphere(r:c_double,out:*mut *mut c_void)->c_int;
+        pub fn aether_shape_make_cylinder(r:c_double,h:c_double,out:*mut *mut c_void)->c_int;
+        pub fn aether_shape_make_cone(r1:c_double,r2:c_double,h:c_double,out:*mut *mut c_void)->c_int;
+        pub fn aether_shape_make_torus(r1:c_double,r2:c_double,out:*mut *mut c_void)->c_int;
+        pub fn aether_shape_make_nurbs_surface(poles:*const c_double,nu:usize,nv:usize,du:c_int,dv:c_int,
+            uk:*const c_double,um:*const c_int,nuk:usize,vk:*const c_double,vm:*const c_int,nvk:usize,
+            weights:*const c_double,out:*mut *mut c_void)->c_int;
+        pub fn aether_shape_boolean(a:*const c_void,b:*const c_void,op:c_int,out:*mut *mut c_void)->c_int;
+        pub fn aether_shape_fillet_all_edges(s:*const c_void,r:c_double,out:*mut *mut c_void)->c_int;
+        pub fn aether_shape_chamfer_all_edges(s:*const c_void,d:c_double,out:*mut *mut c_void)->c_int;
+        pub fn aether_shape_volume(s:*const c_void,out:*mut c_double)->c_int;
+        pub fn aether_shape_is_valid(s:*const c_void,out:*mut c_int)->c_int;
+        pub fn aether_shape_export_step(s:*const c_void,path:*const c_char)->c_int;
+        pub fn aether_shape_import_step(path:*const c_char,out:*mut *mut c_void)->c_int;
+        pub fn aether_shape_destroy(s:*mut c_void);
+    }
+}
+
+#[cfg(feature = "occt")]
+fn status(code: i32) -> Result<(), BrepError> {
+    match code { 0 => Ok(()), 1 => Err(BrepError::InvalidArgument), 2 => Err(BrepError::KernelFailure), _ => Err(BrepError::IoFailure) }
+}
+
+/// A handle to an exact OCCT B-rep shape.
+///
+/// Shapes own their native handle and destroy it exactly once when dropped.
+#[cfg(feature = "occt")]
+pub struct BrepShape { raw: NonNull<c_void> }
+
+#[cfg(feature = "occt")]
+impl BrepShape {
+    fn from_call(call: impl FnOnce(*mut *mut c_void) -> i32) -> Result<Self, BrepError> {
+        let mut raw=std::ptr::null_mut();
+        status(call(&mut raw))?;
+        NonNull::new(raw).map(|raw| Self { raw }).ok_or(BrepError::KernelFailure)
+    }
+    fn ptr(&self) -> *const c_void { self.raw.as_ptr() }
+
+    /// Creates an exact box with positive X/Y/Z dimensions.
+    pub fn make_box(x:f64,y:f64,z:f64)->Result<Self,BrepError>{
+        Self::from_call(|out| unsafe{native::aether_shape_make_box(x,y,z,out)})
+    }
+    /// Creates an exact sphere.
+    pub fn make_sphere(radius:f64)->Result<Self,BrepError>{
+        Self::from_call(|out| unsafe{native::aether_shape_make_sphere(radius,out)})
+    }
+    /// Creates an exact cylinder along the positive Z axis.
+    pub fn make_cylinder(radius:f64,height:f64)->Result<Self,BrepError>{
+        Self::from_call(|out| unsafe{native::aether_shape_make_cylinder(radius,height,out)})
+    }
+    /// Creates an exact cone/frustum along the positive Z axis.
+    pub fn make_cone(bottom_radius:f64,top_radius:f64,height:f64)->Result<Self,BrepError>{
+        Self::from_call(|out| unsafe{native::aether_shape_make_cone(bottom_radius,top_radius,height,out)})
+    }
+    /// Creates an exact torus with major and minor radii.
+    pub fn make_torus(major_radius:f64,minor_radius:f64)->Result<Self,BrepError>{
+        Self::from_call(|out| unsafe{native::aether_shape_make_torus(major_radius,minor_radius,out)})
+    }
+    /// Creates a rational or non-rational tensor-product NURBS surface face.
+    ///
+    /// Control points are row-major U then V, with three coordinates per point.
+    /// Knot vectors are compressed (unique knot values plus multiplicities).
+    pub fn make_nurbs_surface(
+        poles_xyz:&[f64],u_count:usize,v_count:usize,u_degree:i32,v_degree:i32,
+        u_knots:&[f64],u_multiplicities:&[i32],v_knots:&[f64],v_multiplicities:&[i32],
+        weights:Option<&[f64]>,
+    )->Result<Self,BrepError>{
+        if u_count.checked_mul(v_count).and_then(|n|n.checked_mul(3))!=Some(poles_xyz.len())
+            || u_knots.len()!=u_multiplicities.len() || v_knots.len()!=v_multiplicities.len()
+            || weights.is_some_and(|w|w.len()!=u_count*v_count) { return Err(BrepError::InvalidArgument); }
+        let weights_ptr=weights.map_or(std::ptr::null(),|w|w.as_ptr());
+        Self::from_call(|out|unsafe{native::aether_shape_make_nurbs_surface(
+            poles_xyz.as_ptr(),u_count,v_count,u_degree,v_degree,u_knots.as_ptr(),u_multiplicities.as_ptr(),
+            u_knots.len(),v_knots.as_ptr(),v_multiplicities.as_ptr(),v_knots.len(),weights_ptr,out)})
+    }
+    /// Performs exact OCCT fuse, cut or common.
+    pub fn boolean(&self,other:&Self,op:BooleanOp)->Result<Self,BrepError>{
+        Self::from_call(|out|unsafe{native::aether_shape_boolean(self.ptr(),other.ptr(),op as i32,out)})
+    }
+    /// Applies a constant-radius fillet to every edge; fails atomically if OCCT cannot build it.
+    pub fn fillet_all_edges(&self,radius:f64)->Result<Self,BrepError>{
+        Self::from_call(|out|unsafe{native::aether_shape_fillet_all_edges(self.ptr(),radius,out)})
+    }
+    /// Applies a constant-distance chamfer to every edge.
+    pub fn chamfer_all_edges(&self,distance:f64)->Result<Self,BrepError>{
+        Self::from_call(|out|unsafe{native::aether_shape_chamfer_all_edges(self.ptr(),distance,out)})
+    }
+    /// Returns the exact B-rep volume in cubic document units.
+    pub fn volume(&self)->Result<f64,BrepError>{
+        let mut value=0.0; status(unsafe{native::aether_shape_volume(self.ptr(),&mut value)})?; Ok(value)
+    }
+    /// Runs OCCT's B-rep topology/geometry validity analyzer.
+    pub fn is_valid(&self)->Result<bool,BrepError>{
+        let mut value=0; status(unsafe{native::aether_shape_is_valid(self.ptr(),&mut value)})?; Ok(value!=0)
+    }
+    /// Writes a STEP file.
+    pub fn export_step(&self,path:impl AsRef<Path>)->Result<(),BrepError>{
+        let path=CString::new(path.as_ref().to_string_lossy().as_bytes()).map_err(|_|BrepError::InvalidPath)?;
+        status(unsafe{native::aether_shape_export_step(self.ptr(),path.as_ptr())})
+    }
+    /// Imports all transferable roots from a STEP file into one OCCT shape.
+    pub fn import_step(path:impl AsRef<Path>)->Result<Self,BrepError>{
+        let path=CString::new(path.as_ref().to_string_lossy().as_bytes()).map_err(|_|BrepError::InvalidPath)?;
+        Self::from_call(|out|unsafe{native::aether_shape_import_step(path.as_ptr(),out)})
+    }
+}
+#[cfg(feature = "occt")]
+impl Drop for BrepShape { fn drop(&mut self){ unsafe{native::aether_shape_destroy(self.raw.as_ptr())} } }
+
+/// Returns whether the current build contains the OCCT backend.
+pub const fn has_exact_kernel()->bool { cfg!(feature="occt") }
+
+/// Reports that exact B-rep operations are unavailable in a build without OCCT.
+#[cfg(not(feature="occt"))]
+pub fn exact_kernel_status()->Result<(),BrepError>{Err(BrepError::KernelNotEnabled)}
+#[cfg(feature="occt")]
+pub fn exact_kernel_status()->Result<(),BrepError>{Ok(())}
+
+#[cfg(all(test,feature="occt"))]
+mod tests {
+ use super::*;
+ #[test] fn exact_box_volume_and_validity(){
+  let b=BrepShape::make_box(2.0,3.0,4.0).expect("OCCT box");
+  assert!(b.is_valid().expect("validity"));
+  assert!((b.volume().expect("volume")-24.0).abs()<1e-7);
+ }
+ #[test] fn exact_boolean_subtraction(){
+  let a=BrepShape::make_box(10.0,10.0,10.0).expect("base");
+  let b=BrepShape::make_box(5.0,10.0,10.0).expect("tool");
+  let cut=a.boolean(&b,BooleanOp::Difference).expect("exact cut");
+  assert!(cut.is_valid().expect("validity"));
+  assert!((cut.volume().expect("volume")-500.0).abs()<1e-6);
+ }
+}
