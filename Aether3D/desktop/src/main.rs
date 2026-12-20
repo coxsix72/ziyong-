@@ -38,6 +38,13 @@ fn refresh_viewport(
     ui.set_viewport_image(slint::Image::from_rgba8(buffer));
 }
 
+fn refresh_scene_list(ui: &MainWindow, document: &Rc<RefCell<SceneDocument>>) {
+    let doc = document.borrow();
+    let names: Vec<slint::SharedString> = doc.objects().map(|object| object.name.clone().into()).collect();
+    ui.set_object_count(doc.len() as i32);
+    ui.set_object_names(slint::ModelRc::new(slint::VecModel::from(names)));
+}
+
 fn add_primitive(name: &str, mesh: TriangleMesh, document: &Rc<RefCell<SceneDocument>>, history: &Rc<RefCell<History>>, selected: &Rc<RefCell<Option<ObjectId>>>, meshes: &MeshStore) -> Result<(usize, String), String> {
     let mut doc = document.borrow_mut();
     let id = doc.allocate_id().map_err(|e| format!("{e:?}"))?;
@@ -56,6 +63,7 @@ fn main() -> Result<(), slint::PlatformError> {
     let selected: Rc<RefCell<Option<ObjectId>>> = Rc::new(RefCell::new(None));
     let meshes: MeshStore = Rc::new(RefCell::new(HashMap::new()));
     let camera = Rc::new(RefCell::new(Viewport::default()));
+    refresh_scene_list(&window, &document);
     refresh_viewport(&window, &document, &meshes, &camera);
 
     {
@@ -87,6 +95,7 @@ fn main() -> Result<(), slint::PlatformError> {
                         ui.set_selected_object(name.into());
                         ui.set_status_text("Live 3D solid created".into());
                         ui.set_history_text("Add cube · mesh committed".into());
+                        refresh_scene_list(&ui, &doc);
                         refresh_viewport(&ui, &doc, &mesh_store, &view);
                     }
                     Err(error) => ui.set_status_text(format!("Add failed: {error}").into()),
@@ -119,6 +128,7 @@ fn main() -> Result<(), slint::PlatformError> {
                         ui.set_selected_object("No object selected".into());
                         ui.set_status_text("Selected solid deleted".into());
                         ui.set_history_text("Delete object · committed".into());
+                        refresh_scene_list(&ui, &doc);
                         refresh_viewport(&ui, &doc, &mesh_store, &view);
                     }
                     Err(error) => ui.set_status_text(format!("Delete failed: {error}").into()),
@@ -139,6 +149,7 @@ fn main() -> Result<(), slint::PlatformError> {
                         *selected_id.borrow_mut() = None; ui.set_object_count(count as i32);
                         ui.set_selected_object("No object selected".into()); ui.set_status_text("Undo completed".into());
                         ui.set_history_text("Undo · last command reverted".into());
+                        refresh_scene_list(&ui, &doc);
                         refresh_viewport(&ui, &doc, &mesh_store, &view);
                     }
                     Ok((false, _)) => ui.set_status_text("Undo stack is empty".into()),
@@ -160,6 +171,7 @@ fn main() -> Result<(), slint::PlatformError> {
                         *selected_id.borrow_mut() = None; ui.set_object_count(count as i32);
                         ui.set_selected_object("No object selected".into()); ui.set_status_text("Redo completed".into());
                         ui.set_history_text("Redo · command reapplied".into());
+                        refresh_scene_list(&ui, &doc);
                         refresh_viewport(&ui, &doc, &mesh_store, &view);
                     }
                     Ok((false, _)) => ui.set_status_text("Redo stack is empty".into()),
@@ -226,7 +238,7 @@ fn main() -> Result<(), slint::PlatformError> {
         let sel=Rc::clone(&selected); let store=Rc::clone(&meshes); let view=Rc::clone(&camera);
         window.on_add_sphere(move || {
             let result=add_primitive("Sphere",sphere(1.0,32,16).expect("valid sphere"),&doc,&hist,&sel,&store);
-            if let Some(ui)=ui.upgrade(){match result{Ok((count,name))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text("UV sphere mesh created".into());ui.set_history_text("Add sphere · mesh committed".into());refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(format!("Sphere failed: {e}").into())}}
+            if let Some(ui)=ui.upgrade(){match result{Ok((count,name))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text("UV sphere mesh created".into());ui.set_history_text("Add sphere · mesh committed".into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(format!("Sphere failed: {e}").into())}}
         });
     }
     {
@@ -234,7 +246,7 @@ fn main() -> Result<(), slint::PlatformError> {
         let sel=Rc::clone(&selected); let store=Rc::clone(&meshes); let view=Rc::clone(&camera);
         window.on_add_cylinder(move || {
             let result=add_primitive("Cylinder",cylinder(1.0,2.0,32).expect("valid cylinder"),&doc,&hist,&sel,&store);
-            if let Some(ui)=ui.upgrade(){match result{Ok((count,name))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text("Cylinder solid created".into());ui.set_history_text("Add cylinder · mesh committed".into());refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(format!("Cylinder failed: {e}").into())}}
+            if let Some(ui)=ui.upgrade(){match result{Ok((count,name))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text("Cylinder solid created".into());ui.set_history_text("Add cylinder · mesh committed".into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(format!("Cylinder failed: {e}").into())}}
         });
     }
     {
@@ -242,7 +254,7 @@ fn main() -> Result<(), slint::PlatformError> {
         let sel=Rc::clone(&selected); let store=Rc::clone(&meshes); let view=Rc::clone(&camera);
         window.on_add_cone(move || {
             let result=add_primitive("Cone",cone(1.0,2.0,32).expect("valid cone"),&doc,&hist,&sel,&store);
-            if let Some(ui)=ui.upgrade(){match result{Ok((count,name))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text("Cone solid created".into());ui.set_history_text("Add cone · mesh committed".into());refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(format!("Cone failed: {e}").into())}}
+            if let Some(ui)=ui.upgrade(){match result{Ok((count,name))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text("Cone solid created".into());ui.set_history_text("Add cone · mesh committed".into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(format!("Cone failed: {e}").into())}}
         });
     }
     {
@@ -266,6 +278,15 @@ fn main() -> Result<(), slint::PlatformError> {
                 match axis{0=>after.rotation.x+=angle,1=>after.rotation.y+=angle,_=>after.rotation.z+=angle}
                 hist.borrow_mut().execute(&mut doc,Command::SetTransform{id,before:object.transform,after}).map_err(|e|format!("{e:?}"))?;Ok::<(),String>(())})();
             if let Some(ui)=ui.upgrade(){match result{Ok(())=>{ui.set_status_text("Object rotated 45°".into());ui.set_history_text("Rotate · transform committed".into());refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(e.into())}}
+        });
+    }
+
+
+    {
+        let ui=window.as_weak(); let doc=Rc::clone(&document); let selected_id=Rc::clone(&selected);
+        window.on_select_object(move |index| {
+            let result={let doc=doc.borrow();doc.objects().nth(index as usize).map(|object|(object.id,object.name.clone()))};
+            if let Some(ui)=ui.upgrade(){if let Some((id,name))=result{*selected_id.borrow_mut()=Some(id);ui.set_selected_object(name.into());ui.set_status_text("Scene object selected".into());}else{ui.set_status_text("Scene selection is no longer available".into());}}
         });
     }
 
