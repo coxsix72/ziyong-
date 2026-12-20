@@ -13,13 +13,15 @@ pub struct Viewport {
     pub yaw: f64,
     /// Camera elevation in radians.
     pub pitch: f64,
-    /// Camera distance from the origin.
+    /// Camera distance from the target.
     pub distance: f64,
+    /// World-space point at the center of the viewport.
+    pub target: Vec3,
     /// Camera view scale in world units.
     pub scale: f64,
 }
 impl Default for Viewport {
-    fn default() -> Self { Self { width: 960, height: 640, yaw: 0.72, pitch: 0.48, distance: 8.0, scale: 4.8 } }
+    fn default() -> Self { Self { width: 960, height: 640, yaw: 0.72, pitch: 0.48, distance: 8.0, target: Vec3::new(0.0,0.0,0.0), scale: 4.8 } }
 }
 
 /// A mesh instance with translation, Euler rotation and non-zero scale.
@@ -51,8 +53,9 @@ pub fn render(view: Viewport, instances: &[MeshInstance<'_>]) -> Vec<u8> {
     draw_grid(&mut pixels, &mut depth, w, h, view);
     let (sy,cy)=view.yaw.sin_cos(); let (sp,cp)=view.pitch.sin_cos();
     let project = |p: Vec3| -> Option<(f64,f64,f64)> {
-        let x=p.x*cy-p.y*sy; let y=p.x*sy+p.y*cy;
-        let z=y*sp+p.z*cp; let camera_depth=view.distance-(y*cp-p.z*sp);
+        let px=p.x-view.target.x; let py=p.y-view.target.y; let pz=p.z-view.target.z;
+        let x=px*cy-py*sy; let y=px*sy+py*cy;
+        let z=y*sp+pz*cp; let camera_depth=view.distance-(y*cp-pz*sp);
         if camera_depth <= 0.05 { return None; }
         let focal=(h as f64/view.scale).min(w as f64/view.scale)*view.distance;
         let factor=focal/camera_depth;
@@ -85,12 +88,13 @@ fn draw_grid(p:&mut [u8],d:&mut [f64],w:usize,h:usize,v:Viewport) {
     for i in -20..=20 { for step in 0..=400 {
         let t=step as f64/10.0-20.0;
         for (x,y) in [(i as f64,t),(t,i as f64)] {
-            let rx=x*cy-y*sy; let ry=x*sy+y*cy;
-            let camera_depth=v.distance-ry*cp;
+            let px=x; let py=y;
+            let rx=px*cy-py*sy; let ry=px*sy+py*cy; let rz=-v.target.z;
+            let camera_depth=v.distance-(ry*cp-rz*sp);
             if camera_depth<=0.05 { continue; }
             let factor=focal/camera_depth;
             let sx=(w as f64*0.5+rx*factor).round() as i32;
-            let syy=(h as f64*0.52-ry*sp*factor).round() as i32;
+            let syy=(h as f64*0.52-(ry*sp+rz*cp)*factor).round() as i32;
             if sx>=0 && syy>=0 && (sx as usize)<w && (syy as usize)<h {
                 let idx=syy as usize*w+sx as usize;
                 if d[idx].is_infinite() { let o=idx*4; let axis=if i==0 {100} else if i%5==0 {49} else {27};
