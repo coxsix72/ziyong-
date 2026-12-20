@@ -8,11 +8,11 @@ build = "build.rs"
 
 [features]
 default = []
-occt = []
+occt = ["dep:aether-geometry", "dep:aether-mesh"]
 
 [dependencies]
-aether-geometry = { path = "../aether-geometry" }
-aether-mesh = { path = "../aether-mesh" }
+aether-geometry = { path = "../aether-geometry", optional = true }
+aether-mesh = { path = "../aether-mesh", optional = true }
 
 [build-dependencies]
 cmake = "0.1"
