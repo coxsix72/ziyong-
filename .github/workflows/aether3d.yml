@@ -113,9 +113,26 @@ jobs:
       - name: Compile native Slint desktop shell
         run: cargo check --manifest-path Aether3D/desktop/Cargo.toml --verbose
 
+  desktop-occt-ui-validation:
+    name: Native desktop UI with exact OCCT kernel
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Linux UI and Open CASCADE SDK dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libwayland-dev libegl1-mesa-dev libfontconfig1-dev libfreetype6-dev cmake g++ libocct-foundation-dev libocct-modeling-data-dev libocct-modeling-algorithms-dev libocct-data-exchange-dev
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Aether3D/desktop -> target
+      - name: Compile native Slint UI with OCCT
+        run: cargo check --manifest-path Aether3D/desktop/Cargo.toml --features occt --verbose
   desktop-binaries:
     name: Native desktop binary — ${{ matrix.os }}
-    needs: desktop-ui-validation
+    needs: [desktop-ui-validation, desktop-occt-ui-validation]
     strategy:
       fail-fast: false
       matrix:
@@ -135,15 +152,31 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libwayland-dev libegl1-mesa-dev libfontconfig1-dev libfreetype6-dev
+      - name: Install Open CASCADE SDK
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ libocct-foundation-dev libocct-modeling-data-dev libocct-modeling-algorithms-dev libocct-data-exchange-dev
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
+      - name: Build optimized desktop application with exact kernel
+        if: runner.os == 'Linux'
+        run: cargo build --release --features occt --manifest-path Aether3D/desktop/Cargo.toml
       - name: Build optimized desktop application
+        if: runner.os != 'Linux'
         run: cargo build --release --manifest-path Aether3D/desktop/Cargo.toml
       - name: Package Linux binary
         if: runner.os == 'Linux'
         run: |
           mkdir -p dist
           cp Aether3D/desktop/target/release/aether-desktop dist/aether-desktop
+          mkdir -p dist/lib
+          BRIDGE=$(find Aether3D/desktop/target/release/build -path '*/out/lib/libaether_occt_bridge.so' -print -quit)
+          test -n "$BRIDGE"
+          cp "$BRIDGE" dist/lib/
+          ldd "$BRIDGE" | awk '/=> \\// {print $3} /^\\// {print $1}' | sort -u | while read -r dep; do
+            case "$dep" in */libc.so*|*/libm.so*|*/libdl.so*|*/libpthread.so*|*/librt.so*|*/libgcc_s.so*|*/libstdc++.so*|*/ld-linux*) ;; *) cp -L "$dep" dist/lib/ ;; esac
+          done
       - name: Package macOS binary
         if: runner.os == 'macOS'
         run: |
