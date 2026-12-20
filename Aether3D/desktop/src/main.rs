@@ -8,9 +8,13 @@ use aether_mesh::{TriangleMesh, cone, cuboid, cylinder, extrude_convex_polygon, 
 use aether_render::{MeshInstance, Viewport, pick, render};
 use aether_project::ProjectFile;
 use aether_io::{from_obj, from_stl_bytes, to_ascii_stl, to_obj};
+#[cfg(feature = "occt")]
+use aether_kernel::{BooleanOp, Shape};
 use std::{cell::RefCell, collections::HashMap, rc::Rc};
 
 type MeshStore = Rc<RefCell<HashMap<ObjectId, TriangleMesh>>>;
+#[cfg(feature = "occt")]
+type ShapeStore = Rc<RefCell<HashMap<ObjectId, Shape>>>;
 
 fn refresh_viewport(
     ui: &MainWindow,
@@ -78,6 +82,8 @@ fn main() -> Result<(), slint::PlatformError> {
     let history = Rc::new(RefCell::new(History::new()));
     let selected: Rc<RefCell<Option<ObjectId>>> = Rc::new(RefCell::new(None));
     let meshes: MeshStore = Rc::new(RefCell::new(HashMap::new()));
+    #[cfg(feature = "occt")]
+    let exact_shapes: ShapeStore = Rc::new(RefCell::new(HashMap::new()));
     let camera = Rc::new(RefCell::new(Viewport::default()));
     let drag_origin: Rc<RefCell<Option<(f32, f32)>>> = Rc::new(RefCell::new(None));
     refresh_scene_list(&window, &document);
