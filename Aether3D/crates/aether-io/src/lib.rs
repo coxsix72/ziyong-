@@ -55,6 +55,31 @@ pub fn from_obj(input: &str) -> Result<TriangleMesh, ImportError> {
     TriangleMesh::new(vertices, triangles).map_err(|error| ImportError::InvalidGeometry(format!("{error:?}")))
 }
 
+
+/// Imports ASCII STL facets, welding identical vertex positions into shared mesh vertices.
+pub fn from_ascii_stl(input: &str) -> Result<TriangleMesh, ImportError> {
+    use std::collections::HashMap;
+    let mut vertices = Vec::new();
+    let mut triangles = Vec::new();
+    let mut facet = Vec::with_capacity(3);
+    let mut indices: HashMap<(u64,u64,u64),u32> = HashMap::new();
+    for (line_index, raw) in input.lines().enumerate() {
+        let mut parts=raw.split_whitespace();
+        if parts.next()!=Some("vertex") { continue; }
+        let values: Result<Vec<f64>,_> = parts.take(3).map(str::parse::<f64>).collect();
+        let values=values.map_err(|_|ImportError::InvalidLine(line_index+1))?;
+        if values.len()!=3 || values.iter().any(|v|!v.is_finite()) { return Err(ImportError::InvalidLine(line_index+1)); }
+        let point=aether_geometry::Vec3::new(values[0],values[1],values[2]);
+        let key=(if point.x==0.0{0.0}else{point.x}.to_bits(),if point.y==0.0{0.0}else{point.y}.to_bits(),if point.z==0.0{0.0}else{point.z}.to_bits());
+        let index=*indices.entry(key).or_insert_with(||{let id=vertices.len() as u32;vertices.push(point);id});
+        facet.push(index);
+        if facet.len()==3 { triangles.push([facet[0],facet[1],facet[2]]); facet.clear(); }
+    }
+    if !facet.is_empty() { return Err(ImportError::InvalidLine(input.lines().count())); }
+    if vertices.is_empty() || triangles.is_empty() { return Err(ImportError::NoGeometry); }
+    TriangleMesh::new(vertices,triangles).map_err(|error|ImportError::InvalidGeometry(format!("{error:?}")))
+}
+
 /// Supported interchange export failures.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ExportError {
@@ -111,6 +136,18 @@ mod tests {
             vec![Vec3::new(0.0,0.0,0.0),Vec3::new(1.0,0.0,0.0),Vec3::new(0.0,1.0,0.0)],
             vec![[0,1,2]],
         ).expect("valid triangle")
+    }
+
+
+    #[test]
+    fn ascii_stl_round_trip_welds_shared_vertices() {
+        let source=aether_mesh::cuboid(2.0,3.0,4.0).expect("cube");
+        let stl=to_ascii_stl(&source,"round_trip");
+        let loaded=from_ascii_stl(&stl).expect("STL import");
+        assert_eq!(loaded.vertices().len(),8);
+        assert_eq!(loaded.triangles().len(),12);
+        assert!(loaded.analyze().watertight);
+        assert!((loaded.analyze().volume-24.0).abs()<1.0e-8);
     }
 
     #[test]
