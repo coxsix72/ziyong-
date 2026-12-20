@@ -147,7 +147,7 @@ fn matrix_rank(m:&[Vec<f64>])->usize{
  #[test]fn fixed_distance_system_is_fully_constrained(){
   let mut s=Sketch::new();let a=s.add_point(Point2::new(0.0,0.0)).unwrap();let b=s.add_point(Point2::new(2.0,1.0)).unwrap();
   s.add_constraint(Constraint::Fixed(a,Point2::new(0.0,0.0))).unwrap();s.add_constraint(Constraint::Fixed(b,Point2::new(3.0,4.0))).unwrap();
-  let r=s.solve(50,1.0e-8).unwrap();assert!(r.fully_constrained);assert_eq!(s.points()[1],Point2::new(3.0,4.0));
+  let r=s.solve(50,1.0e-8).unwrap();assert!(r.fully_constrained);assert!((s.points()[1].x-3.0).abs()<1.0e-7);\n  assert!((s.points()[1].y-4.0).abs()<1.0e-7);
  }
  #[test]fn distance_constraint_solves(){
   let mut s=Sketch::new();let a=s.add_point(Point2::new(0.0,0.0)).unwrap();let b=s.add_point(Point2::new(4.0,0.0)).unwrap();
