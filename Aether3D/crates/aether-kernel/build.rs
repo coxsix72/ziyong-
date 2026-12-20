@@ -17,6 +17,9 @@ fn main() {
     if let Ok(prefix) = std::env::var("CMAKE_PREFIX_PATH") {
         config.define("CMAKE_PREFIX_PATH", prefix);
     }
+    if let Ok(dir) = std::env::var("AETHER_OCCT_LIBRARY_DIR") {
+        config.define("AETHER_OCCT_LIBRARY_DIR", dir);
+    }
     if target.contains("android") {
         let ndk = std::env::var("ANDROID_NDK_ROOT")
             .expect("ANDROID_NDK_ROOT is required for the Android OCCT build");
