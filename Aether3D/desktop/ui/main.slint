@@ -18,6 +18,7 @@ export component MainWindow inherits Window {
     callback add-cylinder();
     callback add-cone();
     callback add-torus();
+    callback extrude-profile();
     callback analyze-selected();
     callback move-selected(dx: float, dy: float, dz: float);
     callback rotate-selected(axis: int);
@@ -73,6 +74,7 @@ export component MainWindow inherits Window {
                 Button { text: "Cylinder"; clicked => { root.add-cylinder(); } }
                 Button { text: "Cone"; clicked => { root.add-cone(); } }
                 Button { text: "Torus"; clicked => { root.add-torus(); } }
+                Button { text: "Extrude"; clicked => { root.extrude-profile(); } }
                 Button { text: "Analyze"; clicked => { root.analyze-selected(); } }
                 Button { text: "Duplicate"; clicked => { root.duplicate-selected(); } }
                 Button { text: "Delete"; clicked => { root.delete-selected(); } }
