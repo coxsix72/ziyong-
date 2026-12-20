@@ -40,19 +40,20 @@ fn launch()->Result<(),slint::PlatformError>{
  add_shape!(on_add_cube,"Cube",cuboid(2.0,2.0,2.0));
  add_shape!(on_add_sphere,"Sphere",sphere(1.0,32,20));
  add_shape!(on_add_cylinder,"Cylinder",cylinder(1.0,2.0,48));
- add_shape!(on_add_cone,"Cone",cone(1.0,0.0,2.0,48));
+ add_shape!(on_add_cone,"Cone",cone(1.0,2.0,48));
  add_shape!(on_add_torus,"Torus",torus(1.3,0.35,48,24));
  {
   let weak=ui.as_weak();let s=scene.clone();let c=camera.clone();let sel=selected.clone();
   ui.on_delete_selected(move||{if let Some(i)=*sel.borrow(){let mut items=s.borrow_mut();if i<items.len(){items.remove(i);}*sel.borrow_mut()=if items.is_empty(){None}else{Some(items.len()-1)};}if let Some(ui)=weak.upgrade(){ui.set_status_text("Selected object deleted".into());redraw(&ui,&s,&c,&sel);}});
  }
- for (callback,step) in [(0u8,0.16f64),(1u8,-0.16f64)]{
+ {
   let weak=ui.as_weak();let s=scene.clone();let c=camera.clone();let sel=selected.clone();
-  if callback==0{ui.on_zoom_in(move||{c.borrow_mut().scale=(c.borrow().scale*0.82).clamp(0.5,80.0);if let Some(ui)=weak.upgrade(){redraw(&ui,&s,&c,&sel);}});}
-  else{ui.on_zoom_out(move||{c.borrow_mut().scale=(c.borrow().scale*1.22).clamp(0.5,80.0);if let Some(ui)=weak.upgrade(){redraw(&ui,&s,&c,&sel);}});}
-  let _=step;
+  ui.on_zoom_in(move||{let mut v=c.borrow_mut();v.scale=(v.scale*0.82).clamp(0.5,80.0);drop(v);if let Some(ui)=weak.upgrade(){redraw(&ui,&s,&c,&sel);}});
  }
  {
+  let weak=ui.as_weak();let s=scene.clone();let c=camera.clone();let sel=selected.clone();
+  ui.on_zoom_out(move||{let mut v=c.borrow_mut();v.scale=(v.scale*1.22).clamp(0.5,80.0);drop(v);if let Some(ui)=weak.upgrade(){redraw(&ui,&s,&c,&sel);}});
+ } {
   let weak=ui.as_weak();let s=scene.clone();let c=camera.clone();let sel=selected.clone();
   ui.on_orbit(move|dx,dy|{let mut v=c.borrow_mut();v.yaw+=f64::from(dx)*0.008;v.pitch=(v.pitch+f64::from(dy)*0.008).clamp(-1.35,1.35);drop(v);if let Some(ui)=weak.upgrade(){redraw(&ui,&s,&c,&sel);}});
  }
