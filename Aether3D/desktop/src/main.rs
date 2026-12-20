@@ -4,7 +4,7 @@ use aether_core::ObjectId;
 use aether_document::{Command, History, ObjectKind, SceneDocument, SceneObject, Transform};
 use aether_core::Translation3;
 use aether_geometry::Vec3;
-use aether_mesh::{TriangleMesh, cone, cuboid, cylinder, sphere};
+use aether_mesh::{TriangleMesh, cone, cuboid, cylinder, sphere, torus};
 use aether_render::{MeshInstance, Viewport, render};
 use aether_project::ProjectFile;
 use aether_io::{from_obj, to_ascii_stl, to_obj};
@@ -430,6 +430,34 @@ fn main() -> Result<(), slint::PlatformError> {
                 add_primitive("Imported",mesh,&doc,&hist,&selected_id,&store)
             })();
             if let Some(ui)=ui.upgrade(){match result{Ok((count,name))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text(format!("OBJ imported: {path}").into());ui.set_history_text("Import OBJ · mesh committed".into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&store,&view);},Err(e)=>ui.set_status_text(format!("OBJ import failed: {e}").into())}}
+        });
+    }
+
+
+    {
+        let ui=window.as_weak(); let doc=Rc::clone(&document); let hist=Rc::clone(&history);
+        let sel=Rc::clone(&selected); let store=Rc::clone(&meshes); let view=Rc::clone(&camera);
+        window.on_add_torus(move || {
+            let result=add_primitive("Torus",torus(2.0,0.5,48,24).expect("valid torus"),&doc,&hist,&sel,&store);
+            if let Some(ui)=ui.upgrade(){match result{
+                Ok((count,name))=>{ui.set_object_count(count as i32);ui.set_selected_object(name.into());ui.set_status_text("Torus solid created · 48 × 24 segments".into());ui.set_history_text("Add torus · mesh committed".into());refresh_scene_list(&ui,&doc);refresh_viewport(&ui,&doc,&store,&view);},
+                Err(e)=>ui.set_status_text(format!("Torus failed: {e}").into())
+            }}
+        });
+    }
+    {
+        let ui=window.as_weak(); let store=Rc::clone(&meshes); let sel=Rc::clone(&selected);
+        window.on_analyze_selected(move || {
+            let result=(||{
+                let id=(*sel.borrow()).ok_or_else(||"Select an object first".to_string())?;
+                let meshes=store.borrow();
+                let mesh=meshes.get(&id).ok_or_else(||"Selected object has no mesh".to_string())?;
+                Ok::<_,String>(mesh.analyze())
+            })();
+            if let Some(ui)=ui.upgrade(){match result{
+                Ok(a)=>ui.set_status_text(format!("Area {:.3} mm² · Volume {:.3} mm³ · Watertight: {} · Boundary edges: {}",a.surface_area,a.volume,a.watertight,a.boundary_edges).into()),
+                Err(e)=>ui.set_status_text(format!("Analysis failed: {e}").into())
+            }}
         });
     }
 
