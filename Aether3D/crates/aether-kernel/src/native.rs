@@ -11,6 +11,7 @@ unsafe extern "C" {
     fn aether_shape_make_cone(r1:c_double,r2:c_double,h:c_double,out:*mut *mut AetherShape)->c_int;
     fn aether_shape_make_torus(r:c_double,minor:c_double,out:*mut *mut AetherShape)->c_int;
     fn aether_shape_make_bspline_surface(xyz:*const c_double,nu:c_uint,nv:c_uint,du:c_uint,dv:c_uint,out:*mut *mut AetherShape)->c_int;
+    fn aether_shape_translate(s:*const AetherShape,dx:c_double,dy:c_double,dz:c_double,out:*mut *mut AetherShape)->c_int;
     fn aether_shape_boolean(a:*const AetherShape,b:*const AetherShape,op:c_int,out:*mut *mut AetherShape)->c_int;
     fn aether_shape_fillet(s:*const AetherShape,r:c_double,out:*mut *mut AetherShape)->c_int;
     fn aether_shape_volume(s:*const AetherShape,out:*mut c_double)->c_int;
@@ -43,7 +44,7 @@ impl Shape {
         let flat:Vec<f64>=points.iter().flat_map(|p|p.iter().copied()).collect();
         Self::from_call(|o|unsafe{aether_shape_make_bspline_surface(flat.as_ptr(),count_u,count_v,degree_u,degree_v,o)})
     }
-    pub fn boolean(&self,other:&Shape,op:BooleanOp)->Result<Self,KernelError>{
+    pub fn translated(&self,dx:f64,dy:f64,dz:f64)->Result<Self,KernelError>{Self::from_call(|o|unsafe{aether_shape_translate(self.ptr(),dx,dy,dz,o)})}\n    pub fn boolean(&self,other:&Shape,op:BooleanOp)->Result<Self,KernelError>{
         let code=match op{BooleanOp::Union=>0,BooleanOp::Difference=>1,BooleanOp::Intersection=>2};
         Self::from_call(|o|unsafe{aether_shape_boolean(self.ptr(),other.ptr(),code,o)})
     }
