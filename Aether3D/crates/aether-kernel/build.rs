@@ -22,7 +22,7 @@ fn main() {
             }
         }
     }
-    if cfg!(target_os = "linux") {
+    let target=std::env::var("TARGET").unwrap_or_default();\n    if target.contains("android"){println!("cargo:rustc-link-lib=static=c++_static");}\n    else if target.contains("apple"){println!("cargo:rustc-link-lib=dylib=c++");}\n    else {println!("cargo:rustc-link-lib=dylib=stdc++");}\n    if cfg!(target_os = "linux") {
         println!("cargo:rustc-link-arg=-Wl,-rpath,/usr/lib");
         println!("cargo:rustc-link-arg=-Wl,-rpath,/usr/lib/x86_64-linux-gnu");
     }
