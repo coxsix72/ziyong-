@@ -91,15 +91,16 @@ fn validate(points:&[Point2],cs:&[SketchConstraint])->Result<(),SolveError>{
     for p in points {if !p.x.is_finite()||!p.y.is_finite(){return Err(SolveError::InvalidParameter)}}
     let check=|i:usize|if i<points.len(){Ok(())}else{Err(SolveError::InvalidPointIndex(i))};
     for c in cs {match *c{
-        SketchConstraint::Coincident{a,b}|SketchConstraint::Horizontal{a,b}|SketchConstraint::Vertical{a,b}|SketchConstraint::Distance{a,b,..}|SketchConstraint::HorizontalDistance{a,b,..}|SketchConstraint::VerticalDistance{a,b,..}|SketchConstraint::PointOnLine{point:a,a:b,b:_}=>{check(a)?;check(b)?;},
-        SketchConstraint::Midpoint{point,a,b}=>{check(point)?;check(a)?;check(b)?;},
+        SketchConstraint::Coincident{a,b}|SketchConstraint::Horizontal{a,b}|SketchConstraint::Vertical{a,b}|SketchConstraint::Distance{a,b,..}|SketchConstraint::HorizontalDistance{a,b,..}|SketchConstraint::VerticalDistance{a,b,..}=>{check(a)?;check(b)?;},
+        SketchConstraint::Midpoint{point,a,b}|SketchConstraint::PointOnLine{point,a,b}=>{check(point)?;check(a)?;check(b)?;},
         SketchConstraint::Collinear{a,b,c}=>{check(a)?;check(b)?;check(c)?;},
         SketchConstraint::Symmetric{a,b,axis_a,axis_b}=>{check(a)?;check(b)?;check(axis_a)?;check(axis_b)?;},
         SketchConstraint::Fixed{point,..}=>check(point)?,
         SketchConstraint::EqualLength{a,b,c,d}|SketchConstraint::Parallel{a,b,c,d}|SketchConstraint::Perpendicular{a,b,c,d}|SketchConstraint::Angle{a,b,c,d,..}=>{check(a)?;check(b)?;check(c)?;check(d)?;}
     }}
     for c in cs {match c{
-        SketchConstraint::Distance{value,..}|SketchConstraint::HorizontalDistance{value,..}|SketchConstraint::VerticalDistance{value,..} if !value.is_finite()||*value<0.0=>return Err(SolveError::InvalidParameter),
+        SketchConstraint::Distance{value,..} if !value.is_finite()||*value<0.0=>return Err(SolveError::InvalidParameter),
+        SketchConstraint::HorizontalDistance{value,..}|SketchConstraint::VerticalDistance{value,..} if !value.is_finite()=>return Err(SolveError::InvalidParameter),
         SketchConstraint::Fixed{position,..} if !position.x.is_finite()||!position.y.is_finite()=>return Err(SolveError::InvalidParameter),
         SketchConstraint::Angle{radians,..} if !radians.is_finite()=>return Err(SolveError::InvalidParameter),
         _=>{}
