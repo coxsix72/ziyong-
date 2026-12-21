@@ -1,0 +1,60 @@
+name: Aether3D Android launch smoke test
+
+on:
+  push:
+    branches:
+      - feature/rust-3d-studio
+    paths:
+      - ".github/workflows/aether3d-android-launch-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  launch-arm64-apk:
+    # Use an ARM64 host so the ARM64-only APK can run without an x86 translation layer.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - name: Download the signed ARM64 APK from build #269
+        uses: actions/download-artifact@v4
+        with:
+          name: Aether3D-android-arm64-apk
+          run-id: 50702732109
+          github-token: ${{ github.token }}
+          path: apk-artifact
+
+      - name: Locate APK
+        id: apk
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find apk-artifact -type f -name '*.apk' -print -quit)"
+          test -n "$APK"
+          echo "path=$APK" >> "$GITHUB_OUTPUT"
+          sha256sum "$APK"
+
+      - name: Boot ARM64 Android emulator and launch app
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: default
+          arch: arm64-v8a
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          script: |
+            set -euo pipefail
+            adb install -r "${{ steps.apk.outputs.path }}"
+            adb logcat -c
+            adb shell am force-stop com.coxsix72.aether3d
+            adb shell monkey -p com.coxsix72.aether3d 1
+            sleep 20
+            echo "=== process check ==="
+            adb shell pidof com.coxsix72.aether3d
+            echo "=== crash buffer ==="
+            adb logcat -d -b crash
+            echo "=== relevant runtime log ==="
+            adb logcat -d -v time | grep -iE 'Aether3D|aether_android|AndroidRuntime|FATAL EXCEPTION|Fatal signal|linker|slint' | tail -n 300 || true
