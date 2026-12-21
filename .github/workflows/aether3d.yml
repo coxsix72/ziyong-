@@ -223,24 +223,33 @@ jobs:
             -dname "CN=Aether3D CI Build,O=Aether3D,C=US" \
             -noprompt
           test -s "$KEYSTORE"
+          echo "::add-mask::$STORE_PASSWORD"
           echo "CARGO_APK_RELEASE_KEYSTORE=$KEYSTORE" >> "$GITHUB_ENV"
           echo "CARGO_APK_RELEASE_KEYSTORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
           echo "Temporary CI signing keystore created and verified."
       - name: Build installable Aether 3D APK with exact B-rep kernel
         working-directory: Aether3D/android
         run: cargo apk2 build --target aarch64-linux-android --lib --release --features occt
-      - name: Stage and verify Android APK
+      - name: Stage and verify signed Android APK
         working-directory: ${{ github.workspace }}
         shell: bash
         run: |
+          set -euo pipefail
+          APK_PATH="Aether3D/target/release/apk/aether-android.apk"
+          UNALIGNED_APK="Aether3D/target/release/apk/aether-android-unaligned.apk"
+          test -s "$APK_PATH"
+          test -s "$UNALIGNED_APK"
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          ZIPALIGN="$ANDROID_HOME/build-tools/36.0.0/zipalign"
+          test -x "$APKSIGNER"
+          test -x "$ZIPALIGN"
+          "$APKSIGNER" verify --verbose --print-certs "$APK_PATH"
+          "$ZIPALIGN" -c -v 4 "$APK_PATH"
           mkdir -p Aether3D/android/dist
-          echo "Searching workspace build output for APK files..."
-          find Aether3D -type f -name '*.apk' -print
-          APK_PATH="$(find Aether3D -type f -name '*.apk' -print -quit)"
-          test -n "$APK_PATH"
           cp "$APK_PATH" Aether3D/android/dist/
           test -s "Aether3D/android/dist/$(basename "$APK_PATH")"
-          echo "Verified APK artifact: Aether3D/android/dist/$(basename "$APK_PATH")"
+          echo "Verified signed APK artifact: Aether3D/android/dist/$(basename "$APK_PATH")"
+          sha256sum "Aether3D/android/dist/$(basename "$APK_PATH")"
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
