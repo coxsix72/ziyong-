@@ -1,4 +1,4 @@
-name: Aether3D Android launch smoke test
+name: Aether3D Android APK validation
 
 on:
   push:
@@ -13,10 +13,11 @@ permissions:
   contents: read
 
 jobs:
-  launch-arm64-apk:
-    # Use an ARM64 host so the ARM64-only APK can run without an x86 translation layer.
+  validate-arm64-apk:
+    # ARM64 Linux runners can inspect the ARM64 binary, but cannot host Google's
+    # Android Emulator. Do not pretend this is a device launch test.
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - name: Download the signed ARM64 APK from build #269
         uses: actions/download-artifact@v4
@@ -26,35 +27,30 @@ jobs:
           github-token: ${{ github.token }}
           path: apk-artifact
 
-      - name: Locate APK
-        id: apk
+      - name: Verify APK archive, signature-independent contents and native entry points
         shell: bash
         run: |
           set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y unzip binutils
           APK="$(find apk-artifact -type f -name '*.apk' -print -quit)"
           test -n "$APK"
-          echo "path=$APK" >> "$GITHUB_OUTPUT"
+          echo "APK: $APK"
           sha256sum "$APK"
-
-      - name: Boot ARM64 Android emulator and launch app
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: default
-          arch: arm64-v8a
-          profile: pixel_6
-          disable-animations: true
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
-          script: |
-            set -euo pipefail
-            adb install -r "${{ steps.apk.outputs.path }}"
-            adb logcat -c
-            adb shell am force-stop com.coxsix72.aether3d
-            adb shell monkey -p com.coxsix72.aether3d 1
-            sleep 20
-            echo "=== process check ==="
-            adb shell pidof com.coxsix72.aether3d
-            echo "=== crash buffer ==="
-            adb logcat -d -b crash
-            echo "=== relevant runtime log ==="
-            adb logcat -d -v time | grep -iE 'Aether3D|aether_android|AndroidRuntime|FATAL EXCEPTION|Fatal signal|linker|slint' | tail -n 300 || true
+          unzip -t "$APK"
+          TMP="$(mktemp -d)"
+          trap 'rm -rf "$TMP"' EXIT
+          unzip -p "$APK" lib/arm64-v8a/libaether_android.so > "$TMP/libaether_android.so"
+          test -s "$TMP/libaether_android.so"
+          readelf -h "$TMP/libaether_android.so" | tee "$TMP/elf-header.txt"
+          grep -q 'AArch64' "$TMP/elf-header.txt"
+          readelf -Ws "$TMP/libaether_android.so" | tee "$TMP/symbols.txt"
+          grep -q 'ANativeActivity_onCreate' "$TMP/symbols.txt"
+          grep -q 'android_main' "$TMP/symbols.txt"
+          readelf -l "$TMP/libaether_android.so" | tee "$TMP/segments.txt"
+          grep -q '0x4000' "$TMP/segments.txt"
+          unzip -p "$APK" AndroidManifest.xml | strings | tee "$TMP/manifest-strings.txt"
+          grep -q 'com.coxsix72.aether3d' "$TMP/manifest-strings.txt"
+          grep -q 'android.app.NativeActivity' "$TMP/manifest-strings.txt"
+          grep -q 'aether_android' "$TMP/manifest-strings.txt"
+          echo "APK static validation passed. This job does NOT claim that the app launched on an Android device."
